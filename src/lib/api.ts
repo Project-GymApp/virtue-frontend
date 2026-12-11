@@ -13,6 +13,11 @@ export interface ApiInit {
   signal?: AbortSignal
   /** False for Auth's sign-in family, which precedes a session. */
   session?: boolean
+  /**
+   * False where a `401` answers the request itself, not the session: changing one's own password
+   * with a wrong current one. The token is fresh anyway: it is renewed a minute before it expires.
+   */
+  renew?: boolean
 }
 
 export interface ApiResult<T> {
@@ -71,7 +76,7 @@ export async function api<T = unknown>(service: Service, path: string, init: Api
   }
 
   let response = await reach()
-  if (response.status === 401 && withSession) {
+  if (response.status === 401 && withSession && init.renew !== false) {
     // Another call may have renewed while this one was out: then just repeat it.
     const renewed = getSession().accessToken !== sentToken || (await renew())
     if (renewed) response = await reach()
@@ -83,6 +88,8 @@ export async function api<T = unknown>(service: Service, path: string, init: Api
 
   if (!response.ok) throw await refusalFrom(response)
   const etag = response.headers.get('ETag')
-  const data = (response.status === 204 ? undefined : await response.json()) as T
+  // 202 and 204 may come without a body.
+  const text = await response.text()
+  const data = (text ? JSON.parse(text) : undefined) as T
   return { data, etag }
 }

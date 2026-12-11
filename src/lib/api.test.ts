@@ -111,6 +111,11 @@ describe('api', () => {
     expect(fetch).toHaveBeenCalledTimes(2)
   })
 
+  it('accepts an answer without a body', async () => {
+    stubFetch({ '/auth/recovery': [new Response(null, { status: 202 })] })
+    await expect(api('auth', '/auth/recovery', { session: false, body: {} })).resolves.toEqual({ data: undefined, etag: null })
+  })
+
   it('throws the service refusal as a Refusal', async () => {
     stubFetch({ '/plans/p-1': [json(409, { type: 'https://virtue.app/errors/plan-archived', correlationId: 'c' })] })
     await expect(api('catalog', '/plans/p-1')).rejects.toMatchObject({ status: 409, type: 'plan-archived', correlationId: 'c' })
