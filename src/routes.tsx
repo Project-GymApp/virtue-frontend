@@ -13,7 +13,7 @@ import {
   UserCircleIcon,
   UsersIcon,
 } from '@phosphor-icons/react'
-import { redirect, type MiddlewareFunction, type RouteObject } from 'react-router'
+import { matchPath, redirect, type MiddlewareFunction, type RouteObject } from 'react-router'
 import { Refusal } from '@/lib/problem'
 import { can, type Needs } from '@/session/can'
 import { getSession, gymSlug, ready } from '@/session/session'
@@ -118,6 +118,12 @@ export const navigation: { label?: string; entries: NavEntry[] }[] = [
 ]
 
 const byPath = new Map(screens.map((screen) => [screen.path, screen]))
+
+/** The screen an address of the client leads to, for its permission. */
+export function screenFor(to: string): Screen | undefined {
+  const pathname = to.split(/[?#]/)[0]
+  return byPath.get(pathname) ?? screens.find((screen) => matchPath(screen.path, pathname))
+}
 
 /** The first screen of the entry this session may open, or none. */
 export function entryTarget(entry: NavEntry, perms: readonly string[]): string | undefined {
