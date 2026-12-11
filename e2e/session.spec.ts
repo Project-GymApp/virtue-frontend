@@ -54,6 +54,8 @@ test('4–5. signed in, the session renews by itself and survives a reload', asy
 })
 
 test('6. recovery confirms the same way whether the email exists or not', async ({ page }) => {
+  // Auth sends at most 3 recovery emails per person per hour, and the browsers share one mailbox.
+  test.skip(test.info().project.name !== 'chromium', 'one browser covers it')
   const before = mailsTo(OWNER_EMAIL).length
   const confirmation = async (email: string) => {
     await page.goto(`/g/${GYM}/recuperar`)

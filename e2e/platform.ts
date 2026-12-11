@@ -46,8 +46,11 @@ export async function signIn(page: Page, email = OWNER_EMAIL, password = PASSWOR
 /** The side bar, or under 768 px the menu it lives in, opened. */
 export async function navigation(page: Page) {
   const menuButton = page.getByRole('button', { name: 'Abrir menú' })
+  const nav = page.getByRole('navigation', { name: 'Principal' }).locator('visible=true')
+  await expect(menuButton.or(nav).first()).toBeVisible() // the shell is on screen, one way or the other
   if (await menuButton.isVisible()) await menuButton.click()
-  return page.getByRole('navigation', { name: 'Principal' }).locator('visible=true')
+  await expect(nav).toBeVisible()
+  return nav
 }
 
 export async function refusalText(page: Page) {
