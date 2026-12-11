@@ -66,6 +66,17 @@ export function flat(values: FormValues): Record<string, string> {
   }
 }
 
+/** Back from `flat`: what the form was loaded with, to diff what was typed against. */
+export function unflat(values: Record<string, string>): ClientData {
+  const customFields: Record<string, string> = {}
+  const own: Record<string, string> = {}
+  for (const [name, value] of Object.entries(values)) {
+    if (name.startsWith('campo.')) customFields[name.slice('campo.'.length)] = value
+    else own[name] = value
+  }
+  return { ...own, customFields } as unknown as ClientData
+}
+
 /** Inputs whose stored value moved away from what the form was loaded with: someone else's change. */
 export function changedSince(loaded: Record<string, string>, stored: Record<string, string>): Record<string, string> {
   return Object.fromEntries(Object.entries(stored).filter(([name, value]) => name in loaded && loaded[name] !== value))

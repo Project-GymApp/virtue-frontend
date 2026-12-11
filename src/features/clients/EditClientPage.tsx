@@ -7,59 +7,67 @@ import { Button } from '@/components/ui/button'
 import { refusedOr, type FormRefusal } from '@/lib/forms'
 import { Refusal } from '@/lib/problem'
 import { useShellData } from '@/shell/gymContext'
-import { getClient, personFields, setActive, setMainBranch, updateClient, type PersonField } from './api'
+import { getClient, personFields, setActive, setMainBranch, updateClient } from './api'
 import { ClientForm } from './ClientForm'
-import { CLIENT_FORM, LABELS, changedBody, changedSince, fieldRefusal, flat, formValues, snapshot } from './form'
+import { CLIENT_FORM, LABELS, changedBody, changedSince, fieldRefusal, flat, formValues, snapshot, unflat } from './form'
 
 // `/clientes/:clientId/editar` (US2-5): edit, main branch, deactivate and reactivate. Nothing is
-// written over a change someone else saved while this form was open: the values the form was loaded
-// with travel with it, and the action compares them with what is stored before it writes. With an
-// ETag from People the write also carries `If-Match`.
+// written over a change someone else saved while this form was open. The form carries the version
+// it was loaded with (People's ETag), sent as `If-Match`, and the values it was loaded with: only what
+// this person changed against those is sent. On 412, someone else's changes to other fields are kept
+// and the save goes through; only a field both changed stops it, marked, for this person to decide.
 
 export async function loader({ params }: LoaderFunctionArgs) {
   const [{ data: client, etag }, fields] = await Promise.all([getClient(params.clientId ?? ''), personFields()])
   return { client, etag, fields }
 }
 
-type Result = FormRefusal & { stale?: Record<string, string> }
+/** `antes`: the values first loaded, kept across a refused save so the next one still diffs against them. */
+type Result = FormRefusal & { stale?: Record<string, string>; antes?: string }
 
 const SOMEONE_CHANGED = 'Otra persona lo cambió mientras editabas.'
-
-async function staleSince(clientId: string, loaded: Record<string, string>, fields: PersonField[]): Promise<Result> {
-  const { data: stored } = await getClient(clientId)
-  const stale = changedSince(loaded, flat(snapshot(stored, fields)))
-  return { stale, fields: Object.fromEntries(Object.keys(stale).map((name) => [name, SOMEONE_CHANGED])) }
-}
 
 export async function action({ request, params }: ActionFunctionArgs): Promise<Result | Response> {
   const clientId = params.clientId ?? ''
   const record = `/clientes/${clientId}`
   const form = await request.formData()
-  const [{ data: stored, etag }, fields] = await Promise.all([getClient(clientId), personFields()])
-  const ifMatch = etag ?? undefined
+  const fields = await personFields()
+  const antes = String(form.get('antes') ?? '{}')
+  const loaded = JSON.parse(antes) as Record<string, string>
+  const version = String(form.get('version') ?? '') || undefined
+
+  const values = formValues(form, fields)
+  const changes = changedBody(values, unflat(loaded))
+  const branchChanged = values.mainBranchId !== '' && values.mainBranchId !== (loaded.mainBranchId ?? '')
+  async function save(ifMatch: string | undefined) {
+    if (Object.keys(changes).length > 0) ifMatch = (await updateClient(clientId, changes, ifMatch)).etag ?? ifMatch
+    if (branchChanged) await setMainBranch(clientId, values.mainBranchId, ifMatch)
+  }
 
   try {
     const intent = form.get('intent')
     if (intent === 'deactivate' || intent === 'activate') {
-      await setActive(clientId, intent === 'activate', ifMatch)
+      await setActive(clientId, intent === 'activate', version)
       return redirect(record)
     }
-
-    const loaded = JSON.parse(String(form.get('antes') ?? '{}')) as Record<string, string>
-    const stale = changedSince(loaded, flat(snapshot(stored, fields)))
-    if (Object.keys(stale).length > 0) {
-      return { stale, fields: Object.fromEntries(Object.keys(stale).map((name) => [name, SOMEONE_CHANGED])) }
+    try {
+      await save(version)
+    } catch (error) {
+      if (!(error instanceof Refusal && error.status === 412)) throw error
+      const { data: stored, etag } = await getClient(clientId)
+      const typed = flat(values)
+      const clash = Object.fromEntries(
+        Object.entries(changedSince(loaded, flat(snapshot(stored, fields)))).filter(([name]) => name in typed && typed[name] !== loaded[name]),
+      )
+      if (Object.keys(clash).length > 0) {
+        return { stale: clash, antes, fields: Object.fromEntries(Object.keys(clash).map((name) => [name, SOMEONE_CHANGED])) }
+      }
+      await save(etag ?? undefined)
     }
-    // ponytail: between that read and these writes another save can still slip in; If-Match closes it once People sends an ETag.
-
-    const values = formValues(form, fields)
-    const changes = changedBody(values, stored)
-    if (Object.keys(changes).length > 0) await updateClient(clientId, changes, ifMatch)
-    if (values.mainBranchId && values.mainBranchId !== (stored.mainBranchId ?? '')) await setMainBranch(clientId, values.mainBranchId)
     return redirect(record)
   } catch (error) {
     if (error instanceof Refusal && error.status === 412) {
-      return staleSince(clientId, JSON.parse(String(form.get('antes') ?? '{}')) as Record<string, string>, fields)
+      return { fields: {}, form: 'Otra persona cambió esta ficha mientras la editabas. No guardamos nada; vuelve a guardar.' }
     }
     if (error instanceof Refusal && error.type === 'profile-already-exists') {
       return { fields: { documentNumber: 'Ya hay otra persona con este documento o este correo en el gimnasio.' } }
@@ -81,7 +89,7 @@ function putStored(name: string, value: string) {
 }
 
 export function Component() {
-  const { client, fields } = useLoaderData<typeof loader>()
+  const { client, etag, fields } = useLoaderData<typeof loader>()
   const result = useActionData<Result>()
   const { branches } = useShellData()
   const submit = useSubmit()
@@ -130,8 +138,13 @@ export function Component() {
         refusal={result}
         submitLabel="Guardar cambios"
         cancelTo={record}
-        // What the form was loaded with; after a refusal for someone else's change, what is stored now.
-        hidden={<input type="hidden" name="antes" value={JSON.stringify(flat(snapshot(client, fields)))} />}
+        // What the form was first loaded with, and the version it now answers to.
+        hidden={
+          <>
+            <input type="hidden" name="antes" value={result?.antes ?? JSON.stringify(flat(snapshot(client, fields)))} />
+            <input type="hidden" name="version" value={etag ?? ''} />
+          </>
+        }
         footer={
           <div className="flex flex-col items-start gap-2 rounded-xl border border-line bg-surface p-5">
             <h2 className="text-lg">{active ? 'Desactivar cliente' : 'Reactivar cliente'}</h2>
@@ -154,7 +167,7 @@ export function Component() {
         destructive={active}
         busy={busy}
         onCancel={() => setConfirming(false)}
-        onConfirm={() => void submit({ intent: active ? 'deactivate' : 'activate' }, { method: 'post' })}
+        onConfirm={() => void submit({ intent: active ? 'deactivate' : 'activate', version: etag ?? '' }, { method: 'post' })}
       >
         {active ? 'Sus datos y su historial se conservan. Puedes reactivarlo cuando vuelva.' : 'Podrás venderle de nuevo.'}
       </ConfirmDialog>
