@@ -1,4 +1,4 @@
-import { Suspense, type ReactNode } from 'react'
+import { Suspense, useId, type ReactNode } from 'react'
 import { Await, Link, useLoaderData, type LoaderFunctionArgs } from 'react-router'
 import { Action } from '@/components/Action'
 import { PageHeader, Skeleton, StatusBadge, Unavailable } from '@/components/page'
@@ -34,10 +34,11 @@ export async function loader({ params }: LoaderFunctionArgs) {
 const documentLabel = (type: string) => DOCUMENT_TYPES.find(([code]) => code === type)?.[0] ?? type
 
 function Panel({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+  const id = useId()
   return (
-    <section aria-labelledby={`panel-${title}`} className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5">
+    <section aria-labelledby={id} className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id={`panel-${title}`} className="text-lg">
+        <h2 id={id} className="text-lg">
           {title}
         </h2>
         {action}
