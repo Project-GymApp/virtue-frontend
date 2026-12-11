@@ -9,6 +9,12 @@
   --mint-light: #a7e9c9;
   --on-pine: #c3dbd1;
   --progress: #34b27d;
+  /* Shades of the pine side bar: hover, active entry, borders and the sunken search field. */
+  --pine-hover-surface: #245f50;
+  --pine-raised: #2b6e5b;
+  --pine-line: #2f6f5d;
+  --pine-sunk: #184c3f;
+  --on-pine-muted: #b8d3c8;
   --ground: #f1f5f2;
   --surface: #ffffff;
   --ink: #0e1c17;
@@ -59,6 +65,11 @@
   --color-mint-light: var(--mint-light);
   --color-on-pine: var(--on-pine);
   --color-progress: var(--progress);
+  --color-pine-hover-surface: var(--pine-hover-surface);
+  --color-pine-raised: var(--pine-raised);
+  --color-pine-line: var(--pine-line);
+  --color-pine-sunk: var(--pine-sunk);
+  --color-on-pine-muted: var(--on-pine-muted);
   --color-ground: var(--ground);
   --color-surface: var(--surface);
   --color-ink: var(--ink);
@@ -141,6 +152,11 @@
   .on-pine :focus-visible {
     outline-color: var(--mint);
   }
+}
+
+/* Native <dialog>: no script-injected styles, so the strict CSP holds (research R-804). */
+dialog::backdrop {
+  background: rgb(14 28 23 / 0.45);
 }
 
 @utility figures {
