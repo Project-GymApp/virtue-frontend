@@ -1,0 +1,265 @@
+import { Suspense, type ReactNode } from 'react'
+import { Await, Link, useLoaderData, type LoaderFunctionArgs } from 'react-router'
+import { Action } from '@/components/Action'
+import { PageHeader, Skeleton, StatusBadge, Unavailable } from '@/components/page'
+import { DateText, Money } from '@/components/values'
+import { todayIn } from '@/lib/format'
+import { can } from '@/session/can'
+import { getSession } from '@/session/session'
+import { useGym, useShellData } from '@/shell/gymContext'
+import { DOCUMENT_TYPES, GENDERS, getClient, personFields, type Client, type PersonField } from './api'
+import { clientMemberships, pendingCharges, recentPayments, type Charge, type ClientMemberships, type Payment } from './billing'
+
+// `/clientes/:clientId` (US2-4, SC-007): People's record first; each Billing part loads on its own,
+// only when the session may see it, and fails on its own.
+
+export async function loader({ params }: LoaderFunctionArgs) {
+  const clientId = params.clientId ?? ''
+  const perms = getSession().claims?.perms ?? []
+  const allowed = (perm: string) => can({ all: [perm] }, perms)
+  const optional = <T,>(perm: string, load: () => Promise<T>) => (allowed(perm) ? load() : null)
+  // Not awaited: the record shows while these come. Made here, once: a promise made while rendering
+  // would be a new one on every render.
+  const memberships = optional('memberships.read', () => clientMemberships(clientId))
+  const payments = optional('payments.read', () => recentPayments(clientId))
+  return {
+    memberships,
+    history: memberships || payments ? Promise.all([memberships ?? undefined, payments ?? undefined]) : null,
+    charges: optional('payments.read', () => pendingCharges(clientId)),
+    fields: optional('user_fields.read', () => personFields().catch(() => [])) ?? Promise.resolve([]),
+    client: (await getClient(clientId)).data,
+  }
+}
+
+const documentLabel = (type: string) => DOCUMENT_TYPES.find(([code]) => code === type)?.[0] ?? type
+
+function Panel({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+  return (
+    <section aria-labelledby={`panel-${title}`} className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id={`panel-${title}`} className="text-lg">
+          {title}
+        </h2>
+        {action}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+/** One Billing part: loading, failed alone, or shown. */
+function Part<T>({ title, what, data, children }: { title: string; what: string; data: Promise<T> | null; children: (value: T) => ReactNode }) {
+  if (!data) return null
+  return (
+    <Panel title={title}>
+      <Suspense fallback={<Skeleton rows={2} label={`Cargando ${what}`} />}>
+        <Await resolve={data} errorElement={<Unavailable what={what} detail="El servicio de membresías y pagos no responde. No significa que no haya nada." />}>
+          {children}
+        </Await>
+      </Suspense>
+    </Panel>
+  )
+}
+
+function daysBetween(from: string, to: string) {
+  return Math.round((Date.parse(to.slice(0, 10)) - Date.parse(from)) / 86_400_000)
+}
+
+function CurrentMembership({ data }: { data: ClientMemberships }) {
+  const { timezone } = useGym()
+  const { branches } = useShellData()
+  const current = data.active
+  if (!current) return <p className="text-muted-ink">Sin membresía vigente.</p>
+  const left = daysBetween(todayIn(timezone), current.endsAt)
+  return (
+    <dl className="grid gap-3 sm:grid-cols-2">
+      <div>
+        <dt className="text-sm text-muted-ink">Plan</dt>
+        <dd className="font-semibold">{current.plan.name}</dd>
+      </div>
+      <div>
+        <dt className="text-sm text-muted-ink">Vence</dt>
+        <dd>
+          <DateText value={current.endsAt} />{' '}
+          <StatusBadge tone={left <= 7 ? 'warning' : 'positive'}>{left <= 0 ? 'Vence hoy' : `En ${left} días`}</StatusBadge>
+        </dd>
+      </div>
+      <div>
+        <dt className="text-sm text-muted-ink">Desde</dt>
+        <dd>
+          <DateText value={current.startsAt} />
+        </dd>
+      </div>
+      <div>
+        <dt className="text-sm text-muted-ink">Valor pagado</dt>
+        <dd>
+          <Money amount={current.finalPrice} currency={current.currency} />
+        </dd>
+      </div>
+      <div className="sm:col-span-2">
+        <dt className="text-sm text-muted-ink">Sedes donde puede entrenar</dt>
+        <dd>{current.authorizedBranchIds.map((id) => branches.find((b) => b.branchId === id)?.name ?? 'Sede cerrada').join(', ')}</dd>
+      </div>
+    </dl>
+  )
+}
+
+function Pending({ charges }: { charges: Charge[] }) {
+  if (charges.length === 0) return <p className="text-muted-ink">Al día. Sin cobros pendientes.</p>
+  return (
+    <ul className="flex flex-col divide-y divide-line">
+      {charges.map((charge) => (
+        <li key={charge.chargeId} className="flex items-center justify-between gap-3 py-2">
+          <span className="flex flex-col">
+            <span>{charge.description}</span>
+            {charge.dueAt && (
+              <span className="text-sm text-muted-ink">
+                Vence <DateText value={charge.dueAt} />
+              </span>
+            )}
+          </span>
+          <span className="flex items-center gap-2">
+            {charge.overdue && <StatusBadge tone="refusal">Vencido</StatusBadge>}
+            <Money amount={charge.amount} currency={charge.currency} />
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function History({ memberships, payments }: { memberships?: ClientMemberships; payments?: { items: Payment[] } }) {
+  return (
+    <div className="flex flex-col gap-4">
+      {memberships && memberships.items.length > 0 && (
+        <ul aria-label="Membresías" className="flex flex-col divide-y divide-line">
+          {memberships.items.map((m) => (
+            <li key={m.membershipId} className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <span>
+                {m.origin === 'RENEWAL' ? 'Renovación' : 'Inscripción'} · {m.plan.name}
+              </span>
+              <span className="text-sm text-muted-ink">
+                <DateText value={m.startsAt} /> – <DateText value={m.endsAt} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {payments && payments.items.length > 0 && (
+        <ul aria-label="Pagos" className="flex flex-col divide-y divide-line">
+          {payments.items.map((p) => (
+            <li key={p.paymentId} className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <span className="flex flex-col">
+                <DateText value={p.paidAt} />
+                <span className="text-sm text-muted-ink">{p.paymentMethodName}</span>
+              </span>
+              <span className="flex items-center gap-3">
+                <Link to={`/pagos/${p.paymentId}/recibo`} className="figures text-sm">
+                  {p.receiptNumber}
+                </Link>
+                <Money amount={p.amount} currency={p.currency} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {!memberships?.items.length && !payments?.items.length && <p className="text-muted-ink">Todavía no tiene membresías ni pagos.</p>}
+    </div>
+  )
+}
+
+function Details({ client, fields }: { client: Client; fields: PersonField[] }) {
+  const rows: [string, ReactNode][] = [
+    ['Teléfono', client.phone],
+    ['Correo', client.email],
+    ['Fecha de nacimiento', client.birthDate && <DateText value={client.birthDate} />],
+    ['Género', GENDERS.find(([code]) => code === client.gender)?.[1]],
+    ['Dirección', [client.address, client.city].filter(Boolean).join(', ')],
+    ['Contacto de emergencia', [client.emergencyContactName, client.emergencyContactPhone].filter(Boolean).join(', ')],
+    ['Observaciones', client.notes],
+    ...fields.map((field): [string, ReactNode] => {
+      const value = client.customFields?.[field.name]
+      return [field.label, field.type === 'BOOLEAN' ? (value === 'true' ? 'Sí' : value === 'false' ? 'No' : '') : field.type === 'DATE' && value ? <DateText value={value} /> : value]
+    }),
+  ]
+  const shown = rows.filter(([, value]) => value !== null && value !== undefined && value !== '')
+  if (shown.length === 0) return <p className="text-muted-ink">Sin datos de contacto.</p>
+  return (
+    <dl className="grid gap-3 sm:grid-cols-2">
+      {shown.map(([label, value]) => (
+        <div key={label}>
+          <dt className="text-sm text-muted-ink">{label}</dt>
+          <dd className="break-words">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+export function Component() {
+  const { client, memberships, history, charges, fields } = useLoaderData<typeof loader>()
+  const { branches } = useShellData()
+  const name = `${client.firstName} ${client.lastName}`
+  const branch = branches.find((b) => b.branchId === client.mainBranchId)?.name
+  const active = client.status === 'ACTIVE'
+  const base = `/clientes/${client.clientId}`
+
+  return (
+    <>
+      {!active && (
+        <output className="block rounded-xl bg-warning px-5 py-4 text-warning-ink">
+          Cliente inactivo. Sus datos y su historial se conservan. Reactívalo para venderle de nuevo.
+        </output>
+      )}
+      <nav aria-label="Ruta" className="text-sm text-muted-ink">
+        <Link to="/clientes">Clientes</Link> / {name}
+      </nav>
+      <PageHeader
+        title={name}
+        description={
+          <span className="figures">
+            {documentLabel(client.documentType)} {client.documentNumber} · Cliente desde <DateText value={client.registrationDate} />
+            {branch && ` · ${branch}`}
+          </span>
+        }
+        actions={
+          <>
+            <Action variant="outline" to={`${base}/editar`}>
+              Editar
+            </Action>
+            {active && (
+              <>
+                <Action variant="outline" to={`${base}/cobrar`}>
+                  Cobrar
+                </Action>
+                <Action to={`${base}/renovar`}>Renovar membresía</Action>
+                <Action to={`${base}/inscribir`}>Inscribir</Action>
+              </>
+            )}
+          </>
+        }
+      />
+
+      <div className="grid gap-5 lg:grid-cols-[2fr_1fr]">
+        <div className="flex flex-col gap-5">
+          <Part title="Membresía actual" what="Membresía" data={memberships}>
+            {(data) => <CurrentMembership data={data} />}
+          </Part>
+          <Part title="Historial" what="Historial" data={history}>
+            {([m, p]) => <History memberships={m} payments={p} />}
+          </Part>
+        </div>
+        <div className="flex flex-col gap-5">
+          <Part title="Pendiente" what="Cobros pendientes" data={charges}>
+            {(data) => <Pending charges={data} />}
+          </Part>
+          <Panel title="Datos del cliente" action={<Action variant="link" to={`${base}/editar`}>Editar</Action>}>
+            <Suspense fallback={<Details client={client} fields={[]} />}>
+              <Await resolve={fields}>{(resolved) => <Details client={client} fields={resolved} />}</Await>
+            </Suspense>
+          </Panel>
+        </div>
+      </div>
+    </>
+  )
+}

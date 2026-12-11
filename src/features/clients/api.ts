@@ -1,0 +1,131 @@
+import { api } from '@/lib/api'
+
+// People (003) clients and person fields, as the running service answers them.
+
+export type Status = 'ACTIVE' | 'INACTIVE'
+
+export interface ClientSummary {
+  clientId: string
+  userId: string
+  displayName: string
+  documentNumber: string
+  email: string | null
+  phone: string | null
+  status: Status
+  mainBranchId: string | null
+}
+
+export interface Page<T> {
+  items: T[]
+  nextCursor: string | null
+}
+
+export interface ClientData {
+  documentType: string
+  documentNumber: string
+  firstName: string
+  lastName: string
+  birthDate: string | null
+  gender: string | null
+  email: string | null
+  phone: string | null
+  address: string | null
+  city: string | null
+  emergencyContactName: string | null
+  emergencyContactPhone: string | null
+  notes: string | null
+  /** The gym's own fields by name; absent where People does not send them. */
+  customFields?: Record<string, string>
+}
+
+export interface Client extends ClientData {
+  clientId: string
+  userId: string
+  personStatus: Status
+  status: Status
+  mainBranchId: string | null
+  registrationDate: string
+}
+
+export type FieldType = 'TEXT' | 'NUMBER' | 'DATE' | 'BOOLEAN' | 'SINGLE_CHOICE'
+
+export interface PersonField {
+  fieldId: string
+  name: string
+  label: string
+  type: FieldType
+  options: string[]
+  required: boolean
+  visible: boolean
+  editable: boolean
+  displayOrder: number
+  status: Status
+}
+
+export const DOCUMENT_TYPES = [
+  ['CC', 'Cédula de ciudadanía'],
+  ['TI', 'Tarjeta de identidad'],
+  ['CE', 'Cédula de extranjería'],
+  ['PA', 'Pasaporte'],
+] as const
+
+export const GENDERS = [
+  ['F', 'Femenino'],
+  ['M', 'Masculino'],
+  ['O', 'Otro'],
+] as const
+
+/**
+ * What the search box holds, as People searches it: a document number exactly, an email exactly,
+ * anything else as part of a name.
+ */
+export function searchParams(text: string): URLSearchParams {
+  const params = new URLSearchParams()
+  const typed = text.trim()
+  if (!typed) return params
+  const digits = typed.replace(/[\s.]/g, '')
+  if (/^[0-9A-Za-z-]*[0-9][0-9A-Za-z-]*$/.test(digits) && /\d{4,}/.test(digits)) params.set('document', digits)
+  else if (typed.includes('@')) params.set('email', typed)
+  else params.set('q', typed)
+  return params
+}
+
+export interface ClientFilters {
+  text: string
+  status?: Status
+  branchId?: string
+  cursor?: string
+}
+
+export async function findClients({ text, status, branchId, cursor }: ClientFilters, signal?: AbortSignal) {
+  const params = searchParams(text)
+  if (status) params.set('status', status)
+  if (branchId) params.set('branchId', branchId)
+  if (cursor) params.set('cursor', cursor)
+  params.set('limit', '20')
+  return (await api<Page<ClientSummary>>('people', `/clients?${params}`, { signal })).data
+}
+
+export const getClient = (clientId: string) => api<Client>('people', `/clients/${clientId}`)
+
+/** The gym's active fields that are shown, in its order. */
+export async function personFields(): Promise<PersonField[]> {
+  const { data } = await api<PersonField[]>('people', '/person-fields?status=ACTIVE')
+  return data.filter((field) => field.status === 'ACTIVE' && field.visible).sort((a, b) => a.displayOrder - b.displayOrder)
+}
+
+export type NewClient = Partial<ClientData> & Pick<ClientData, 'documentType' | 'documentNumber' | 'firstName' | 'lastName'> & {
+  mainBranchId?: string
+}
+
+export const registerClient = (client: NewClient) =>
+  api<{ clientId: string; userId: string }>('people', '/clients', { body: client })
+
+export const updateClient = (clientId: string, changes: Partial<ClientData>, ifMatch?: string) =>
+  api<Client>('people', `/clients/${clientId}`, { method: 'PATCH', body: changes, ifMatch })
+
+export const setMainBranch = (clientId: string, branchId: string, ifMatch?: string) =>
+  api('people', `/clients/${clientId}/main-branch`, { method: 'PUT', body: { branchId }, ifMatch })
+
+export const setActive = (clientId: string, active: boolean, ifMatch?: string) =>
+  api('people', `/clients/${clientId}/${active ? 'activate' : 'deactivate'}`, { method: 'POST', ifMatch })

@@ -8,6 +8,7 @@ interface RefusalInit {
   status: number
   type?: string
   title?: string
+  detail?: string
   errors?: FieldProblem[]
   correlationId?: string
 }
@@ -24,6 +25,8 @@ export class Refusal extends Error {
   /** The last segment of the problem `type` URL: `plan-archived`, `invalid-code`. */
   readonly type?: string
   readonly title?: string
+  /** The service's own words, in English: matched, never shown (research R-806). */
+  readonly detail?: string
   readonly errors: FieldProblem[]
   readonly correlationId?: string
 
@@ -33,6 +36,7 @@ export class Refusal extends Error {
     this.status = init.status
     this.type = init.type
     this.title = init.title
+    this.detail = init.detail
     this.errors = init.errors ?? []
     this.correlationId = init.correlationId
   }
@@ -65,6 +69,7 @@ export function parseProblem(status: number, body: unknown): Refusal {
     status,
     type,
     title: text(problem.title),
+    detail: text(problem.detail),
     errors,
     correlationId: text(problem.correlationId),
   })

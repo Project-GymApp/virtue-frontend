@@ -36,10 +36,10 @@ const REPORT_PERMS = ['payments.read', 'memberships.read', 'clients.read', 'bran
 
 export const screens: Screen[] = [
   { path: '/inicio', title: 'Inicio' },
-  { path: '/clientes', title: 'Clientes', needs: { all: ['clients.read'] } },
-  { path: '/clientes/nuevo', title: 'Registrar cliente', needs: { all: ['clients.create', 'user_fields.read'] } },
-  { path: '/clientes/:clientId', title: 'Cliente', needs: { all: ['clients.read'] } },
-  { path: '/clientes/:clientId/editar', title: 'Editar cliente', needs: { all: ['clients.update', 'user_fields.read'] } },
+  { path: '/clientes', title: 'Clientes', needs: { all: ['clients.read'] }, lazy: () => import('@/features/clients/ClientsPage') },
+  { path: '/clientes/nuevo', title: 'Registrar cliente', needs: { all: ['clients.create', 'user_fields.read'] }, lazy: () => import('@/features/clients/NewClientPage') },
+  { path: '/clientes/:clientId', title: 'Cliente', needs: { all: ['clients.read'] }, lazy: () => import('@/features/clients/ClientPage') },
+  { path: '/clientes/:clientId/editar', title: 'Editar cliente', needs: { all: ['clients.update', 'user_fields.read'] }, lazy: () => import('@/features/clients/EditClientPage') },
   { path: '/clientes/:clientId/inscribir', title: 'Inscribir', needs: { all: ['sales.write', 'branches.read', 'clients.read'] } },
   { path: '/clientes/:clientId/renovar', title: 'Renovar', needs: { all: ['sales.write', 'branches.read', 'clients.read'] } },
   { path: '/clientes/:clientId/cobrar', title: 'Cobrar', needs: { all: ['sales.write', 'payments.read'] } },

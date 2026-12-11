@@ -1,4 +1,4 @@
-import { useState, type InputHTMLAttributes, type ReactNode } from 'react'
+import { useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { FieldError } from '@/components/page'
 import { cn } from '@/lib/utils'
 
@@ -74,6 +74,53 @@ export function PasswordField({ label, hint, error, aside, id, className, ...inp
           {shown ? 'Ocultar' : 'Mostrar'}
         </button>
       </div>
+    </Frame>
+  )
+}
+
+interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
+  name: string
+  label: string
+  hint?: string
+  error?: string
+  /** [value, label] pairs; the first may be an empty value meaning "none". */
+  options: readonly (readonly [string, string])[]
+}
+
+export function SelectField({ label, hint, error, id, className, options, ...select }: SelectProps) {
+  const { fieldId, describedBy } = useIds(select.name, id, hint, error)
+  return (
+    <Frame fieldId={fieldId} label={label} hint={hint} error={error}>
+      <select id={fieldId} aria-invalid={error ? true : undefined} aria-describedby={describedBy} className={cn(control, className)} {...select}>
+        {options.map(([value, text]) => (
+          <option key={value} value={value}>
+            {text}
+          </option>
+        ))}
+      </select>
+    </Frame>
+  )
+}
+
+interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+  name: string
+  label: string
+  hint?: string
+  error?: string
+}
+
+export function TextAreaField({ label, hint, error, id, className, ...area }: TextAreaProps) {
+  const { fieldId, describedBy } = useIds(area.name, id, hint, error)
+  return (
+    <Frame fieldId={fieldId} label={label} hint={hint} error={error}>
+      <textarea
+        id={fieldId}
+        rows={3}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+        className={cn(control, 'h-auto py-2', className)}
+        {...area}
+      />
     </Frame>
   )
 }

@@ -138,7 +138,7 @@ export function Navigation({ onNavigate }: { onNavigate?: () => void }) {
             >
               {branches.map((branch) => (
                 <option key={branch.branchId} value={branch.branchId}>
-                  Sede {branch.name}
+                  {/^sede\b/i.test(branch.name) ? branch.name : `Sede ${branch.name}`}
                 </option>
               ))}
             </select>
