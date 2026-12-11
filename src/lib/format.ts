@@ -1,0 +1,38 @@
+// Money and dates in the gym's currency and timezone (research R-810). Locale es-CO until a gym in
+// another country exists.
+const LOCALE = 'es-CO'
+
+/** Currencies the gym charges in whole units, whatever ISO 4217 says about their cents. */
+const NO_CENTS = new Set(['COP', 'CLP'])
+
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/
+
+export function money(amount: number | string, currency: string): string {
+  const cents = NO_CENTS.has(currency) ? 0 : 2
+  return new Intl.NumberFormat(LOCALE, {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: cents,
+    maximumFractionDigits: cents,
+  }).format(Number(amount))
+}
+
+/**
+ * A calendar date (`2026-12-10`) is shown as written; an instant is shown in the gym's timezone.
+ * Reading `2026-12-10` as an instant would make it 9 December in Bogotá.
+ */
+export function date(iso: string, timezone: string): string {
+  const timeZone = DATE_ONLY.test(iso) ? 'UTC' : timezone
+  return new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeZone }).format(new Date(iso))
+}
+
+export function dateTime(iso: string, timezone: string): string {
+  return new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeStyle: 'short', timeZone: timezone }).format(
+    new Date(iso),
+  )
+}
+
+/** Today's calendar date in the gym's timezone, as `YYYY-MM-DD` (what Reporting's periods take). */
+export function todayIn(timezone: string, now = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(now)
+}
