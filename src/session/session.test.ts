@@ -19,6 +19,18 @@ describe('session', () => {
     expect(storage.getItem('virtue.refresh')).toBe(pair.refreshToken)
   })
 
+  it('renews once shortly before expiry, even when the device clock is off', async () => {
+    const pair = tokens() // exp by Auth's clock
+    vi.useFakeTimers({ now: Date.now() + 60 * 60_000 }) // the device's clock, an hour ahead
+    const fetch = stubFetch({ '/auth/refresh': [json(200, tokens()), json(200, tokens())] })
+    start(pair)
+    await vi.advanceTimersByTimeAsync(8 * 60_000)
+    expect(fetch).toHaveBeenCalledTimes(0)
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(fetch).toHaveBeenCalledTimes(1)
+    vi.useRealTimers()
+  })
+
   it('signs out: revokes, clears the tab except the gym slug, and tells the other tabs', async () => {
     const pair = tokens()
     start(pair)

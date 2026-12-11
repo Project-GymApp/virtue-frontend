@@ -87,7 +87,8 @@ export function start(tokens: Tokens, email?: string) {
   set({ status: 'active', accessToken: tokens.accessToken, claims, email: email ?? current.email })
 
   clearTimeout(renewalTimer)
-  const delay = Math.max(claims.exp * 1000 - Date.now() - RENEW_BEFORE_EXPIRY_MS, 0)
+  // From expiresIn, not exp: a device clock that is off would make every new token look expired.
+  const delay = Math.max(tokens.expiresIn * 1000 - RENEW_BEFORE_EXPIRY_MS, 0)
   renewalTimer = setTimeout(() => {
     renew()
       .then((renewed) => renewed || reauthenticate())
