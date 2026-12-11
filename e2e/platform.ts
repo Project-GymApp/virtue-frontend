@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { expect, type Page } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
+import { expect, type APIRequestContext, type Page } from '@playwright/test'
 
 // The walk runs against the running platform (quickstart Prerequisites): a gym signed up and confirmed,
 // its owner's ACTIVATION email in the mail catcher's file.
@@ -57,4 +58,52 @@ export async function refusalText(page: Page) {
   const alert = page.getByRole('alert')
   await expect(alert).toBeVisible()
   return alert.innerText()
+}
+
+/** The owner's calls to the platform through the dev server's proxy, for what a walk needs set up. */
+export async function ownerApi(request: APIRequestContext) {
+  const session = await request.post('/auth/api/v1/auth/sign-in', { data: { tenantSlug: GYM, email: OWNER_EMAIL, password: PASSWORD } })
+  expect(session.ok(), await session.text()).toBe(true)
+  const headers = { Authorization: `Bearer ${(await session.json()).accessToken}` }
+  return async <T = unknown>(method: string, path: string, data?: unknown): Promise<T> => {
+    const response = await request.fetch(path, { method, headers, data })
+    expect(response.ok(), `${method} ${path}: ${response.status()} ${await response.text()}`).toBe(true)
+    return (response.status() === 204 || response.status() === 202 ? undefined : await response.json()) as T
+  }
+}
+
+/**
+ * A new employee of the gym with a new role holding `permissions`, password chosen through the
+ * activation email like a person would. Returns what the walk needs to sign in and change the role.
+ */
+export async function employeeWith(request: APIRequestContext, page: Page, permissions: string[]) {
+  const call = await ownerApi(request)
+  const tag = randomUUID().slice(0, 8)
+  const email = `e2e-${tag}@example.test`
+  const positions = await call<{ positionId: string; name: string }[]>('GET', '/people/api/v1/positions')
+  const positionId =
+    positions.find((position) => position.name === 'Recepción')?.positionId ??
+    (await call<{ positionId: string }>('POST', '/people/api/v1/positions', { name: 'Recepción' })).positionId
+  const { staffId } = await call<{ staffId: string }>('POST', '/people/api/v1/staff', {
+    documentType: 'CC',
+    documentNumber: `9${randomUUID().replace(/\D/g, '').slice(0, 9)}`,
+    firstName: 'Recepción',
+    lastName: tag,
+    email,
+    positionId,
+  })
+  const { roleId } = await call<{ roleId: string }>('POST', '/auth/api/v1/roles', { name: `Recepción ${tag}`, permissions })
+  await call('PUT', `/auth/api/v1/staff/${staffId}/roles/${roleId}`)
+  await call('POST', `/auth/api/v1/staff/${staffId}/access`, { email, displayName: `Recepción ${tag}` })
+
+  let link: string | undefined
+  await expect.poll(() => (link = latestSetPasswordLink(email)), { timeout: 30_000 }).toBeTruthy()
+  await page.goto(String(link))
+  await page.getByLabel('Confirma tu correo').fill(email)
+  await page.getByLabel('Contraseña nueva').fill(PASSWORD)
+  await page.getByRole('button', { name: 'Guardar contraseña' }).click()
+  await expect(page.getByRole('heading', { name: 'Contraseña creada' })).toBeVisible()
+
+  const setPermissions = (codes: string[]) => call('PUT', `/auth/api/v1/roles/${roleId}/permissions`, { permissions: codes })
+  return { email, setPermissions }
 }
