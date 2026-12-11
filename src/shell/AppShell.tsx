@@ -18,12 +18,13 @@ export function AppShell() {
   const menu = useRef<HTMLDialogElement>(null)
   const title = (useMatches().at(-1)?.handle as { title?: string } | undefined)?.title
 
-  // Signed out here or in another tab: back to this gym's sign-in.
+  // Signed out here or in another tab: back to this gym's sign-in. Not when the set-password link
+  // signed out: that page is already where the person is going.
   useEffect(() => {
-    if (session.status !== 'signedOut') return
+    if (session.status !== 'signedOut' || session.stay) return
     const slug = gymSlug.get()
     void navigate(slug ? `/g/${slug}` : '/', { replace: true })
-  }, [session.status, navigate])
+  }, [session.status, session.stay, navigate])
 
   const closeMenu = () => menu.current?.close()
 

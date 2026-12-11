@@ -24,6 +24,8 @@ export interface Session {
   claims?: Claims
   /** Typed at sign-in, shown as the signed-in person; gone after a reload. */
   email?: string
+  /** Signed out by a page the person is going to (set-password): the shell does not send them away. */
+  stay?: boolean
 }
 
 const REFRESH_KEY = 'virtue.refresh'
@@ -148,6 +150,9 @@ export function reauthenticate(): Promise<boolean> {
   return reauth.promise
 }
 
+/** This tab holds a session, restored or not yet. */
+export const hasStoredSession = () => current.status !== 'signedOut' || sessionStorage.getItem(REFRESH_KEY) !== null
+
 /** Restores the session after a reload. False when this tab has none. */
 export async function ready(): Promise<boolean> {
   if (current.status !== 'signedOut') return true
@@ -163,7 +168,7 @@ channel?.addEventListener('message', (event: MessageEvent) => {
  * Revokes this tab's refresh token, clears everything the tab kept except the gym's slug, and tells
  * every other tab of the client to sign out too.
  */
-export async function signOut({ broadcast = true } = {}) {
+export async function signOut({ broadcast = true, stay = false } = {}) {
   const refreshToken = sessionStorage.getItem(REFRESH_KEY)
   const slug = gymSlug.get()
   clearTimeout(renewalTimer)
@@ -171,7 +176,7 @@ export async function signOut({ broadcast = true } = {}) {
   if (slug) gymSlug.set(slug)
   reauth?.resolve(false)
   reauth = null
-  set({ status: 'signedOut' })
+  set({ status: 'signedOut', stay })
   if (broadcast) channel?.postMessage('signed-out')
   if (refreshToken) {
     await fetch(`${AUTH}/revoke`, {

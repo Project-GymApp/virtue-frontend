@@ -17,7 +17,13 @@
     "react/only-export-components": [
       "error",
       {
-        "allowConstantExport": true
+        "allowConstantExport": true,
+        "allowExportNames": [
+          "loader",
+          "action",
+          "handle",
+          "shouldRevalidate"
+        ]
       }
     ],
     "typescript/no-explicit-any": "error",

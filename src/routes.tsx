@@ -74,7 +74,7 @@ export const screens: Screen[] = [
   { path: '/ajustes/cargos', title: 'Cargos', needs: { all: ['positions.read'] } },
   { path: '/ajustes/campos', title: 'Campos de las fichas', needs: { all: ['user_fields.read'] } },
   { path: '/ajustes/suscripcion', title: 'Suscripción', needs: { all: ['subscription.read'] } },
-  { path: '/cuenta', title: 'Mi cuenta' },
+  { path: '/cuenta', title: 'Mi cuenta', lazy: () => import('@/features/account/AccountPage') },
 ]
 
 export interface NavEntry {
@@ -140,10 +140,11 @@ const requirePermission =
   }
 
 export const routes: RouteObject[] = [
-  { path: '/', Component: Pending, handle: { title: 'Entrar' } },
-  { path: '/g/:slug', Component: Pending, handle: { title: 'Iniciar sesión' } },
-  { path: '/g/:slug/recuperar', Component: Pending, handle: { title: 'Recuperar contraseña' } },
-  { path: '/g/:slug/set-password', Component: Pending, handle: { title: 'Elegir contraseña' } },
+  // Without a session. `set-password` is fixed by Notification's emails: it must not move.
+  { path: '/', lazy: () => import('@/session/GymCodePage'), ErrorBoundary: ShellError },
+  { path: '/g/:slug', lazy: () => import('@/session/SignInPage'), ErrorBoundary: ShellError },
+  { path: '/g/:slug/recuperar', lazy: () => import('@/session/RecoverPage'), ErrorBoundary: ShellError },
+  { path: '/g/:slug/set-password', lazy: () => import('@/session/SetPasswordPage'), ErrorBoundary: ShellError },
   {
     id: 'shell',
     middleware: [requireSession],
