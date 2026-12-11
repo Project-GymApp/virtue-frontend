@@ -1,0 +1,164 @@
+import type { Icon } from '@phosphor-icons/react'
+import {
+  ChartBarIcon,
+  CurrencyCircleDollarIcon,
+  DownloadSimpleIcon,
+  HouseIcon,
+  IdentificationCardIcon,
+  MapPinIcon,
+  ReceiptIcon,
+  ShieldCheckIcon,
+  SlidersHorizontalIcon,
+  TagIcon,
+  UserCircleIcon,
+  UsersIcon,
+} from '@phosphor-icons/react'
+import { redirect, type MiddlewareFunction, type RouteObject } from 'react-router'
+import { Refusal } from '@/lib/problem'
+import { can, type Needs } from '@/session/can'
+import { getSession, gymSlug, ready } from '@/session/session'
+import { AppShell, FirstLoad } from '@/shell/AppShell'
+import { Pending, PageNotFound, RouteError, ShellError } from '@/shell/errors'
+import { gymContextIsStale, shellLoader } from '@/shell/gymContext'
+
+// The route table of contracts/ui-routes.md (research R-803). Navigation, actions and direct addresses
+// all read it: one place to check what a session may reach.
+
+export interface Screen {
+  path: string
+  title: string
+  needs?: Needs
+  /** The screen's module; screens of later stories show `Pending` until theirs exists. */
+  lazy?: RouteObject['lazy']
+}
+
+const REPORT_PERMS = ['payments.read', 'memberships.read', 'clients.read', 'branches.read']
+
+export const screens: Screen[] = [
+  { path: '/inicio', title: 'Inicio' },
+  { path: '/clientes', title: 'Clientes', needs: { all: ['clients.read'] } },
+  { path: '/clientes/nuevo', title: 'Registrar cliente', needs: { all: ['clients.create', 'user_fields.read'] } },
+  { path: '/clientes/:clientId', title: 'Cliente', needs: { all: ['clients.read'] } },
+  { path: '/clientes/:clientId/editar', title: 'Editar cliente', needs: { all: ['clients.update', 'user_fields.read'] } },
+  { path: '/clientes/:clientId/inscribir', title: 'Inscribir', needs: { all: ['sales.write', 'branches.read', 'clients.read'] } },
+  { path: '/clientes/:clientId/renovar', title: 'Renovar', needs: { all: ['sales.write', 'branches.read', 'clients.read'] } },
+  { path: '/clientes/:clientId/cobrar', title: 'Cobrar', needs: { all: ['sales.write', 'payments.read'] } },
+  { path: '/membresias', title: 'Membresías', needs: { all: ['memberships.read'] } },
+  { path: '/membresias/:membershipId', title: 'Membresía', needs: { all: ['memberships.read'] } },
+  { path: '/cobros', title: 'Cobros', needs: { all: ['payments.read'] } },
+  { path: '/pagos', title: 'Pagos', needs: { all: ['payments.read'] } },
+  { path: '/pagos/:paymentId/recibo', title: 'Recibo', needs: { all: ['payments.read'] } },
+  { path: '/reportes/pagos', title: 'Reporte de pagos', needs: { all: ['payments.read', 'clients.read'] } },
+  { path: '/reportes/membresias', title: 'Reporte de membresías', needs: { all: ['memberships.read'] } },
+  { path: '/reportes/clientes', title: 'Reporte de clientes', needs: { all: ['clients.read', 'memberships.read'] } },
+  { path: '/reportes/sedes', title: 'Reporte de sedes', needs: { all: REPORT_PERMS } },
+  { path: '/exportaciones', title: 'Exportaciones', needs: { any: REPORT_PERMS } },
+  { path: '/catalogo/planes', title: 'Planes', needs: { all: ['plans.read'] } },
+  { path: '/catalogo/planes/nuevo', title: 'Nuevo plan', needs: { all: ['plans.write'] } },
+  { path: '/catalogo/planes/:planId', title: 'Plan', needs: { all: ['plans.read'] } },
+  { path: '/catalogo/promociones', title: 'Promociones', needs: { all: ['promotions.read'] } },
+  { path: '/catalogo/promociones/nueva', title: 'Nueva promoción', needs: { all: ['promotions.write'] } },
+  { path: '/catalogo/promociones/:promotionId', title: 'Promoción', needs: { all: ['promotions.read'] } },
+  { path: '/sedes', title: 'Sedes', needs: { all: ['branches.read'] } },
+  { path: '/sedes/nueva', title: 'Nueva sede', needs: { all: ['branches.create'] } },
+  { path: '/sedes/:branchId', title: 'Sede', needs: { all: ['branches.read'] } },
+  { path: '/personal', title: 'Personal', needs: { all: ['staff.read'] } },
+  { path: '/personal/nuevo', title: 'Registrar empleado', needs: { all: ['staff.create'] } },
+  { path: '/personal/:staffId', title: 'Empleado', needs: { all: ['staff.read'] } },
+  { path: '/personal/:staffId/acceso', title: 'Acceso', needs: { all: ['staff_authorization.read'] } },
+  { path: '/roles', title: 'Roles', needs: { all: ['roles.read'] } },
+  { path: '/roles/nuevo', title: 'Nuevo rol', needs: { all: ['roles.write'] } },
+  { path: '/roles/:roleId', title: 'Rol', needs: { all: ['roles.read'] } },
+  { path: '/ajustes/gimnasio', title: 'Gimnasio', needs: { any: ['tenant.read', 'configuration.read'] } },
+  { path: '/ajustes/metodos-de-pago', title: 'Formas de pago', needs: { any: ['sales.write', 'payments.read', 'payment_methods.write'] } },
+  { path: '/ajustes/cargos', title: 'Cargos', needs: { all: ['positions.read'] } },
+  { path: '/ajustes/campos', title: 'Campos de las fichas', needs: { all: ['user_fields.read'] } },
+  { path: '/ajustes/suscripcion', title: 'Suscripción', needs: { all: ['subscription.read'] } },
+  { path: '/cuenta', title: 'Mi cuenta' },
+]
+
+export interface NavEntry {
+  label: string
+  icon: Icon
+  /** Screens the entry leads to: shown when the session may open one, linking to the first it may. */
+  to: string[]
+}
+
+export const navigation: { label?: string; entries: NavEntry[] }[] = [
+  {
+    entries: [
+      { label: 'Inicio', icon: HouseIcon, to: ['/inicio'] },
+      { label: 'Clientes', icon: UsersIcon, to: ['/clientes'] },
+      { label: 'Membresías', icon: IdentificationCardIcon, to: ['/membresias'] },
+      { label: 'Cobros', icon: ReceiptIcon, to: ['/cobros'] },
+      { label: 'Pagos', icon: CurrencyCircleDollarIcon, to: ['/pagos'] },
+    ],
+  },
+  {
+    label: 'Análisis',
+    entries: [
+      { label: 'Reportes', icon: ChartBarIcon, to: ['/reportes/pagos', '/reportes/membresias', '/reportes/clientes', '/reportes/sedes'] },
+      { label: 'Exportaciones', icon: DownloadSimpleIcon, to: ['/exportaciones'] },
+    ],
+  },
+  {
+    label: 'Gimnasio',
+    entries: [
+      { label: 'Catálogo', icon: TagIcon, to: ['/catalogo/planes', '/catalogo/promociones'] },
+      { label: 'Sedes', icon: MapPinIcon, to: ['/sedes'] },
+      { label: 'Personal', icon: UserCircleIcon, to: ['/personal'] },
+      { label: 'Roles', icon: ShieldCheckIcon, to: ['/roles'] },
+      {
+        label: 'Ajustes',
+        icon: SlidersHorizontalIcon,
+        to: ['/ajustes/gimnasio', '/ajustes/metodos-de-pago', '/ajustes/cargos', '/ajustes/campos', '/ajustes/suscripcion'],
+      },
+    ],
+  },
+]
+
+const byPath = new Map(screens.map((screen) => [screen.path, screen]))
+
+/** The first screen of the entry this session may open, or none. */
+export function entryTarget(entry: NavEntry, perms: readonly string[]): string | undefined {
+  return entry.to.find((path) => can(byPath.get(path)?.needs, perms))
+}
+
+/** No session in this tab: back to this gym's sign-in, returning here afterwards. */
+const requireSession: MiddlewareFunction = async ({ request }) => {
+  if (await ready()) return
+  const url = new URL(request.url)
+  const slug = gymSlug.get()
+  throw redirect(slug ? `/g/${slug}?volver=${encodeURIComponent(url.pathname + url.search)}` : '/')
+}
+
+/** Before any loader of a screen the session may not open calls a service. */
+const requirePermission =
+  (needs: Needs | undefined): MiddlewareFunction =>
+  () => {
+    if (!can(needs, getSession().claims?.perms ?? [])) throw new Refusal({ status: 403, type: 'screen-not-permitted' })
+  }
+
+export const routes: RouteObject[] = [
+  { path: '/', Component: Pending, handle: { title: 'Entrar' } },
+  { path: '/g/:slug', Component: Pending, handle: { title: 'Iniciar sesión' } },
+  { path: '/g/:slug/recuperar', Component: Pending, handle: { title: 'Recuperar contraseña' } },
+  { path: '/g/:slug/set-password', Component: Pending, handle: { title: 'Elegir contraseña' } },
+  {
+    id: 'shell',
+    middleware: [requireSession],
+    loader: shellLoader,
+    shouldRevalidate: gymContextIsStale,
+    Component: AppShell,
+    ErrorBoundary: ShellError,
+    HydrateFallback: FirstLoad,
+    children: screens.map(({ path, title, needs, lazy }) => ({
+      path,
+      handle: { title, needs },
+      middleware: [requirePermission(needs)],
+      ErrorBoundary: RouteError,
+      ...(lazy ? { lazy } : { Component: Pending }),
+    })),
+  },
+  { path: '*', Component: PageNotFound },
+]
