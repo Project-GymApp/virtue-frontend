@@ -1,0 +1,49 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { MemoryStorage, json, stubFetch, tokens } from '@/test/support'
+import { getSession, gymSlug, signOut, start } from './session'
+
+let storage: MemoryStorage
+
+beforeEach(() => {
+  storage = new MemoryStorage()
+  vi.stubGlobal('sessionStorage', storage)
+})
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe('session', () => {
+  it('decodes the claims of a new token pair and keeps the refresh token in sessionStorage', () => {
+    const pair = tokens({ staff: 's-9', perms: ['payments.read'] })
+    start(pair, 'ana@norte.co')
+    expect(getSession()).toMatchObject({ status: 'active', email: 'ana@norte.co', claims: { staff: 's-9', perms: ['payments.read'] } })
+    expect(storage.getItem('virtue.refresh')).toBe(pair.refreshToken)
+  })
+
+  it('signs out: revokes, clears the tab except the gym slug, and tells the other tabs', async () => {
+    const pair = tokens()
+    start(pair)
+    gymSlug.set('norte')
+    storage.setItem('virtue.search.clients', '1032')
+    const fetch = stubFetch({ '/auth/revoke': [json(204)] })
+    const otherTab = new BroadcastChannel('virtue-session')
+    const heard = new Promise((resolve) => otherTab.addEventListener('message', (e) => resolve(e.data), { once: true }))
+
+    await signOut()
+
+    expect(getSession().status).toBe('signedOut')
+    expect(storage.length).toBe(1)
+    expect(gymSlug.get()).toBe('norte')
+    expect(JSON.parse(String(fetch.mock.calls[0][1]?.body))).toEqual({ refreshToken: pair.refreshToken })
+    await expect(heard).resolves.toBe('signed-out')
+    otherTab.close()
+  })
+
+  it('signs out when another tab does', async () => {
+    start(tokens())
+    stubFetch({ '/auth/revoke': [json(204)] })
+    const otherTab = new BroadcastChannel('virtue-session')
+    otherTab.postMessage('signed-out')
+    await vi.waitFor(() => expect(getSession().status).toBe('signedOut'))
+    otherTab.close()
+  })
+})
