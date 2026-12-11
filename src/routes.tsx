@@ -141,10 +141,10 @@ const requirePermission =
 
 export const routes: RouteObject[] = [
   // Without a session. `set-password` is fixed by Notification's emails: it must not move.
-  { path: '/', lazy: () => import('@/session/GymCodePage'), ErrorBoundary: ShellError },
-  { path: '/g/:slug', lazy: () => import('@/session/SignInPage'), ErrorBoundary: ShellError },
-  { path: '/g/:slug/recuperar', lazy: () => import('@/session/RecoverPage'), ErrorBoundary: ShellError },
-  { path: '/g/:slug/set-password', lazy: () => import('@/session/SetPasswordPage'), ErrorBoundary: ShellError },
+  { path: '/', lazy: () => import('@/session/GymCodePage'), ErrorBoundary: ShellError, HydrateFallback: FirstLoad },
+  { path: '/g/:slug', lazy: () => import('@/session/SignInPage'), ErrorBoundary: ShellError, HydrateFallback: FirstLoad },
+  { path: '/g/:slug/recuperar', lazy: () => import('@/session/RecoverPage'), ErrorBoundary: ShellError, HydrateFallback: FirstLoad },
+  { path: '/g/:slug/set-password', lazy: () => import('@/session/SetPasswordPage'), ErrorBoundary: ShellError, HydrateFallback: FirstLoad },
   {
     id: 'shell',
     middleware: [requireSession],
