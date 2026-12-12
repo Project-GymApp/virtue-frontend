@@ -20,6 +20,8 @@ export interface ApiInit {
   renew?: boolean
   /** A file, not JSON: `data` is its Blob and `filename` the name `Content-Disposition` gives. */
   file?: boolean
+  /** `no-cache`: past the browser's copy, when this client knows the answer changed. */
+  cache?: RequestCache
 }
 
 export interface ApiResult<T> {
@@ -56,6 +58,7 @@ export async function api<T = unknown>(service: Service, path: string, init: Api
         method,
         headers,
         body: init.body === undefined ? undefined : JSON.stringify(init.body),
+        cache: init.cache,
         signal: init.signal ? AbortSignal.any([init.signal, timeout.signal]) : timeout.signal,
       })
     } finally {

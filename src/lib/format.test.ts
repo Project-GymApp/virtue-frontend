@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, date, dateTime, dayStart, money, todayIn } from './format'
+import { addDays, date, dateTime, dayStart, money, todayIn, zonedInstant, zonedLocal } from './format'
 
 const nbsp = (s: string) => s.replace(/\s/g, ' ')
 
@@ -37,5 +37,10 @@ describe('day bounds', () => {
     expect(dayStart('2026-12-11', 'America/Bogota')).toBe('2026-12-11T05:00:00.000Z')
     expect(dayStart('2026-12-11', 'Europe/Madrid')).toBe('2026-12-10T23:00:00.000Z')
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01')
+  })
+
+  it('turns the gym’s wall clock into an instant and back', () => {
+    expect(zonedInstant('2026-12-11T08:30', 'America/Bogota')).toBe('2026-12-11T13:30:00.000Z')
+    expect(zonedLocal('2026-12-11T13:30:00.000Z', 'America/Bogota')).toBe('2026-12-11T08:30')
   })
 })

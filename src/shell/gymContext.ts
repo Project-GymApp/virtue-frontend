@@ -26,16 +26,25 @@ export interface ShellData {
 
 const FIVE_MINUTES = 5 * 60_000
 let cached: { tenant: string; at: number; gym: GymContext } | null = null
+/** Set when this client changed the gym: the browser's five-minute copy is stale too. */
+let changed = false
 
 /** A renamed gym shows its new name within five minutes, as the service's cache header says. */
 export const gymContextIsStale = () => !cached || Date.now() - cached.at > FIVE_MINUTES
+
+/** After the gym, its configuration or its branches change: the shell reads them again on the next navigation. */
+export function forgetGymContext() {
+  cached = null
+  changed = true
+}
 
 /** The gym's name, currency and timezone, cached for five minutes; loaders read it too. */
 export async function loadGymContext(): Promise<GymContext> {
   const tenant = getSession().claims?.tenant ?? ''
   if (cached && cached.tenant === tenant && !gymContextIsStale()) return cached.gym
-  const { data } = await api<GymContext>('organization', '/tenant/context')
+  const { data } = await api<GymContext>('organization', '/tenant/context', changed ? { cache: 'no-cache' } : {})
   cached = { tenant, at: Date.now(), gym: data }
+  changed = false
   return data
 }
 

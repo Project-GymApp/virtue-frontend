@@ -37,18 +37,32 @@ export function todayIn(timezone: string, now = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(now)
 }
 
-/** Midnight of a calendar date in the gym's timezone, as an instant: the bounds Billing's periods take. */
-export function dayStart(day: string, timezone: string): string {
-  const guess = Date.parse(`${day}T00:00:00Z`)
-  const parts = Object.fromEntries(
+function wallClock(instant: number, timezone: string) {
+  return Object.fromEntries(
     new Intl.DateTimeFormat('en-US', { timeZone: timezone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
-      .formatToParts(guess)
+      .formatToParts(instant)
       .map((part) => [part.type, Number(part.value)]),
   )
-  // ponytail: the offset at UTC midnight, off by an hour on a day a DST change happens before local midnight.
+}
+
+/** A wall-clock time in the gym's timezone (`2026-12-11T08:30`, a `datetime-local` value) as an instant. */
+export function zonedInstant(local: string, timezone: string): string {
+  const guess = Date.parse(`${local}:00Z`)
+  const parts = wallClock(guess, timezone)
+  // ponytail: the offset at the guess, off by an hour within a DST change's own hour.
   const offset = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute) - guess
   return new Date(guess - offset).toISOString()
 }
+
+/** An instant as the gym's wall-clock time, for a `datetime-local` input. */
+export function zonedLocal(iso: string, timezone: string): string {
+  const p = wallClock(Date.parse(iso), timezone)
+  const two = (n: number) => String(n).padStart(2, '0')
+  return `${p.year}-${two(p.month)}-${two(p.day)}T${two(p.hour)}:${two(p.minute)}`
+}
+
+/** Midnight of a calendar date in the gym's timezone, as an instant: the bounds Billing's periods take. */
+export const dayStart = (day: string, timezone: string) => zonedInstant(`${day}T00:00`, timezone)
 
 /** The calendar date `days` after `day` (`YYYY-MM-DD`). */
 export const addDays = (day: string, days: number) => new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10)

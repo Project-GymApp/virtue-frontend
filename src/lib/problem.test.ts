@@ -22,6 +22,10 @@ describe('parseProblem', () => {
     expect(refusal.errors).toEqual([])
   })
 
+  it('reads a bare list of field names as fields', () => {
+    expect(parseProblem(400, { fields: ['basePrice'] }).errors).toEqual([{ field: 'basePrice' }])
+  })
+
   it('keeps only the status of a body that is not a problem', () => {
     const refusal = parseProblem(401, null)
     expect(refusal.status).toBe(401)
@@ -33,6 +37,11 @@ describe('formRefusal', () => {
   it('puts named fields beside the field and nothing above the form', () => {
     const result = formRefusal(parseProblem(422, { errors: [{ field: 'email' }] }), { fields: { email: 'Correo no válido.' } })
     expect(result).toEqual({ fields: { email: 'Correo no válido.' }, form: undefined })
+  })
+
+  it('puts a rule the service names by type beside the field it concerns', () => {
+    const result = formRefusal(parseProblem(409, { type: '/x/name-taken' }), { rules: { 'name-taken': ['name', 'Ya existe.'] } })
+    expect(result).toEqual({ fields: { name: 'Ya existe.' } })
   })
 
   it('names a refusal by type, then by status, else as unexpected with its reference', () => {

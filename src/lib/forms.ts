@@ -4,6 +4,8 @@ import { Refusal } from './problem'
 export interface FormRefusal {
   fields: Record<string, string>
   form?: string
+  /** Set on `412`: when it was refused, so the form can start over from the stored values. */
+  reloadedAt?: number
 }
 
 const BY_STATUS: Record<number, string> = {
@@ -21,17 +23,26 @@ const BY_TYPE: Record<string, string> = {
 
 const FIELD_FALLBACK = 'Revisa este dato.'
 
+export interface Messages {
+  /** By problem `type`: shown above the form. */
+  types?: Record<string, string>
+  /** By field a refusal names. */
+  fields?: Record<string, string>
+  /** A rule the service names by `type` that concerns one field (US6-4): `[field, message]`, shown beside it. */
+  rules?: Record<string, readonly [string, string]>
+}
+
 /**
  * Maps a refusal to the form (research R-806). `messages` gives each screen's Spanish text by problem
  * `type` and by field; services write their own messages in English, so those are never shown.
  */
-export function formRefusal(
-  refusal: Refusal,
-  messages: { types?: Record<string, string>; fields?: Record<string, string> } = {},
-): FormRefusal {
+export function formRefusal(refusal: Refusal, messages: Messages = {}): FormRefusal {
+  const rule = refusal.type ? messages.rules?.[refusal.type] : undefined
+  if (rule) return { fields: { [rule[0]]: rule[1] } }
   const fields: Record<string, string> = {}
   for (const { field } of refusal.errors) fields[field] = messages.fields?.[field] ?? FIELD_FALLBACK
 
+  if (refusal.status === 412) return { fields, form: BY_STATUS[412], reloadedAt: Date.now() }
   const known = refusal.type && (messages.types?.[refusal.type] ?? BY_TYPE[refusal.type])
   const form =
     known ||
@@ -43,7 +54,23 @@ export function formRefusal(
 }
 
 /** For React Router actions: a refusal becomes data for the form; anything else is rethrown. */
-export function refusedOr(error: unknown, messages?: Parameters<typeof formRefusal>[1]): FormRefusal {
+export function refusedOr(error: unknown, messages?: Messages): FormRefusal {
   if (error instanceof Refusal) return formRefusal(error, messages)
   throw error
 }
+
+/** What an action that stays on its screen answers: done, or the refusal for its form. */
+export type Outcome = { ok: true } | FormRefusal
+
+export async function outcome(work: () => Promise<unknown>, messages?: Messages): Promise<Outcome> {
+  try {
+    await work()
+    return { ok: true }
+  } catch (error) {
+    return refusedOr(error, messages)
+  }
+}
+
+/** A form's text, trimmed; `null` when left empty, for a service's optional field. */
+export const text = (form: FormData, name: string) => String(form.get(name) ?? '').trim()
+export const optional = (form: FormData, name: string) => text(form, name) || null

@@ -125,6 +125,26 @@ export function TextAreaField({ label, hint, error, id, className, ...area }: Te
   )
 }
 
+/** A yes/no choice, its label beside the box. */
+export function CheckboxField({ label, hint, id, ...input }: Omit<FieldProps, 'type' | 'error' | 'aside'>) {
+  const fieldId = id ?? `campo-${input.name}`
+  return (
+    <div className="flex items-start gap-3">
+      <input id={fieldId} type="checkbox" value="si" aria-describedby={hint ? `${fieldId}-ayuda` : undefined} className="mt-1 size-5 accent-pine" {...input} />
+      <div className="flex flex-col">
+        <label htmlFor={fieldId} className="font-medium">
+          {label}
+        </label>
+        {hint && (
+          <p id={`${fieldId}-ayuda`} className="text-sm text-muted-ink">
+            {hint}
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}
+
 /** A refusal about the whole form, above its button. */
 export function FormMessage({ message }: { message?: string }) {
   if (!message) return null

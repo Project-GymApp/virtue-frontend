@@ -48,7 +48,7 @@ export class Refusal extends Error {
 
 const text = (value: unknown) => (typeof value === 'string' && value !== '' ? value : undefined)
 
-/** Services shape a field error as `{ field, message? }` (Nest) or as `"field: message"` (Spring). */
+/** Services shape a field error as `{ field, message? }` (Nest), `"field: message"` (Spring) or a bare name (Catalog's `fields`). */
 function fieldProblem(item: unknown): FieldProblem | null {
   if (typeof item === 'string') {
     const at = item.indexOf(':')
@@ -66,9 +66,8 @@ export function parseProblem(status: number, body: unknown): Refusal {
   if (!body || typeof body !== 'object') return new Refusal({ status })
   const problem = body as Record<string, unknown>
   const type = text(problem.type)?.split('/').pop()
-  const errors = Array.isArray(problem.errors)
-    ? problem.errors.map(fieldProblem).filter((item): item is FieldProblem => item !== null)
-    : []
+  const named = [problem.errors, problem.fields].flatMap((list) => (Array.isArray(list) ? list : []))
+  const errors = named.map(fieldProblem).filter((item): item is FieldProblem => item !== null)
   return new Refusal({
     status,
     type,

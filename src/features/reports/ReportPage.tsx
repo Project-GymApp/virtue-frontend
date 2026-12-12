@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Form, Link, redirect, useLoaderData, useLocation, useNavigation, useSearchParams, useSubmit, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
+import { Tabs } from '@/components/Tabs'
 import { DataList, type Column } from '@/components/DataList'
 import { EmptyState, Loader, PageHeader, StatusBadge } from '@/components/page'
 import { Button } from '@/components/ui/button'
@@ -155,20 +156,12 @@ export function Component() {
           </Form>
         }
       />
-      <nav aria-label="Reportes" className="flex flex-wrap gap-1 border-b border-line">
-        {Object.entries(KINDS)
+      <Tabs
+        label="Reportes"
+        tabs={Object.entries(KINDS)
           .filter(([slug]) => can(screenFor(`/reportes/${slug}`)?.needs))
-          .map(([slug, { title }]) => (
-            <Link
-              key={slug}
-              to={`/reportes/${slug}`}
-              aria-current={pathname === `/reportes/${slug}` ? 'page' : undefined}
-              className="-mb-px border-b-2 border-transparent px-3 py-2 font-medium text-muted-ink no-underline aria-[current=page]:border-pine aria-[current=page]:text-ink"
-            >
-              {title}
-            </Link>
-          ))}
-      </nav>
+          .map(([slug, { title }]) => ({ to: `/reportes/${slug}`, label: title, current: pathname === `/reportes/${slug}` }))}
+      />
 
       <Form
         key={`filtros-${kind}`}
