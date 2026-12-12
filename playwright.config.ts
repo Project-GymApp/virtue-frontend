@@ -4,10 +4,15 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   testDir: 'e2e',
   use: { baseURL: 'http://localhost:5173', trace: 'retain-on-failure' },
-  webServer: { command: 'pnpm dev', url: 'http://localhost:5173', reuseExistingServer: true },
+  webServer: [
+    { command: 'pnpm dev', url: 'http://localhost:5173', reuseExistingServer: true },
+    // The built client (CSP on, service worker registered) for what only the build does.
+    { command: 'pnpm build && pnpm preview', url: 'http://localhost:4173', reuseExistingServer: true, timeout: 180_000 },
+  ],
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
-    { name: 'mobile', use: { ...devices['Desktop Chrome'], viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true } },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: 'pwa.spec.ts' },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: 'pwa.spec.ts' },
+    { name: 'mobile', use: { ...devices['Desktop Chrome'], viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true }, testIgnore: 'pwa.spec.ts' },
+    { name: 'built', use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:4173' }, testMatch: 'pwa.spec.ts' },
   ],
 })

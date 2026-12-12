@@ -72,6 +72,14 @@ function Retry() {
 }
 
 function ServiceDown() {
+  // The device itself is offline: say that, not that a service is down (FR-086).
+  if (!navigator.onLine) {
+    return (
+      <Message title="No hay conexión a internet" text="Revisa la conexión del equipo. Nada se vende ni se guarda sin conexión.">
+        <Retry />
+      </Message>
+    )
+  }
   return (
     <Message title="Ese servicio no responde ahora" text="No es algo que hayas hecho. Intenta de nuevo en un momento.">
       <Retry />

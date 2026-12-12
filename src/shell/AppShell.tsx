@@ -8,6 +8,7 @@ import { ReauthDialog } from '@/session/ReauthDialog'
 import { gymSlug, useSession } from '@/session/session'
 import { useGym } from './gymContext'
 import { Navigation } from './Navigation'
+import { UpdateNotice } from './UpdateNotice'
 
 /** The signed-in frame (FR-081, FR-084): the pine side bar, or under 768 px a top bar and a menu. */
 export function AppShell() {
@@ -58,6 +59,7 @@ export function AppShell() {
         <main id="contenido" className="mx-auto flex w-full max-w-page flex-col gap-6 px-4 py-6 md:px-10 md:py-8 print:p-0">
           <Outlet />
         </main>
+        <UpdateNotice />
       </div>
 
       <dialog

@@ -37,6 +37,8 @@ export const attempts = {
   end(id: string) {
     sessionStorage.removeItem(storageKey(id))
   },
+  /** Whether any sale in this tab is still open: nothing may reload the page under it. */
+  anyOpen: () => Object.keys(sessionStorage).some((key) => key.startsWith(storageKey(''))),
 }
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))

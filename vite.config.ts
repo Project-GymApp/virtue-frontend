@@ -1,4 +1,6 @@
 /// <reference types="vitest/config" />
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
@@ -52,8 +54,31 @@ function contentSecurityPolicy(): Plugin {
   }
 }
 
+/** The client's own files a service worker keeps for an installed client (R-815). */
+const STATIC_FILES = ['/offline.html', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png']
+
+/**
+ * `sw.js` in the built client, its version and file list taken from the build: a new build is a new
+ * worker, which the browser offers as an update.
+ */
+function serviceWorker(): Plugin {
+  return {
+    name: 'virtue-service-worker',
+    apply: 'build',
+    generateBundle(_, bundle) {
+      const built = Object.keys(bundle).filter((file) => !file.endsWith('.html')).map((file) => `/${file}`)
+      const files = [...STATIC_FILES, ...built]
+      const version = createHash('sha256').update(files.join('\n')).digest('hex').slice(0, 12)
+      const source = readFileSync(fileURLToPath(new URL('./src/sw.js', import.meta.url)), 'utf8')
+        .replace("'__VERSION__'", JSON.stringify(version))
+        .replace('[] // __PRECACHE__', JSON.stringify(files))
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source })
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), contentSecurityPolicy()],
+  plugins: [react(), tailwindcss(), contentSecurityPolicy(), serviceWorker()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: { proxy },
   preview: { proxy, headers: FRAMING },
