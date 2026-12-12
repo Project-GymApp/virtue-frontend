@@ -13,6 +13,6 @@ export default defineConfig({
     { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: 'pwa.spec.ts' },
     { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: 'pwa.spec.ts' },
     { name: 'mobile', use: { ...devices['Desktop Chrome'], viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true }, testIgnore: 'pwa.spec.ts' },
-    { name: 'built', use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:4173' }, testMatch: 'pwa.spec.ts' },
+    { name: 'built', use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:4173' }, testMatch: /(pwa|a11y)\.spec\.ts/ },
   ],
 })
