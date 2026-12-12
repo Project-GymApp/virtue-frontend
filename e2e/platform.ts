@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { randomUUID } from 'node:crypto'
-import { expect, type APIRequestContext, type Page } from '@playwright/test'
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
 // The walk runs against the running platform (quickstart Prerequisites): a gym signed up and confirmed,
 // its owner's ACTIVATION email in the mail catcher's file.
@@ -65,10 +65,13 @@ export async function ownerApi(request: APIRequestContext) {
   const session = await request.post('/auth/api/v1/auth/sign-in', { data: { tenantSlug: GYM, email: OWNER_EMAIL, password: PASSWORD } })
   expect(session.ok(), await session.text()).toBe(true)
   const headers = { Authorization: `Bearer ${(await session.json()).accessToken}` }
-  return async <T = unknown>(method: string, path: string, data?: unknown): Promise<T> => {
-    const response = await request.fetch(path, { method, headers, data })
+  return async <T = unknown>(method: string, path: string, data?: unknown, extra?: Record<string, string>): Promise<T> => {
+    const response = await request.fetch(path, { method, headers: { ...headers, ...extra }, data })
     expect(response.ok(), `${method} ${path}: ${response.status()} ${await response.text()}`).toBe(true)
-    return (response.status() === 204 || response.status() === 202 ? undefined : await response.json()) as T
+    if (response.status() === 204 || response.status() === 202) return undefined as T
+    const body = await response.json()
+    // A versioned record's ETag rides along, for the If-Match of its next write.
+    return (response.headers().etag ? { ...body, etag: response.headers().etag } : body) as T
   }
 }
 
@@ -77,6 +80,7 @@ export async function ownerApi(request: APIRequestContext) {
  * activation email like a person would. Returns what the walk needs to sign in and change the role.
  */
 export async function employeeWith(request: APIRequestContext, page: Page, permissions: string[]) {
+  test.slow() // the activation email and a password set through it, before the walk itself
   const call = await ownerApi(request)
   const tag = randomUUID().slice(0, 8)
   const email = `e2e-${tag}@example.test`
