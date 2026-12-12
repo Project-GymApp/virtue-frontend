@@ -86,6 +86,7 @@ function columns(onVoid: (row: Row) => void): Column<Row>[] {
     { header: 'Valor', cell: (c) => <Money amount={c.amount} currency={c.currency} />, figures: true },
     {
       header: 'Acciones',
+      action: true,
       cell: (c) => (
         <span className="flex gap-2">
           <Action to={`/clientes/${c.clientId}/cobrar`}>

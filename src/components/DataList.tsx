@@ -10,6 +10,8 @@ export interface Column<T> {
   cell: (row: T) => ReactNode
   /** Money and counts: tabular figures, right-aligned. */
   figures?: boolean
+  /** Buttons for the row: on a card they are always shown, below its lines. */
+  action?: boolean
 }
 
 interface DataListProps<T> {
@@ -29,7 +31,9 @@ interface DataListProps<T> {
  * whole collection (FR-083).
  */
 export function DataList<T>({ label, rows, columns, rowKey, rowHref, onLoadMore, loadingMore }: DataListProps<T>) {
-  const [title, ...details] = columns
+  const [title, ...rest] = columns
+  const details = rest.filter((column) => !column.action)
+  const actions = rest.filter((column) => column.action)
   return (
     <div className="flex flex-col gap-4">
       <table aria-label={label} className="hidden w-full border-separate border-spacing-0 overflow-clip rounded-xl border border-line bg-surface md:table">
@@ -80,6 +84,13 @@ export function DataList<T>({ label, rows, columns, rowKey, rowHref, onLoadMore,
               {rowHref && <CaretRightIcon aria-hidden="true" className="size-5 flex-none text-muted-ink" />}
             </>
           )
+          const buttons = actions.length > 0 && (
+            <span className="flex flex-wrap gap-2">
+              {actions.map((column) => (
+                <span key={column.header}>{column.cell(row)}</span>
+              ))}
+            </span>
+          )
           const card = 'flex min-h-control items-center gap-3 rounded-xl border border-line bg-surface p-4'
           return (
             <li key={rowKey(row)}>
@@ -88,7 +99,10 @@ export function DataList<T>({ label, rows, columns, rowKey, rowHref, onLoadMore,
                   {body}
                 </Link>
               ) : (
-                <div className={card}>{body}</div>
+                <div className={cn(card, buttons && 'flex-wrap')}>
+                  {body}
+                  {buttons && <span className="basis-full">{buttons}</span>}
+                </div>
               )}
             </li>
           )
