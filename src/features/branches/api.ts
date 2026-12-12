@@ -18,8 +18,7 @@ export interface Branch {
 
 export type BranchFields = Pick<Branch, 'name' | 'address' | 'city' | 'email' | 'phone' | 'capacity'>
 
-export const branches = async (cursor?: string) =>
-  (await api<Page<Branch>>('organization', `/branches?limit=50${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`)).data
+export const branches = async (cursor?: string) => (await api<Page<Branch>>('organization', `/branches?limit=50${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`)).data
 export const getBranch = async (id: string) => (await api<Branch>('organization', `/branches/${id}`)).data
 export const createBranch = async (body: BranchFields) => (await api<Branch>('organization', '/branches', { body })).data
 export const updateBranch = (id: string, body: BranchFields) => api('organization', `/branches/${id}`, { method: 'PATCH', body })
@@ -32,8 +31,11 @@ export interface StaffMember {
   lastName: string
 }
 
+// ponytail: the first 200 active employees (People's page maximum); a bigger gym needs a searchable picker.
 export const activeStaff = async () =>
-  (await api<StaffMember[]>('people', '/staff?status=ACTIVE')).data.toSorted((a, b) => `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`, 'es'))
+  (await api<{ items: StaffMember[] }>('people', '/staff?status=ACTIVE&limit=200')).data.items.toSorted((a, b) =>
+    `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`, 'es'),
+  )
 
 export interface Assignment {
   profileType: 'CLIENT' | 'STAFF'
