@@ -33,17 +33,17 @@ export function AppShell() {
       <title>{title ? `${title} · ${gym.name}` : gym.name}</title>
       <a
         href="#contenido"
-        className="sr-only z-10 rounded-md bg-surface px-4 py-3 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="sr-only z-10 rounded-md print:hidden bg-surface px-4 py-3 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Saltar al contenido
       </a>
 
-      <aside className="on-pine sticky top-0 hidden h-dvh w-sidebar flex-none bg-pine text-white md:block">
+      <aside className="on-pine sticky top-0 hidden h-dvh print:hidden w-sidebar flex-none bg-pine text-white md:block">
         <Navigation />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="on-pine flex items-center gap-2.5 bg-pine px-3 py-2.5 text-white md:hidden">
+        <header className="on-pine flex items-center gap-2.5 bg-pine px-3 py-2.5 text-white md:hidden print:hidden">
           <Button variant="ghost" size="icon" aria-label="Abrir menú" className="text-white hover:bg-pine-hover-surface" onClick={() => menu.current?.showModal()}>
             <ListIcon aria-hidden="true" className="size-6" />
           </Button>
@@ -55,7 +55,7 @@ export function AppShell() {
           )}
         </header>
 
-        <main id="contenido" className="mx-auto flex w-full max-w-page flex-col gap-6 px-4 py-6 md:px-10 md:py-8">
+        <main id="contenido" className="mx-auto flex w-full max-w-page flex-col gap-6 px-4 py-6 md:px-10 md:py-8 print:p-0">
           <Outlet />
         </main>
       </div>

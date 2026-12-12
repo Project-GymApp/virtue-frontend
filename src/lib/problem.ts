@@ -11,6 +11,7 @@ interface RefusalInit {
   detail?: string
   errors?: FieldProblem[]
   correlationId?: string
+  extensions?: Record<string, unknown>
 }
 
 /**
@@ -29,6 +30,8 @@ export class Refusal extends Error {
   readonly detail?: string
   readonly errors: FieldProblem[]
   readonly correlationId?: string
+  /** The problem's other members, as the service sent them: `endsAt` of `membership-still-active`. */
+  readonly extensions: Record<string, unknown>
 
   constructor(init: RefusalInit) {
     super(init.title ?? `HTTP ${init.status}`)
@@ -39,6 +42,7 @@ export class Refusal extends Error {
     this.detail = init.detail
     this.errors = init.errors ?? []
     this.correlationId = init.correlationId
+    this.extensions = init.extensions ?? {}
   }
 }
 
@@ -72,6 +76,7 @@ export function parseProblem(status: number, body: unknown): Refusal {
     detail: text(problem.detail),
     errors,
     correlationId: text(problem.correlationId),
+    extensions: problem,
   })
 }
 
