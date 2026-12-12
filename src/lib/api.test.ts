@@ -116,6 +116,14 @@ describe('api', () => {
     await expect(api('auth', '/auth/recovery', { session: false, body: {} })).resolves.toEqual({ data: undefined, etag: null })
   })
 
+  it('returns a file as a Blob under the name the service gives it', async () => {
+    const file = new Response('xlsx', { status: 200, headers: { 'Content-Disposition': 'attachment; filename="pagos-2026-12-01.xlsx"' } })
+    stubFetch({ '/reporting/api/v1/exports/e-1/file': [file] })
+    const result = await api<Blob>('reporting', '/exports/e-1/file', { file: true })
+    expect(result.filename).toBe('pagos-2026-12-01.xlsx')
+    expect(await result.data.text()).toBe('xlsx')
+  })
+
   it('throws the service refusal as a Refusal', async () => {
     stubFetch({ '/plans/p-1': [json(409, { type: 'https://virtue.app/errors/plan-archived', correlationId: 'c' })] })
     await expect(api('catalog', '/plans/p-1')).rejects.toMatchObject({ status: 409, type: 'plan-archived', correlationId: 'c' })

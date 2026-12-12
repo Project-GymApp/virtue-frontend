@@ -35,7 +35,7 @@ export interface Screen {
 const REPORT_PERMS = ['payments.read', 'memberships.read', 'clients.read', 'branches.read']
 
 export const screens: Screen[] = [
-  { path: '/inicio', title: 'Inicio' },
+  { path: '/inicio', title: 'Inicio', lazy: () => import('@/features/dashboard/DashboardPage') },
   { path: '/clientes', title: 'Clientes', needs: { all: ['clients.read'] }, lazy: () => import('@/features/clients/ClientsPage') },
   { path: '/clientes/nuevo', title: 'Registrar cliente', needs: { all: ['clients.create', 'user_fields.read'] }, lazy: () => import('@/features/clients/NewClientPage') },
   { path: '/clientes/:clientId', title: 'Cliente', needs: { all: ['clients.read'] }, lazy: () => import('@/features/clients/ClientPage') },
@@ -48,11 +48,11 @@ export const screens: Screen[] = [
   { path: '/cobros', title: 'Cobros', needs: { all: ['payments.read'] }, lazy: () => import('@/features/charges/ChargesPage') },
   { path: '/pagos', title: 'Pagos', needs: { all: ['payments.read'] }, lazy: () => import('@/features/payments/PaymentsPage') },
   { path: '/pagos/:paymentId/recibo', title: 'Recibo', needs: { all: ['payments.read'] }, lazy: () => import('@/features/payments/ReceiptPage') },
-  { path: '/reportes/pagos', title: 'Reporte de pagos', needs: { all: ['payments.read', 'clients.read'] } },
-  { path: '/reportes/membresias', title: 'Reporte de membresías', needs: { all: ['memberships.read'] } },
-  { path: '/reportes/clientes', title: 'Reporte de clientes', needs: { all: ['clients.read', 'memberships.read'] } },
-  { path: '/reportes/sedes', title: 'Reporte de sedes', needs: { all: REPORT_PERMS } },
-  { path: '/exportaciones', title: 'Exportaciones', needs: { any: REPORT_PERMS } },
+  { path: '/reportes/pagos', title: 'Reporte de pagos', needs: { all: ['payments.read', 'clients.read'] }, lazy: () => import('@/features/reports/ReportPage') },
+  { path: '/reportes/membresias', title: 'Reporte de membresías', needs: { all: ['memberships.read'] }, lazy: () => import('@/features/reports/ReportPage') },
+  { path: '/reportes/clientes', title: 'Reporte de clientes', needs: { all: ['clients.read', 'memberships.read'] }, lazy: () => import('@/features/reports/ReportPage') },
+  { path: '/reportes/sedes', title: 'Reporte de sedes', needs: { all: REPORT_PERMS }, lazy: () => import('@/features/reports/ReportPage') },
+  { path: '/exportaciones', title: 'Exportaciones', needs: { any: REPORT_PERMS }, lazy: () => import('@/features/reports/ExportsPage') },
   { path: '/catalogo/planes', title: 'Planes', needs: { all: ['plans.read'] } },
   { path: '/catalogo/planes/nuevo', title: 'Nuevo plan', needs: { all: ['plans.write'] } },
   { path: '/catalogo/planes/:planId', title: 'Plan', needs: { all: ['plans.read'] } },

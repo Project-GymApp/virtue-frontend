@@ -18,11 +18,14 @@ export interface ApiInit {
    * with a wrong current one. The token is fresh anyway: it is renewed a minute before it expires.
    */
   renew?: boolean
+  /** A file, not JSON: `data` is its Blob and `filename` the name `Content-Disposition` gives. */
+  file?: boolean
 }
 
 export interface ApiResult<T> {
   data: T
   etag: string | null
+  filename?: string
 }
 
 export const TIMEOUT_MS = 15_000
@@ -39,7 +42,7 @@ export async function api<T = unknown>(service: Service, path: string, init: Api
   let sentToken: string | undefined
 
   const send = async () => {
-    const headers = new Headers({ Accept: 'application/json' })
+    const headers = new Headers({ Accept: init.file ? '*/*' : 'application/json' })
     if (init.body !== undefined) headers.set('Content-Type', 'application/json')
     sentToken = withSession ? getSession().accessToken : undefined
     if (sentToken) headers.set('Authorization', `Bearer ${sentToken}`)
@@ -88,6 +91,11 @@ export async function api<T = unknown>(service: Service, path: string, init: Api
 
   if (!response.ok) throw await refusalFrom(response)
   const etag = response.headers.get('ETag')
+  if (init.file) {
+    const disposition = response.headers.get('Content-Disposition') ?? ''
+    const filename = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition)?.[1]
+    return { data: (await response.blob()) as T, etag, filename: filename ? decodeURIComponent(filename) : undefined }
+  }
   // 202 and 204 may come without a body.
   const text = await response.text()
   const data = (text ? JSON.parse(text) : undefined) as T
