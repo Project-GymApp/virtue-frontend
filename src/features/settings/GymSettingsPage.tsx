@@ -10,9 +10,9 @@ import { getSession } from '@/session/session'
 import { forgetGymContext } from '@/shell/gymContext'
 import { configuration, tenant, updateConfiguration, updateTenant, type Configuration, type Tenant } from './api'
 
-// `/ajustes/gimnasio` (FR-040): the gym's identity and its operating configuration, two sections
+// `/ajustes/gimnasio`: the gym's identity and its operating configuration, two sections
 // saved apart, each shown to whoever may read it. The logo shows as the gym's initials until file
-// storage exists (Clarification Q4).
+// storage exists.
 
 const TIMEZONES = Intl.supportedValuesOf('timeZone')
 

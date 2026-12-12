@@ -70,7 +70,7 @@ export function EmptyState({ title, text, action }: { title: string; text?: stri
   )
 }
 
-/** A part whose service did not answer: said plainly, never shown as a zero or an empty list (FR-083). */
+/** A part whose service did not answer: said plainly, never shown as a zero or an empty list. */
 export function Unavailable({ what, detail, className }: { what: string; detail?: string; className?: string }) {
   return (
     <output className={cn('flex gap-3 rounded-xl border border-line bg-warning p-4 text-warning-ink', className)}>

@@ -10,8 +10,8 @@ import { requestRecovery, type RecoveryResult } from './recovery'
 import { getSession, hasStoredSession, signOut } from './session'
 
 // `/g/:slug/set-password?c=…` — the address Notification's activation and recovery emails link to; it
-// must not move (FR-002, T036). The capability is read into memory and taken out of the address at
-// once, with a replace, so neither history nor a Referer keeps it (FR-006, R-804).
+// must not move. The capability is read into memory and taken out of the address at
+// once, with a replace, so neither history nor a Referer keeps it.
 
 let capability: string | null = null
 /** Whose session this page closed, to say so: an email, '' when unknown, null when none was open. */

@@ -11,7 +11,7 @@ import { useCan } from '@/session/can'
 import { useShellData } from '@/shell/gymContext'
 import { report, requestExport, type Amount, type BranchLine, type ClientLine, type Filters, type PaymentLine, type PlanLine, type Report, type ReportKind } from './api'
 
-// `/reportes/{pagos,membresias,clientes,sedes}` (US5-3, US5-4): one screen for the four reports, filters
+// `/reportes/{pagos,membresias,clientes,sedes}`: one screen for the four reports, filters
 // in the address, the service's totals, and "Exportar" to a file that is made in the background.
 
 const KINDS: Record<string, { kind: ReportKind; title: string }> = {

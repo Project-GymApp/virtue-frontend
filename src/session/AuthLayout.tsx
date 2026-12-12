@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { Logo, Mark } from '@/components/brand/Logo'
 
 // The screens before a session: the form on the ground, a pine panel of swaying sprouts beside it
-// from 900 px (research R-811). The panel is decoration only.
+// from 900 px. The panel is decoration only.
 
 /** Pseudo-random but fixed: the same field on every visit. */
 const SPROUTS = Array.from({ length: 22 }, (_, i) => {
@@ -54,7 +54,7 @@ export function AuthHeading({ title, children }: { title: string; children?: Rea
   )
 }
 
-/** The one confirmation of a recovery request, whether or not the email belongs to anyone (FR-003). */
+/** The one confirmation of a recovery request, whether or not the email belongs to anyone. */
 export function RecoverySent({ email, slug }: { email: string; slug: string }) {
   return (
     <>

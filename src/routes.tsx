@@ -21,7 +21,7 @@ import { AppShell, FirstLoad } from '@/shell/AppShell'
 import { Pending, PageNotFound, RouteError, ShellError } from '@/shell/errors'
 import { gymContextIsStale, shellLoader } from '@/shell/gymContext'
 
-// The route table of contracts/ui-routes.md (research R-803). Navigation, actions and direct addresses
+// The route table. Navigation, actions and direct addresses
 // all read it: one place to check what a session may reach.
 
 export interface Screen {

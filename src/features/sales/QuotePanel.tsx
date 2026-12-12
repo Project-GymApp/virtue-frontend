@@ -6,7 +6,7 @@ interface Props {
   clientName: string
   document: string
   planName?: string
-  /** Billing's figures, from a preview or a quote: nothing here is computed on the client (FR-012). */
+  /** Billing's figures, from a preview or a quote: nothing here is computed on the client. */
   figures: Figures | null
   children?: ReactNode
 }
@@ -20,7 +20,7 @@ function Line({ label, children, strong }: { label: string; children: ReactNode;
   )
 }
 
-/** "Resumen": what will be charged, line by line, as the service calculated it (US3-1). */
+/** "Resumen": what will be charged, line by line, as the service calculated it. */
 export function QuotePanel({ clientName, document, planName, figures, children }: Props) {
   const promotion = figures?.promotion
   return (

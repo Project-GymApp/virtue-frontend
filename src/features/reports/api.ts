@@ -1,6 +1,6 @@
 import { api } from '@/lib/api'
 
-// Reporting (009): the dashboard, four reports and their exports (contracts/service-usage.md).
+// Reporting: the dashboard, four reports and their exports.
 
 export interface Amount {
   currency: string
@@ -81,7 +81,7 @@ export interface BranchLine {
 export interface Report<Row> {
   rows: Row[]
   nextCursor?: string | null
-  /** False when People could not answer: identifiers stand in for names (US5-4). */
+  /** False when People could not answer: identifiers stand in for names. */
   namesAvailable?: boolean
   period: { from: string; to: string; timezone: string } | null
   totals?: { all: Amount[]; byMethod?: (Amount & { key: string })[] }

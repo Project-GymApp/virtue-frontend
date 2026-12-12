@@ -6,42 +6,20 @@ import { CheckboxField, FormMessage } from '@/components/fields'
 import { EmptyState, Loader, PageHeader, StatusBadge } from '@/components/page'
 import { Button } from '@/components/ui/button'
 import { DateText, Money } from '@/components/values'
-import { api } from '@/lib/api'
 import { outcome, text, type Outcome } from '@/lib/forms'
 import { Refusal } from '@/lib/problem'
 import { useCan } from '@/session/can'
 import { useGym } from '@/shell/gymContext'
+import { cancelSubscription, changeSubscriptionPlan, getSubscription, type OfferedPlan, type Period, type Subscription } from './api'
 
-// `/ajustes/suscripcion` (US8, FR-070): the gym's plan with Virtue (010) as the service reports it,
+// `/ajustes/suscripcion`: the gym's plan with Virtue as the service reports it,
 // changing plan or period (at once), and cancelling with a second confirmation. No renewal date while
-// Virtue does not bill gyms (Clarification Q6). Cancelling suspends the gym; only Virtue restores it.
-
-type Period = 'MONTHLY' | 'YEARLY'
-
-interface OfferedPlan {
-  id: string
-  name: string
-  description: string
-  monthlyPrice: string
-  yearlyPrice: string
-  currency: string
-  withdrawn?: true
-}
-
-interface Subscription {
-  state: 'ACTIVE' | 'CANCELLED'
-  plan: { id: string; name: string; description: string }
-  period: Period
-  price: { amount: string; currency: string }
-  since: string
-  suspension: 'none' | 'pending' | 'applied'
-  offeredPlans: OfferedPlan[]
-}
+// Virtue does not bill gyms. Cancelling suspends the gym; only Virtue restores it.
 
 /** `null`: the gym has no subscription yet (a gym set up by hand, waiting for Virtue). */
 export async function loader() {
   try {
-    return (await api<Subscription>('subscription', '/subscription')).data
+    return (await getSubscription()).data
   } catch (error) {
     if (error instanceof Refusal && error.status === 404) return null
     throw error
@@ -63,10 +41,7 @@ export async function action({ request }: { request: Request }): Promise<Result>
   const form = await request.formData()
   const intent = String(form.get('intent'))
   const result = await outcome(
-    () =>
-      intent === 'cancel'
-        ? api('subscription', '/subscription/cancel', { body: { confirm: form.get('understood') === 'si' } })
-        : api('subscription', '/subscription/plan', { method: 'PUT', body: { planId: text(form, 'planId'), period: text(form, 'period') } }),
+    () => (intent === 'cancel' ? cancelSubscription(form.get('understood') === 'si') : changeSubscriptionPlan(text(form, 'planId'), text(form, 'period') as Period)),
     MESSAGES,
   )
   return { ...result, intent, at: new Date().toISOString() }

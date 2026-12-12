@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { billing } from './billing.ts'
 import { OWNER_EMAIL, signIn } from './platform.ts'
 
-// Quickstart §4 steps 2-5 and US3, at the front desk: every figure on screen is Billing's, and the
+// Selling at the front desk: every figure on screen is Billing's, and the
 // receipt carries the quote's total.
 
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
@@ -60,7 +60,7 @@ test('quickstart §4.3-4.4, US3-5 and US3-6: renewing while active goes on accou
   await page.getByRole('button', { name: 'Renovar a cuenta' }).click()
   await expect(page).toHaveURL(`/clientes/${client.clientId}`)
 
-  // Billing Q1: the renewal is paid when the current membership ends, so the new one starts then.
+  // Billing collects a renewal when the current membership ends, so the new one starts then.
   await page.goto(`/clientes/${client.clientId}/cobrar`)
   const pay = page.getByRole('button', { name: /^Registrar pago/ })
   await pay.click()

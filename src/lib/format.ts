@@ -1,4 +1,4 @@
-// Money and dates in the gym's currency and timezone (research R-810). Locale es-CO until a gym in
+// Money and dates in the gym's currency and timezone. Locale es-CO until a gym in
 // another country exists.
 const LOCALE = 'es-CO'
 

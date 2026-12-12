@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { GYM, OWNER_EMAIL, PASSWORD, navigation, signIn } from './platform.ts'
 
-// SC-009 and FR-006: nothing of a session outlives sign-out, and no secret reaches the address, the
+// Nothing of a session outlives sign-out, and no secret reaches the address, the
 // history, the console or a shown error.
 
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')

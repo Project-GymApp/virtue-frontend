@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 import { attempts } from '@/features/sales/saleAttempt'
 import { activateWaitingVersion, useWaitingVersion } from './serviceWorker'
 
-/** "Hay una versión nueva": offered, never loaded by itself, and held while a sale is open (FR-086). */
+/** "Hay una versión nueva": offered, never loaded by itself, and held while a sale is open. */
 export function UpdateNotice() {
   const waiting = useWaitingVersion()
   useLocation() // read again on each screen: a sale may have ended

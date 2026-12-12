@@ -11,7 +11,7 @@ import { entryTarget, navigation } from '@/routes'
 import { getSession, useSession } from '@/session/session'
 import { loadGymContext, useShellData } from '@/shell/gymContext'
 
-// `/inicio` (US5-1, US5-2, FR-063): the gym at a glance for a period and branch kept in the address.
+// `/inicio`: the gym at a glance for a period and branch kept in the address.
 // A card the session may not see is not drawn; one whose source is down says so, never 0.
 
 const PRESETS = [
@@ -30,7 +30,7 @@ function period(url: URL, timezone: string) {
   return {} // Reporting's default: the current month
 }
 
-/** What the gym still lacks to sell, each shown only to who may create it (FR-063). */
+/** What the gym still lacks to sell, each shown only to who may create it. */
 const SETUP = [
   { needs: 'branches.create', to: '/sedes/nueva', text: 'Crea tu primera sede', missing: () => api<{ items: unknown[] }>('organization', '/branches?status=ACTIVE&limit=1') },
   { needs: 'plans.write', to: '/catalogo/planes/nuevo', text: 'Crea un plan para vender', missing: () => api<{ items: unknown[] }>('catalog', '/plans?limit=1') },

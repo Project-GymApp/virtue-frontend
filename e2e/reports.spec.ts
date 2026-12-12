@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { billing } from './billing.ts'
 import { OWNER_EMAIL, signIn } from './platform.ts'
 
-// Quickstart §5 steps 1-3 and US5: the dashboard's cards, a card whose source is down, and a report
+// The dashboard's cards, a card whose source is down, and a report
 // exported and downloaded.
 
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')

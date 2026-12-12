@@ -5,7 +5,7 @@ import { EmptyState, PageHeader, StatusBadge } from '@/components/page'
 import { useMorePages } from '@/lib/useMorePages'
 import { branches, type Branch } from './api'
 
-// `/sedes` (FR-041): every branch, open or closed. A closed one is never deleted.
+// `/sedes`: every branch, open or closed. A closed one is never deleted.
 
 export const loader = () => branches()
 

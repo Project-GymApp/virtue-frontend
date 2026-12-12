@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { expect, type APIRequestContext } from '@playwright/test'
 import { ownerApi } from './platform.ts'
 
-// What a sales walk sets up through the owner's API (quickstart Prerequisites: "Sede Norte" sells
-// "Mensual", the gym charges an enrollment fee, ENERO10 runs, "Efectivo" is active).
+// What a sales walk sets up through the owner's API. The gym needs "Sede Norte"
+// selling "Mensual", an enrollment fee, ENERO10 running and "Efectivo" active.
 
 type Call = Awaited<ReturnType<typeof ownerApi>>
 

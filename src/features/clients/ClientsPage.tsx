@@ -10,8 +10,8 @@ import { useMorePages } from '@/lib/useMorePages'
 import { useShellData, type Branch } from '@/shell/gymContext'
 import { findClients, type ClientSummary, type Status } from './api'
 
-// `/clientes` (US2-1, SC-003). Filters live in the address; the search text never does: it may be a
-// document number or an email (FR-006), so it stays in this tab's sessionStorage.
+// `/clientes`. Filters live in the address; the search text never does: it may be a
+// document number or an email, so it stays in this tab's sessionStorage.
 
 const STATUS: Record<string, Status> = { activos: 'ACTIVE', inactivos: 'INACTIVE' }
 const SEARCH_DELAY_MS = 250

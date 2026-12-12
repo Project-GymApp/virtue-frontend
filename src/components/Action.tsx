@@ -16,7 +16,7 @@ interface ActionProps extends Omit<ButtonProps, 'asChild'> {
 }
 
 /**
- * Every mutating action and every link to a screen behind a permission (US4, research R-803): shown
+ * Every mutating action and every link to a screen behind a permission: shown
  * only when the session may use it, so nobody is offered what would be refused.
  */
 export function Action({ to, needs, children, ...button }: ActionProps) {

@@ -11,7 +11,7 @@ import { getSession } from '@/session/session'
 import { assignRole, authorization, getEmployee, giveAccess, grantPermission, type Access } from './api'
 import { EmployeeHeader } from './EmployeeHeader'
 
-// `/personal/:staffId/acceso` (US7-2, US7-3, FR-052–FR-054): what an employee may do and where each
+// `/personal/:staffId/acceso`: what an employee may do and where each
 // permission comes from, their roles and direct permissions, and whether they can sign in yet — only
 // as far as Auth reports it. Changes reach a signed-in employee at their next renewal (≤ 10 minutes).
 

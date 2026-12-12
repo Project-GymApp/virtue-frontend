@@ -1,7 +1,7 @@
 import { api } from '@/lib/api'
 import type { Page } from '@/lib/useMorePages'
 
-// Membership & Billing (008) selling and collecting, as the sale screens use it (contracts/service-usage.md).
+// Membership & Billing selling and collecting, as the sale screens use it.
 
 export type Kind = 'ENROLLMENT' | 'RENEWAL'
 
@@ -27,7 +27,7 @@ export interface Sale {
   code?: string
 }
 
-/** Billing's figures; the screen shows these and never computes its own (FR-012). */
+/** Billing's figures; the screen shows these and never computes its own. */
 export interface Figures {
   basePrice: number
   discountAmount: number
@@ -100,7 +100,7 @@ export function paymentFrom(form: FormData) {
   return { paymentMethodId: String(form.get('paymentMethodId') ?? ''), reference: text('reference'), notes: text('notes') }
 }
 
-// The work lists: payments, outstanding charges, memberships ending (FR-034, FR-035).
+// The work lists: payments, outstanding charges, memberships ending.
 
 export interface PaymentRow {
   paymentId: string

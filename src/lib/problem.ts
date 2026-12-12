@@ -26,7 +26,7 @@ export class Refusal extends Error {
   /** The last segment of the problem `type` URL: `plan-archived`, `invalid-code`. */
   readonly type?: string
   readonly title?: string
-  /** The service's own words, in English: matched, never shown (research R-806). */
+  /** The service's own words, in English: matched, never shown. */
   readonly detail?: string
   readonly errors: FieldProblem[]
   readonly correlationId?: string

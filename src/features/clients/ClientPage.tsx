@@ -10,7 +10,7 @@ import { useGym, useShellData } from '@/shell/gymContext'
 import { DOCUMENT_TYPES, GENDERS, getClient, personFields, type Client, type PersonField } from './api'
 import { clientMemberships, pendingCharges, recentPayments, type Charge, type ClientMemberships, type Payment } from './billing'
 
-// `/clientes/:clientId` (US2-4, SC-007): People's record first; each Billing part loads on its own,
+// `/clientes/:clientId`: People's record first; each Billing part loads on its own,
 // only when the session may see it, and fails on its own.
 
 export async function loader({ params }: LoaderFunctionArgs) {

@@ -13,7 +13,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
   return requestRecovery(params.slug ?? '', email)
 }
 
-/** `/g/:slug/recuperar` (T035). */
+/** `/g/:slug/recuperar`. */
 export function Component() {
   const { slug = '' } = useParams()
   const result = useActionData<RecoveryResult>()

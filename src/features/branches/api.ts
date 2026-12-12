@@ -1,7 +1,7 @@
 import { api } from '@/lib/api'
 import type { Page } from '@/lib/useMorePages'
 
-// Organization's branches and People's side of them (US6-3): who has a branch as main branch, and the
+// Organization's branches and People's side of them: who has a branch as main branch, and the
 // move of those people elsewhere.
 
 export interface Branch {

@@ -3,7 +3,7 @@ import { PageHeader } from '@/components/page'
 import { SaleForm } from './SaleForm'
 import { saleLoader } from './saleLoader'
 
-// `/clientes/:clientId/renovar` (US3-5).
+// `/clientes/:clientId/renovar`.
 
 export const loader = saleLoader
 

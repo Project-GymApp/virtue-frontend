@@ -13,7 +13,7 @@ interface DialogProps {
 
 /**
  * The browser's own modal `<dialog>`: focus held inside, Escape, the top layer. No library injects
- * styles, so the strict CSP holds (research R-804).
+ * styles, so the strict CSP holds.
  */
 export function Dialog({ open, title, children, onDismiss, className }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)

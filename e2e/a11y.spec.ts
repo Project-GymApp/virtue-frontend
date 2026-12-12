@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { GYM, OWNER_EMAIL, PASSWORD, ownerApi, signIn } from './platform.ts'
 
-// SC-008 and R-804: every route of contracts/ui-routes.md passes axe's WCAG 2.2 AA rules, and on the
+// Every route passes axe's WCAG 2.2 AA rules, and on the
 // built client (`built` project, CSP on) no page breaks its Content-Security-Policy. Runs on chromium
 // (the dev server) and on `built`; axe's rules do not differ by browser.
 
@@ -129,7 +129,7 @@ test('SC-008: sign in, register a client and enroll them with the keyboard only'
   test.slow()
   const tag = randomUUID().replace(/\D/g, '').slice(0, 6).padEnd(6, '3')
 
-  // US1: sign in.
+  // Sign in.
   await page.goto(`/g/${GYM}`)
   await tabTo(page, page.getByLabel('Correo'))
   await page.keyboard.type(OWNER_EMAIL)
@@ -138,7 +138,7 @@ test('SC-008: sign in, register a client and enroll them with the keyboard only'
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/\/inicio$/)
 
-  // US2: register a client.
+  // Register a client.
   await tabTo(page, page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Clientes', exact: true }))
   await page.keyboard.press('Enter')
   await tabTo(page, page.getByRole('link', { name: 'Registrar cliente' }))
@@ -158,7 +158,7 @@ test('SC-008: sign in, register a client and enroll them with the keyboard only'
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { level: 1, name: `Teclado Prueba${tag}` })).toBeVisible()
 
-  // US3: enroll at Sede Norte in Mensual, pay cash, see the receipt.
+  // Enroll at Sede Norte in Mensual, pay cash, see the receipt.
   await tabTo(page, page.getByRole('link', { name: 'Inscribir' }))
   await page.keyboard.press('Enter')
   const main = page.getByRole('main')

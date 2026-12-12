@@ -1,7 +1,7 @@
 import { redirect } from 'react-router'
 import { ready } from './session'
 
-/** A signed-in person opening a sign-in page goes home (contracts/ui-routes.md). */
+/** A signed-in person opening a sign-in page goes home. */
 export async function redirectIfSignedIn() {
   if (await ready().catch(() => false)) throw redirect('/inicio')
 }

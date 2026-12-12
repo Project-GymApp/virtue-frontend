@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { Refusal, refusalFrom } from '@/lib/problem'
 
-// The session of this tab (research R-804, data-model "Session"): the access token in memory, the
+// The session of this tab: the access token in memory, the
 // refresh token and the gym's slug in sessionStorage, so a reload keeps the session and closing the
 // tab ends it.
 
@@ -57,7 +57,7 @@ export function useSession(): Session {
   return useSyncExternalStore(subscribe, getSession)
 }
 
-/** Claims are decoded without verification: display only (R-803). The services check the token. */
+/** Claims are decoded without verification: display only. The services check the token. */
 export function decodeClaims(token: string): Claims {
   const payload = token.split('.')[1] ?? ''
   const json = atob(payload.replace(/-/g, '+').replace(/_/g, '/'))

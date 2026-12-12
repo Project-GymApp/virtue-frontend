@@ -1,6 +1,6 @@
 import { vi } from 'vitest'
 
-/** sessionStorage for logic tests, which run without a DOM (research R-812). */
+/** sessionStorage for logic tests, which run without a DOM. */
 export class MemoryStorage implements Storage {
   private items = new Map<string, string>()
   get length() {

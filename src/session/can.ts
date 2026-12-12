@@ -6,7 +6,7 @@ export interface Needs {
   any?: readonly string[]
 }
 
-/** The one permission check: navigation, actions and the route guard all use it (research R-803). */
+/** The one permission check: navigation, actions and the route guard all use it. */
 export function can(needs: Needs | undefined, perms: readonly string[]): boolean {
   if (!needs) return true
   const held = new Set(perms)

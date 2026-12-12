@@ -9,7 +9,7 @@ import { useCan } from '@/session/can'
 import { useShellData } from '@/shell/gymContext'
 import { UNITS, createPlan, getPlan, setPlanArchived, updatePlan, type DurationUnit, type Plan, type PlanFields } from '../api'
 
-// `/catalogo/planes/nuevo` and `/catalogo/planes/:planId` (FR-042, US6-1, US6-4): a plan's terms and
+// `/catalogo/planes/nuevo` and `/catalogo/planes/:planId`: a plan's terms and
 // the branches offering it. Archiving takes it off the sale screens and keeps it here; there is no
 // delete. Every write carries the version it was read at; a newer one is shown, never overwritten.
 

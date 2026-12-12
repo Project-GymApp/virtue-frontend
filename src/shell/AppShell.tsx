@@ -10,7 +10,7 @@ import { useGym } from './gymContext'
 import { Navigation } from './Navigation'
 import { UpdateNotice } from './UpdateNotice'
 
-/** The signed-in frame (FR-081, FR-084): the pine side bar, or under 768 px a top bar and a menu. */
+/** The signed-in frame: the pine side bar, or under 768 px a top bar and a menu. */
 export function AppShell() {
   const session = useSession()
   const gym = useGym()

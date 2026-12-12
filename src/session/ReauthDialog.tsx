@@ -10,7 +10,7 @@ import { useGym } from '@/shell/gymContext'
 import { decodeClaims, getSession, signOut, start, useSession, type Tokens } from './session'
 
 /**
- * Opens over the current screen when the session could not be renewed (US1-5, research R-804). The
+ * Opens over the current screen when the session could not be renewed. The
  * same person signing in closes it and the waiting calls repeat, so an open form keeps what was typed;
  * another person starts at home with nothing of the previous screen; "Salir" signs out.
  */

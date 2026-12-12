@@ -6,8 +6,7 @@ import { PageHeader } from '@/components/page'
 import { Button } from '@/components/ui/button'
 import { Refusal } from '@/lib/problem'
 
-// The screens a refusal becomes (contracts/service-usage.md, "Refusals → screen"), worded as on the
-// owner's canvas.
+// The screens a refusal becomes, worded as the gym's owner approved them.
 
 function Message({ title, text, children }: { title: string; text: string; children?: ReactNode }) {
   return (
@@ -72,7 +71,7 @@ function Retry() {
 }
 
 function ServiceDown() {
-  // The device itself is offline: say that, not that a service is down (FR-086).
+  // The device itself is offline: say that, not that a service is down.
   if (!navigator.onLine) {
     return (
       <Message title="No hay conexión a internet" text="Revisa la conexión del equipo. Nada se vende ni se guarda sin conexión.">

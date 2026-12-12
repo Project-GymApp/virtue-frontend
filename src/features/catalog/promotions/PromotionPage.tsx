@@ -10,7 +10,7 @@ import { useCan } from '@/session/can'
 import { loadGymContext, useGym } from '@/shell/gymContext'
 import { createPromotion, endPromotion, getPromotion, plans, updatePromotion, type Plan, type Promotion, type PromotionFields, type PromotionState } from '../api'
 
-// `/catalogo/promociones/nueva` and `/catalogo/promociones/:promotionId` (FR-043, US6-2, US6-4). A
+// `/catalogo/promociones/nueva` and `/catalogo/promociones/:promotionId`. A
 // promotion can change only until it starts; after that it can only be ended. Times are the gym's.
 
 export async function loader({ params }: LoaderFunctionArgs) {

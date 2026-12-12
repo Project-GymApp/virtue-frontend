@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
-/** Each service on its own port; the browser only ever calls this origin (research R-801). */
+/** Each service on its own port; the browser only ever calls this origin. */
 const SERVICES: Record<string, number> = {
   organization: 8081,
   people: 8082,
@@ -43,7 +43,7 @@ const FRAMING = { 'Content-Security-Policy': "frame-ancestors 'none'" }
 
 /**
  * The policy goes into the built page only: the dev server injects an inline
- * React Refresh preamble and <style> elements, which this policy blocks (R-804).
+ * React Refresh preamble and <style> elements, which this policy blocks.
  */
 function contentSecurityPolicy(): Plugin {
   return {
@@ -55,7 +55,7 @@ function contentSecurityPolicy(): Plugin {
   }
 }
 
-/** The client's own files a service worker keeps for an installed client (R-815). */
+/** The client's own files a service worker keeps for an installed client. */
 const STATIC_FILES = ['/offline.html', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png']
 
 /**
@@ -83,6 +83,6 @@ export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: { proxy },
   preview: { proxy, headers: FRAMING },
-  // Logic only: no DOM environment (research R-812).
+  // Logic only: no DOM environment.
   test: { include: ['src/**/*.test.ts'], passWithNoTests: true },
 })

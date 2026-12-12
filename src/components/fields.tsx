@@ -39,7 +39,7 @@ function Frame({ fieldId, label, hint, error, aside, children }: { fieldId: stri
   )
 }
 
-/** A labelled input; a refusal naming it shows under it and the input points at it (research R-806). */
+/** A labelled input; a refusal naming it shows under it and the input points at it. */
 export function TextField({ label, hint, error, aside, id, className, ...input }: FieldProps) {
   const { fieldId, describedBy } = useIds(input.name, id, hint, error)
   return (

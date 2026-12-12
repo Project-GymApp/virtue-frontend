@@ -159,7 +159,7 @@
   }
 }
 
-/* Native <dialog>: no script-injected styles, so the strict CSP holds (research R-804). */
+/* Native <dialog>: no script-injected styles, so the strict CSP holds. */
 dialog::backdrop {
   background: rgb(14 28 23 / 0.45);
 }

@@ -3,7 +3,7 @@ import { Refusal } from '@/lib/problem'
 import type { Page } from '@/lib/useMorePages'
 import { searchParams } from '@/features/clients/api'
 
-// People (003) employees and Auth (004) access: who works at the gym, and what they may do in Virtue.
+// People employees and Auth access: who works at the gym, and what they may do in Virtue.
 
 export type Status = 'ACTIVE' | 'INACTIVE'
 

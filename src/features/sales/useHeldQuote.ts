@@ -16,7 +16,7 @@ async function quoteAgain(held: Held): Promise<Held> {
 
 /**
  * "Ir a cobrar": one quote, whose figures hold until `expiresAt`. Then it is quoted again by itself;
- * nothing is shown unless the total changed (spec US3-3, Q2).
+ * nothing is shown unless the total changed.
  */
 export function useHeldQuote(onRefused: (refusal: Refusal) => void) {
   const [held, setHeld] = useState<Held | null>(null)

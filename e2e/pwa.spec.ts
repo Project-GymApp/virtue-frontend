@@ -5,7 +5,7 @@ import { GYM, OWNER_EMAIL, navigation, signIn } from './platform.ts'
 declare const navigator: { serviceWorker: { ready: Promise<unknown>; controller: unknown } }
 declare const caches: { keys(): Promise<string[]>; open(name: string): Promise<{ keys(): Promise<{ url: string }[]> }> }
 
-// FR-085, FR-086 and R-815 against the built client (`pnpm preview`): installable, offline says so,
+// The built client (`pnpm preview`): installable, offline says so,
 // and the device keeps only the client's own files - never an answer of a service.
 
 test('the manifest names Virtue, opens in its own window and its icons load', async ({ request }) => {

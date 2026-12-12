@@ -1,8 +1,8 @@
 import type { PersonField } from '@/features/clients/api'
 import { api } from '@/lib/api'
 
-// The gym's own settings (US6): Organization's identity and configuration, Billing's payment methods,
-// People's job titles and person fields. None of them is ever deleted (FR-046).
+// The gym's own settings: Organization's identity and configuration, Billing's payment methods,
+// People's job titles and person fields. None of them is ever deleted.
 
 export type Status = 'ACTIVE' | 'INACTIVE'
 
@@ -79,3 +79,31 @@ export const setPersonFieldActive = (id: string, active: boolean) =>
   api('people', `/person-fields/${id}/${active ? 'activate' : 'deactivate'}`, {
     method: 'POST',
   })
+
+// The gym's own subscription with Virtue: read, change plan or period, cancel.
+
+export type Period = 'MONTHLY' | 'YEARLY'
+
+export interface OfferedPlan {
+  id: string
+  name: string
+  description: string
+  monthlyPrice: string
+  yearlyPrice: string
+  currency: string
+  withdrawn?: true
+}
+
+export interface Subscription {
+  state: 'ACTIVE' | 'CANCELLED'
+  plan: { id: string; name: string; description: string }
+  period: Period
+  price: { amount: string; currency: string }
+  since: string
+  suspension: 'none' | 'pending' | 'applied'
+  offeredPlans: OfferedPlan[]
+}
+
+export const getSubscription = () => api<Subscription>('subscription', '/subscription')
+export const changeSubscriptionPlan = (planId: string, period: Period) => api('subscription', '/subscription/plan', { method: 'PUT', body: { planId, period } })
+export const cancelSubscription = (confirm: boolean) => api('subscription', '/subscription/cancel', { body: { confirm } })

@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import { OWNER_EMAIL, PASSWORD, latestSetPasswordLink, mailsTo, signIn } from './platform.ts'
 
-// US8 and quickstart §5.4: the gym's plan with Virtue. Reading runs on the shared gym; changing
-// plan and cancelling run on a gym made for the walk through the public sign-up (010), since
+// The gym's plan with Virtue. Reading runs on the shared gym; changing
+// plan and cancelling run on a gym made for the walk through the public sign-up, since
 // cancelling suspends the gym for good (only Virtue restores it).
 
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')

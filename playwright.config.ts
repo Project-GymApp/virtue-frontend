@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-/** Stories against the running platform (research R-812): start the services first, see README. */
+/** Stories against the running platform: start the services first, see README. */
 export default defineConfig({
   testDir: 'e2e',
   use: { baseURL: 'http://localhost:5173', trace: 'retain-on-failure' },

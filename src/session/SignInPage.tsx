@@ -11,7 +11,7 @@ import { gymSlug, start, type Tokens } from './session'
 
 export const loader = redirectIfSignedIn
 
-/** Every refusal of the sign-in reads the same: no hint of which part was wrong (US1-3). */
+/** Every refusal of the sign-in reads the same: no hint of which part was wrong. */
 const REFUSED = 'El correo o la contraseña no coinciden.'
 
 export async function action({ request, params }: ActionFunctionArgs): Promise<FormRefusal> {
@@ -33,7 +33,7 @@ export async function action({ request, params }: ActionFunctionArgs): Promise<F
   throw redirect(safeReturn(new URL(request.url).searchParams.get('volver')))
 }
 
-/** `/g/:slug`: email and password for this gym (T034, FR-001). The code shown is the gym (R-809). */
+/** `/g/:slug`: email and password for this gym. The code shown is the gym. */
 export function Component() {
   const { slug = '' } = useParams()
   const refusal = useActionData<FormRefusal>()

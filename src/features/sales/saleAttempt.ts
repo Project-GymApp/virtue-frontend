@@ -1,6 +1,6 @@
 import { Refusal } from '@/lib/problem'
 
-// One sale attempt (data-model "Sale attempt"): the key is made when the person confirms and every
+// One sale attempt: the key is made when the person confirms and every
 // resend of that confirmation carries it, so Billing records the sale once however many times it hears
 // it. The attempt is kept in sessionStorage until it ends, so a reload resumes it.
 
@@ -17,7 +17,7 @@ export type Outcome<R> =
   | { name: 'expired' }
   | { name: 'refused'; refusal: Refusal }
 
-/** Resends by itself after a lost answer, before the person is asked (research R-805). */
+/** Resends by itself after a lost answer, before the person is asked. */
 export const RESEND_AFTER_MS = [1_000, 3_000]
 
 const storageKey = (id: string) => `virtue.sale.${id}`

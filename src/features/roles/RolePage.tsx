@@ -9,7 +9,7 @@ import { useCan } from '@/session/can'
 import { createRole, getRole, permissionCatalog, recomposeRole, renameRole, setRoleActive, type CatalogPermission, type Role } from './api'
 import { byArea } from './permissionLabels'
 
-// `/roles/nuevo` and `/roles/:roleId` (FR-051, US7-1): a role's name and the permissions it gives,
+// `/roles/nuevo` and `/roles/:roleId`: a role's name and the permissions it gives,
 // from the catalog grouped by area. The owner role is protected: always every permission, never
 // deactivated, so nothing here offers either.
 

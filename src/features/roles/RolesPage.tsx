@@ -5,7 +5,7 @@ import { EmptyState, PageHeader, StatusBadge } from '@/components/page'
 import { useMorePages } from '@/lib/useMorePages'
 import { roles, type Role } from './api'
 
-// `/roles` (FR-051): the gym's roles, the protected owner role marked.
+// `/roles`: the gym's roles, the protected owner role marked.
 
 export const loader = () => roles()
 

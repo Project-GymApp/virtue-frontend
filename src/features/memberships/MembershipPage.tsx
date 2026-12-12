@@ -12,7 +12,7 @@ import { refusedOr } from '@/lib/forms'
 import { useCan } from '@/session/can'
 import { useShellData } from '@/shell/gymContext'
 
-// `/membresias/:membershipId` (FR-035): the recorded terms; the branches it lets the client train at,
+// `/membresias/:membershipId`: the recorded terms; the branches it lets the client train at,
 // and ending it early, both against the version on screen (`If-Match`).
 
 export async function loader({ params }: LoaderFunctionArgs) {

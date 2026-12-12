@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { billing } from './billing.ts'
 import { OWNER_EMAIL, signIn } from './platform.ts'
 
-// SC-007: each service down in turn. The part that reads it says it is unavailable - never a 0 or an
+// Each service down in turn. The part that reads it says it is unavailable - never a 0 or an
 // empty list - and the rest of the client keeps working.
 
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')

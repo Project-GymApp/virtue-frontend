@@ -3,9 +3,9 @@ import { expect, test, type Page } from '@playwright/test'
 import { billing } from './billing.ts'
 import { OWNER_EMAIL, signIn } from './platform.ts'
 
-// Quickstart §2 and US6: the owner sets the gym up. Rule refusals show beside their field (US6-4), a
-// started promotion can only be ended (US6-2), an archived plan stays listed (US6-1), closing a branch
-// says who still has it and offers to move them (US6-3), and nothing anywhere offers "Eliminar" (FR-046).
+// The owner sets the gym up. Rule refusals show beside their field, a
+// started promotion can only be ended, an archived plan stays listed, closing a branch
+// says who still has it and offers to move them, and nothing anywhere offers "Eliminar".
 // Every run's records carry a tag and are deactivated, archived or ended by the run: the gym is shared.
 
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
@@ -58,7 +58,7 @@ test('quickstart §2: branch, plan and running promotion; a taken name and a tak
   await page.getByLabel('Código').fill(`E2E${t}`)
   await page.getByRole('button', { name: 'Crear promoción' }).click()
 
-  // Started (it begins today at 00:00): nothing to edit, only to end (US6-2).
+  // Started (it begins today at 00:00): nothing to edit, only to end.
   await expect(page.getByText('Vigente', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Guardar cambios' })).toHaveCount(0)
   await expect(page.getByLabel('Código')).toBeDisabled()
@@ -67,7 +67,7 @@ test('quickstart §2: branch, plan and running promotion; a taken name and a tak
   await expect(page.getByText('Terminada', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Terminar promoción' })).toHaveCount(0)
 
-  // Archived: off the active list, still in the catalog, marked (US6-1).
+  // Archived: off the active list, still in the catalog, marked.
   await open(page, planUrl.replace(/^https?:\/\/[^/]+/, ''))
   await page.getByRole('button', { name: 'Archivar plan' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Archivar' }).click()

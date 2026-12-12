@@ -1,5 +1,5 @@
-// Each permission of Auth's catalog (004) in plain Spanish, and the area a screen groups it under
-// (FR-051, FR-052). The catalog names them in English for operators; staff never see those names.
+// Each permission of Auth's catalog in plain Spanish, and the area a screen groups it under.
+// The catalog names them in English for operators; staff never see those names.
 
 export const AREAS = ['Clientes', 'Ventas', 'Catálogo', 'Análisis', 'Sedes y gimnasio', 'Personal', 'Roles y acceso', 'Suscripción a Virtue'] as const
 export type Area = (typeof AREAS)[number] | 'Otros'

@@ -11,7 +11,7 @@ import { getSession } from '@/session/session'
 import { forgetGymContext, useShellData } from '@/shell/gymContext'
 import { activeStaff, assignedTo, createBranch, getBranch, movePeople, setBranchActive, setManager, updateBranch, type BranchFields } from './api'
 
-// `/sedes/nueva` and `/sedes/:branchId` (FR-041, US6-3): a branch's details, its manager, closing and
+// `/sedes/nueva` and `/sedes/:branchId`: a branch's details, its manager, closing and
 // reopening it. Organization closes a branch without asking People, so this screen asks: who still has
 // it as main branch, and offers to move them to an open one.
 

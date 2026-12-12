@@ -6,7 +6,7 @@ import { MemoryStorage, tokens } from '@/test/support'
 import catalog from '@/test/permissions.json'
 import { entryTarget, navigation, routes, screens, type Screen } from './routes'
 
-// SC-005: what a session is offered follows its permissions exactly. The catalog is Auth's
+// What a session is offered follows its permissions exactly. The catalog is Auth's
 // `GET /api/v1/permissions`, copied on 2026-12-11.
 
 const shell = routes.find((route) => route.id === 'shell')

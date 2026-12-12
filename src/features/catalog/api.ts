@@ -1,7 +1,7 @@
 import { api } from '@/lib/api'
 import type { Page } from '@/lib/useMorePages'
 
-// Catalog (007): plans and promotions. Each record is versioned; its ETag is the If-Match of the next write.
+// Catalog: plans and promotions. Each record is versioned; its ETag is the If-Match of the next write.
 
 export type DurationUnit = 'DAY' | 'WEEK' | 'MONTH' | 'YEAR'
 

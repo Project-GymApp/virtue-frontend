@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { GYM, OWNER_EMAIL, PASSWORD, latestSetPasswordLink, mailsTo, navigation, refusalText, signIn } from './platform.ts'
 
-// Quickstart §1 (US1). E2E_EMAIL is the owner of E2E_GYM. Steps 1–2 use the activation link once, so
+// Getting in. E2E_EMAIL is the owner of E2E_GYM. The first walks use the activation link once, so
 // they run only with E2E_ACTIVATE=1, on a gym whose owner has not chosen a password yet.
 
 test.describe.configure({ mode: 'serial' })

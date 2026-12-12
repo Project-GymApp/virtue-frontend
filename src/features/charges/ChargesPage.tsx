@@ -13,7 +13,7 @@ import { formRefusal } from '@/lib/forms'
 import { Refusal } from '@/lib/problem'
 import { useMorePages } from '@/lib/useMorePages'
 
-// `/cobros` (FR-034, FR-035): outstanding charges, overdue first; each one collected from the client's
+// `/cobros`: outstanding charges, overdue first; each one collected from the client's
 // "Cobrar" or voided with a reason.
 
 export async function loader({ request }: LoaderFunctionArgs) {

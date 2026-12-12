@@ -6,7 +6,7 @@ import type { useSaleAttempt } from './useSaleAttempt'
 
 type Attempt = ReturnType<typeof useSaleAttempt<unknown, unknown>>
 
-/** What the summary says while a confirmation is out or its answer was lost (US3-4, Venta-*). */
+/** What the summary says while a confirmation is out or its answer was lost. */
 export function SaleProgress({ state, onRetry }: { state: Attempt['state']; onRetry: () => void }) {
   if (state.name === 'sending') {
     return (

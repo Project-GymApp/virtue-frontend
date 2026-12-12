@@ -9,7 +9,7 @@ import { addDays, dayStart, todayIn } from '@/lib/format'
 import { useMorePages } from '@/lib/useMorePages'
 import { loadGymContext, useShellData } from '@/shell/gymContext'
 
-// `/membresias` (FR-034): active memberships ending in a period - this week by default - optionally
+// `/membresias`: active memberships ending in a period - this week by default - optionally
 // those that let the client train at one branch. The renewal call list.
 
 export async function loader({ request }: LoaderFunctionArgs) {

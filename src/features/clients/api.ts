@@ -1,7 +1,7 @@
 import { api } from '@/lib/api'
 import type { Page } from '@/lib/useMorePages'
 
-// People (003) clients and person fields, as the running service answers them.
+// People clients and person fields, as the running service answers them.
 
 export type Status = 'ACTIVE' | 'INACTIVE'
 

@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import { OWNER_EMAIL, PASSWORD, employeeWith, ownerApi, signIn } from './platform.ts'
 
-// Quickstart §4 step 1 and US2-1 to US2-5, as a front-desk employee whose role holds client
-// permissions only. The gym has a required single-choice "Tipo de sangre" (quickstart Prerequisites).
+// Registering, finding and editing clients, as a front-desk employee whose role holds client
+// permissions only. The gym has a required single-choice "Tipo de sangre".
 
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
 
@@ -43,7 +43,7 @@ test('quickstart §4.1, US2-1 and US2-2: the gym fields in order, a missing requ
   const person = newPerson()
   await register(page, person)
 
-  // US2-2: every active field, in the gym's order, required ones marked.
+  // Every active field, in the gym's order, required ones marked.
   const gymFields = page.getByRole('group', { name: /^Campos de / })
   const labels = fields.map((field) => (field.required ? `${field.label} (obligatorio)` : field.label))
   for (const label of labels) await expect(gymFields.getByText(label, { exact: true })).toBeVisible()
@@ -60,7 +60,7 @@ test('quickstart §4.1, US2-1 and US2-2: the gym fields in order, a missing requ
   await page.getByRole('button', { name: 'Registrar cliente' }).click()
   await expect(page.getByRole('heading', { level: 1, name: `${person.firstName} ${person.lastName}` })).toBeVisible()
 
-  // US2-1: found as they type, by part of the name and by the document, within a second.
+  // Found as they type, by part of the name and by the document, within a second.
   await page.getByRole('link', { name: 'Clientes', exact: true }).first().click()
   const main = page.getByRole('main')
   const search = main.getByRole('searchbox', { name: 'Buscar', exact: true })

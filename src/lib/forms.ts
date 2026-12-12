@@ -28,12 +28,12 @@ export interface Messages {
   types?: Record<string, string>
   /** By field a refusal names. */
   fields?: Record<string, string>
-  /** A rule the service names by `type` that concerns one field (US6-4): `[field, message]`, shown beside it. */
+  /** A rule the service names by `type` that concerns one field: `[field, message]`, shown beside it. */
   rules?: Record<string, readonly [string, string]>
 }
 
 /**
- * Maps a refusal to the form (research R-806). `messages` gives each screen's Spanish text by problem
+ * Maps a refusal to the form. `messages` gives each screen's Spanish text by problem
  * `type` and by field; services write their own messages in English, so those are never shown.
  */
 export function formRefusal(refusal: Refusal, messages: Messages = {}): FormRefusal {

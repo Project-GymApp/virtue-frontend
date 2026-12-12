@@ -10,7 +10,7 @@ export const loader = redirectIfSignedIn
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
-/** `/`: the gym's short code, then its sign-in page (T033). */
+/** `/`: the gym's short code, then its sign-in page. */
 export function Component() {
   const navigate = useNavigate()
   const [error, setError] = useState<string>()

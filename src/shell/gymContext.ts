@@ -4,7 +4,7 @@ import { api } from '@/lib/api'
 import { can } from '@/session/can'
 import { getSession } from '@/session/session'
 
-/** Organization's `GET /api/v1/tenant/context` (contracts/organization-gym-context.md). */
+/** Organization's `GET /api/v1/tenant/context`. */
 export interface GymContext {
   slug: string
   name: string
@@ -51,7 +51,7 @@ export async function loadGymContext(): Promise<GymContext> {
 const BRANCH_KEY = 'virtue.branch'
 const branchListeners = new Set<() => void>()
 
-/** The branch this person works at, in this tab (data-model "Working branch"). Never a restriction. */
+/** The branch this person works at, in this tab. Never a restriction. */
 export const workingBranch = {
   get: () => sessionStorage.getItem(BRANCH_KEY),
   set(branchId: string) {

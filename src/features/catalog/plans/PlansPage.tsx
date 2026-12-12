@@ -9,7 +9,7 @@ import { useShellData } from '@/shell/gymContext'
 import { CatalogTabs } from '../CatalogTabs'
 import { duration, plans, type Plan } from '../api'
 
-// `/catalogo/planes` (FR-042, US6-1): active plans, or archived ones, optionally offered at one branch.
+// `/catalogo/planes`: active plans, or archived ones, optionally offered at one branch.
 // An archived plan stays here, marked; nothing is deleted.
 
 function filtersOf(url: URL) {

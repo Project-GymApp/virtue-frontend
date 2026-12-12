@@ -15,7 +15,7 @@ import { LeaveUnsure, SaleProgress } from './SaleNotice'
 import type { Outcome } from './saleAttempt'
 import { useSaleAttempt } from './useSaleAttempt'
 
-// `/clientes/:clientId/cobrar` (US3-6): the client's pending charges, the ones chosen paid at once, for
+// `/clientes/:clientId/cobrar`: the client's pending charges, the ones chosen paid at once, for
 // exactly their sum.
 
 export async function loader({ params }: LoaderFunctionArgs) {

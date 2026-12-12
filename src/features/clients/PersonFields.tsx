@@ -2,7 +2,7 @@ import { SelectField, TextField } from '@/components/fields'
 import { FieldError } from '@/components/page'
 import type { PersonField } from './api'
 
-// The gym's own fields (US2-2): each active, shown field by its kind, in the gym's order, required
+// The gym's own fields: each active, shown field by its kind, in the gym's order, required
 // ones marked. Names are `campo.{name}` so they never meet the client's own fields.
 
 const fieldInputName = (field: PersonField) => `campo.${field.name}`

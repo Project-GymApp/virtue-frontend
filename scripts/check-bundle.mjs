@@ -1,4 +1,4 @@
-// Fails the build when the JavaScript a first visit downloads exceeds the budget (research R-814):
+// Fails the build when the JavaScript a first visit downloads exceeds the budget:
 // the entry scripts and module preloads that dist/index.html names, gzipped. Lazy screens are not counted.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

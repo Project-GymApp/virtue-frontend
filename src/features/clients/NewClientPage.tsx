@@ -7,7 +7,7 @@ import { findClients, personFields, registerClient, type ClientSummary } from '.
 import { ClientForm } from './ClientForm'
 import { fieldRefusal, formValues, newClientBody } from './form'
 
-// `/clientes/nuevo` (US2-2, US2-3).
+// `/clientes/nuevo`.
 
 export const loader = async () => ({ fields: await personFields() })
 

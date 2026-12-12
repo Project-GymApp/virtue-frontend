@@ -2,9 +2,9 @@ import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import { GYM, OWNER_EMAIL, PASSWORD, signIn } from './platform.ts'
 
-// SC-001, SC-003 and SC-004 measured on the built client (`built` project). Run on demand with
-// E2E_TIMING=1; each prints its figure for quickstart.md's results. SC-003 needs a gym of 10 000
-// clients; SC-004 throttles the CPU 4× and the network to slow 4G (150 ms, 1.6 Mbit/s down).
+// Timings on the built client (`built` project): registering and enrolling, searching, and the first
+// screen after sign-in. Run on demand with E2E_TIMING=1; each prints its figure. The search needs a gym
+// of 10 000 clients; the sign-in throttles the CPU 4× and the network to slow 4G (150 ms, 1.6 Mbit/s down).
 
 test.skip(!OWNER_EMAIL || !process.env.E2E_TIMING, 'E2E_TIMING=1 and E2E_EMAIL measure')
 test.beforeEach(({ browserName }, info) => test.skip(info.project.name !== 'built' || browserName !== 'chromium', 'the built client, on Chromium'))

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-// The installed client's worker (research R-815): registered in the built client only. A new version
+// The installed client's worker: registered in the built client only. A new version
 // waits until the person accepts it, then the page reloads on it.
 
 const CHECK_EVERY_MS = 30 * 60_000

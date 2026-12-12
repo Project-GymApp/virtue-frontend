@@ -2,10 +2,10 @@ import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import { OWNER_EMAIL, PASSWORD, latestSetPasswordLink, navigation, ownerApi, signIn } from './platform.ts'
 
-// Quickstart §3 and US7: the owner registers an employee, gives them a role from the catalog, gives
+// The owner registers an employee, gives them a role from the catalog, gives
 // them access by email (a second email retires the first link), and the employee signs in seeing only
-// what the role allows. The owner role offers no deactivate and no recompose (US7-1); deactivating an
-// employee says access ends within the session's bound (US7-4). Each run's records carry a tag and are
+// what the role allows. The owner role offers no deactivate and no recompose; deactivating an
+// employee says access ends within the session's bound. Each run's records carry a tag and are
 // deactivated by the run: the gym is shared.
 
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
@@ -72,7 +72,7 @@ test('quickstart §3, US7-2 and US7-3: employee, role, access by email, a new li
   await expect(page.getByText('Sin acceso', { exact: true })).toBeVisible()
   await page.getByLabel('Agregar un rol').selectOption({ label: roleName })
   await page.getByRole('button', { name: 'Agregar', exact: true }).click()
-  // US7-2: each permission in plain language, with where it comes from.
+  // Each permission in plain language, with where it comes from.
   const effective = page.getByRole('region', { name: 'Lo que puede hacer' })
   await expect(effective.getByRole('listitem').filter({ hasText: 'Ver clientes y sus fichas' })).toContainText(`Rol ${roleName}`)
 
@@ -97,7 +97,7 @@ test('quickstart §3, US7-2 and US7-3: employee, role, access by email, a new li
   await expect(luis).toHaveURL(/\/(inicio|clientes)$/)
   const nav = await navigation(luis)
   for (const allowed of ['Inicio', 'Clientes', 'Membresías', 'Cobros', 'Pagos']) await expect(nav.getByRole('link', { name: allowed })).toBeVisible()
-  // Sedes shows too: the role reads branches (to sell), and the branch list needs only that (quickstart §3 said otherwise).
+  // Sedes shows too: the role reads branches (to sell), and the branch list needs only that.
   for (const hidden of ['Personal', 'Roles', 'Catálogo']) await expect(nav.getByRole('link', { name: hidden })).toHaveCount(0)
   await luis.goto('/roles')
   await expect(luis.getByRole('heading', { name: 'No tienes permiso para ver esto' })).toBeVisible()

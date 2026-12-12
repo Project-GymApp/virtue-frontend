@@ -4,8 +4,8 @@ import { Button } from '@/components/ui/button'
 import { DateText, Money } from '@/components/values'
 import { receipt } from '@/features/sales/api'
 
-// `/pagos/:paymentId/recibo` (US3-2, FR-033): the receipt as Billing keeps it - the same figures every
-// time it is opened or reprinted. On paper only the ticket prints, as an 80 mm column (Clarification Q5).
+// `/pagos/:paymentId/recibo`: the receipt as Billing keeps it - the same figures every
+// time it is opened or reprinted. On paper only the ticket prints, as an 80 mm column.
 
 export async function loader({ params }: LoaderFunctionArgs) {
   return { receipt: await receipt(params.paymentId ?? '') }

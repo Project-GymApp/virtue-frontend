@@ -2,7 +2,7 @@ import { expect, test, type Page, type Route } from '@playwright/test'
 import { billing } from './billing.ts'
 import { OWNER_EMAIL, signIn } from './platform.ts'
 
-// SC-006: a sale whose request or answer is lost is sent again as the same attempt, by itself and then
+// A sale whose request or answer is lost is sent again as the same attempt, by itself and then
 // by the person, and Billing records it once.
 
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')

@@ -13,7 +13,7 @@ import { useShellData, useWorkingBranch } from '@/shell/gymContext'
 import { getEmployee, registerEmployee, setEmployeeActive, setEmployeeBranch, updateEmployee, type Employee } from './api'
 import { EmployeeHeader } from './EmployeeHeader'
 
-// `/personal/nuevo` and `/personal/:staffId` (FR-050, US7-4). People keeps an employee's job title,
+// `/personal/nuevo` and `/personal/:staffId`. People keeps an employee's job title,
 // hire date and main branch here; what they may do in Virtue is their access (roles), not their title.
 // Deactivating ends their access within the access token's lifetime, not at once.
 

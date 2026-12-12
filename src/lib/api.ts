@@ -6,7 +6,7 @@ export type Service = 'organization' | 'people' | 'auth' | 'catalog' | 'billing'
 export interface ApiInit {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
-  /** Sale attempts only: one key per attempt (contracts/service-usage.md). */
+  /** Sale attempts only: one key per attempt. */
   idempotencyKey?: string
   /** The `ETag` the screen's loader read. */
   ifMatch?: string
@@ -33,7 +33,7 @@ export interface ApiResult<T> {
 export const TIMEOUT_MS = 15_000
 
 /**
- * Calls `/{service}/api/v1{path}` on this origin (research R-801, R-805). A `401` renews the session
+ * Calls `/{service}/api/v1{path}` on this origin. A `401` renews the session
  * once and repeats the call once; still refused, it waits for re-authentication. A read with no answer
  * is tried once more; a write never is, since it may have been saved. Anything but 2xx throws a `Refusal`.
  */

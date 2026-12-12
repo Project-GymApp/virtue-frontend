@@ -1,7 +1,7 @@
 import { api } from '@/lib/api'
 import type { Page } from '@/lib/useMorePages'
 
-// Auth (004): the permission catalog and the gym's roles.
+// Auth: the permission catalog and the gym's roles.
 
 export interface CatalogPermission {
   code: string

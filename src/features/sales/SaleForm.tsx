@@ -17,7 +17,7 @@ import type { Outcome } from './saleAttempt'
 import { useHeldQuote } from './useHeldQuote'
 import { useSaleAttempt } from './useSaleAttempt'
 
-// Enroll and renew (US3-1 to US3-5, US3-7): branch → plans offered there → optional code, each change a
+// Enroll and renew: branch → plans offered there → optional code, each change a
 // preview that records nothing → "Ir a cobrar", one quote → how it is paid → confirm with the quote's
 // total. Every figure on screen is Billing's.
 

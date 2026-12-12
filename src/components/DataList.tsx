@@ -28,7 +28,7 @@ interface DataListProps<T> {
 /**
  * A table from 768 px, a list of cards below it: the first column is the card's title, the next three
  * its lines, and the whole card links to the row. "Cargar más" asks for the next page; nothing loads a
- * whole collection (FR-083).
+ * whole collection.
  */
 export function DataList<T>({ label, rows, columns, rowKey, rowHref, onLoadMore, loadingMore }: DataListProps<T>) {
   const [title, ...rest] = columns

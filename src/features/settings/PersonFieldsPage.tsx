@@ -9,7 +9,7 @@ import type { FieldType, PersonField } from '@/features/clients/api'
 import { outcome, text } from '@/lib/forms'
 import { allPersonFields, createPersonField, setPersonFieldActive, updatePersonField } from './api'
 
-// `/ajustes/campos` (FR-045): what the gym records about each person beyond the standard data. A
+// `/ajustes/campos`: what the gym records about each person beyond the standard data. A
 // field's internal name, type and options are fixed once created; a deactivated field keeps the
 // answers already recorded.
 

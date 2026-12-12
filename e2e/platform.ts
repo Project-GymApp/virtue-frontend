@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
-// The walk runs against the running platform (quickstart Prerequisites): a gym signed up and confirmed,
+// The walk runs against the running platform: a gym signed up and confirmed,
 // its owner's ACTIVATION email in the mail catcher's file.
 
 export const GYM = process.env.E2E_GYM ?? 'norte'
