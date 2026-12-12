@@ -1,0 +1,144 @@
+{
+  "items": [
+    {
+      "code": "activity.read",
+      "module": "activity"
+    },
+    {
+      "code": "branches.create",
+      "module": "branches"
+    },
+    {
+      "code": "branches.read",
+      "module": "branches"
+    },
+    {
+      "code": "branches.update",
+      "module": "branches"
+    },
+    {
+      "code": "clients.create",
+      "module": "clients"
+    },
+    {
+      "code": "clients.read",
+      "module": "clients"
+    },
+    {
+      "code": "clients.update",
+      "module": "clients"
+    },
+    {
+      "code": "configuration.read",
+      "module": "configuration"
+    },
+    {
+      "code": "configuration.update",
+      "module": "configuration"
+    },
+    {
+      "code": "memberships.read",
+      "module": "memberships"
+    },
+    {
+      "code": "memberships.write",
+      "module": "memberships"
+    },
+    {
+      "code": "payment_methods.write",
+      "module": "payment_methods"
+    },
+    {
+      "code": "payments.read",
+      "module": "payments"
+    },
+    {
+      "code": "plans.read",
+      "module": "plans"
+    },
+    {
+      "code": "plans.write",
+      "module": "plans"
+    },
+    {
+      "code": "positions.read",
+      "module": "positions"
+    },
+    {
+      "code": "positions.write",
+      "module": "positions"
+    },
+    {
+      "code": "promotions.read",
+      "module": "promotions"
+    },
+    {
+      "code": "promotions.write",
+      "module": "promotions"
+    },
+    {
+      "code": "roles.read",
+      "module": "roles"
+    },
+    {
+      "code": "roles.write",
+      "module": "roles"
+    },
+    {
+      "code": "sales.write",
+      "module": "sales"
+    },
+    {
+      "code": "staff.create",
+      "module": "staff"
+    },
+    {
+      "code": "staff.read",
+      "module": "staff"
+    },
+    {
+      "code": "staff.update",
+      "module": "staff"
+    },
+    {
+      "code": "staff_authorization.read",
+      "module": "staff_authorization"
+    },
+    {
+      "code": "staff_authorization.write",
+      "module": "staff_authorization"
+    },
+    {
+      "code": "subscription.manage",
+      "module": "subscription"
+    },
+    {
+      "code": "subscription.read",
+      "module": "subscription"
+    },
+    {
+      "code": "tenant.read",
+      "module": "tenant"
+    },
+    {
+      "code": "tenant.update",
+      "module": "tenant"
+    },
+    {
+      "code": "user_fields.read",
+      "module": "user_fields"
+    },
+    {
+      "code": "user_fields.write",
+      "module": "user_fields"
+    },
+    {
+      "code": "users.read",
+      "module": "users"
+    },
+    {
+      "code": "users.update",
+      "module": "users"
+    }
+  ]
+}
