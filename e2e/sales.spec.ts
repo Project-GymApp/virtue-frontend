@@ -105,4 +105,8 @@ test('quickstart §4.5, US3-3: a quote holds its price; once it expires the new 
   expect(now).not.toBe(quoted)
   await page.getByRole('button', { name: `Cobrar ${now}` }).click()
   await expect(page.locator('dt', { hasText: 'Total pagado' }).locator('+ dd')).toHaveText(now)
+
+  // Off the sale screens again: left offered, these plans would push "Mensual" past the first page.
+  const current = await b.call<{ etag: string }>('GET', `/catalog/api/v1/plans/${plan.planId}`)
+  await b.call('POST', `/catalog/api/v1/plans/${plan.planId}/archive`, undefined, { 'If-Match': current.etag })
 })
