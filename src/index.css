@@ -1,5 +1,5 @@
-@import "tailwindcss";
-@import "@fontsource-variable/schibsted-grotesk";
+@import 'tailwindcss';
+@import '@fontsource-variable/schibsted-grotesk';
 
 /* Palette "pino y menta" and the rules around it: DESIGN.md. */
 :root {
@@ -57,7 +57,7 @@
 }
 
 @theme inline {
-  --font-sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  --font-sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
 
   --color-pine: var(--pine);
   --color-pine-hover: var(--pine-hover);
@@ -143,6 +143,11 @@
   }
   a:hover {
     color: var(--ink);
+  }
+  /* A link inside text is told apart by more than its colour (WCAG 1.4.1). */
+  :where(p, nav[aria-label='Ruta']) > a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
   :focus-visible {
     outline: 2px solid var(--pine);
