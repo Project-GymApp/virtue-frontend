@@ -1,5 +1,5 @@
-import { useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { FormMessage, TextField } from '@/components/fields'
 import { Loader } from '@/components/page'
 import { Button } from '@/components/ui/button'
@@ -83,6 +83,12 @@ export function SaleForm({ kind, client, branchId, plans, methods }: Props) {
   const [activeUntil, setActiveUntil] = useState<string>()
   const [quoting, setQuoting] = useState(false)
   const looking = useRef<AbortController>(null)
+  // A new branch remounts this form (its key); the person who chose it keeps their place on it.
+  const branchChoices = useRef<HTMLDivElement>(null)
+  const choseBranch = (useLocation().state as { choseBranch?: boolean } | null)?.choseBranch
+  useEffect(() => {
+    if (choseBranch) branchChoices.current?.querySelector<HTMLInputElement>('input:checked')?.focus()
+  }, [choseBranch])
 
   const refused = (refusal: Refusal) => setMessage(formRefusal(refusal, { types: REFUSED }).form)
   const quote = useHeldQuote(refused)
@@ -150,8 +156,7 @@ export function SaleForm({ kind, client, branchId, plans, methods }: Props) {
     if (!held) return
     const { quoteId, total } = held.quote
     const payment = { ...paymentFrom(new FormData(event.currentTarget)), amount: total }
-    const body: Body =
-      kind === 'ENROLLMENT' ? { quoteId, ...payment } : onAccount ? { quoteId, onAccount: {} } : { quoteId, payNow: payment }
+    const body: Body = kind === 'ENROLLMENT' ? { quoteId, ...payment } : onAccount ? { quoteId, onAccount: {} } : { quoteId, payNow: payment }
     void attempt.confirm(body).then(finish)
   }
 
@@ -164,14 +169,14 @@ export function SaleForm({ kind, client, branchId, plans, methods }: Props) {
       <div className="flex flex-col gap-5">
         <fieldset disabled={!!held || sending} className="flex flex-col gap-5">
           <Section title="Sede">
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div ref={branchChoices} className="grid gap-2 sm:grid-cols-2">
               {branches.map((branch) => (
                 <Choice
                   key={branch.branchId}
                   name="sede"
                   value={branch.branchId}
                   checked={branch.branchId === branchId}
-                  onChange={() => setSearchParams({ sede: branch.branchId }, { replace: true })}
+                  onChange={() => setSearchParams({ sede: branch.branchId }, { replace: true, state: { choseBranch: true } })}
                 >
                   {branch.name}
                 </Choice>
