@@ -1,4 +1,5 @@
 import { api } from '@/lib/api'
+import type { Page } from '@/lib/useMorePages'
 
 // People (003) clients and person fields, as the running service answers them.
 
@@ -15,10 +16,7 @@ export interface ClientSummary {
   mainBranchId: string | null
 }
 
-export interface Page<T> {
-  items: T[]
-  nextCursor: string | null
-}
+export type { Page }
 
 export interface ClientData {
   documentType: string
@@ -129,3 +127,16 @@ export const setMainBranch = (clientId: string, branchId: string, ifMatch?: stri
 
 export const setActive = (clientId: string, active: boolean, ifMatch?: string) =>
   api('people', `/clients/${clientId}/${active ? 'activate' : 'deactivate'}`, { method: 'POST', ifMatch })
+
+/**
+ * A Billing list page with its clients' names, which it carries only as ids. Someone without
+ * `clients.read`, or a client People cannot find, gets no name.
+ */
+export async function withClientNames<T extends { clientId: string }>(page: Page<T>): Promise<Page<T & { clientName?: string }>> {
+  // ponytail: one read per client on the page (at most a page of them); a batch read in People if lists grow.
+  const ids = [...new Set(page.items.map((row) => row.clientId))]
+  const names = new Map(
+    await Promise.all(ids.map((id) => getClient(id).then(({ data }) => [id, `${data.firstName} ${data.lastName}`] as const, () => [id, undefined] as const))),
+  )
+  return { ...page, items: page.items.map((row) => ({ ...row, clientName: names.get(row.clientId) })) }
+}

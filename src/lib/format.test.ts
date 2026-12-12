@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { date, dateTime, money, todayIn } from './format'
+import { addDays, date, dateTime, dayStart, money, todayIn } from './format'
 
 const nbsp = (s: string) => s.replace(/\s/g, ' ')
 
@@ -29,5 +29,13 @@ describe('dates', () => {
     const now = new Date('2026-12-10T03:00:00Z')
     expect(todayIn('America/Bogota', now)).toBe('2026-12-09')
     expect(todayIn('UTC', now)).toBe('2026-12-10')
+  })
+})
+
+describe('day bounds', () => {
+  it('starts a day at the gym’s midnight', () => {
+    expect(dayStart('2026-12-11', 'America/Bogota')).toBe('2026-12-11T05:00:00.000Z')
+    expect(dayStart('2026-12-11', 'Europe/Madrid')).toBe('2026-12-10T23:00:00.000Z')
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01')
   })
 })

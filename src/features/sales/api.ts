@@ -1,4 +1,5 @@
 import { api } from '@/lib/api'
+import type { Page } from '@/lib/useMorePages'
 
 // Membership & Billing (008) selling and collecting, as the sale screens use it (contracts/service-usage.md).
 
@@ -99,3 +100,63 @@ export function paymentFrom(form: FormData) {
   return { paymentMethodId: String(form.get('paymentMethodId') ?? ''), reference: text('reference'), notes: text('notes') }
 }
 
+// The work lists: payments, outstanding charges, memberships ending (FR-034, FR-035).
+
+export interface PaymentRow {
+  paymentId: string
+  clientId: string
+  paymentMethodName: string
+  receivedByStaffId: string
+  amount: number
+  currency: string
+  paidAt: string
+  receiptNumber: number
+}
+
+export interface ChargeRow {
+  chargeId: string
+  clientId: string
+  description: string
+  amount: number
+  currency: string
+  dueAt: string | null
+  overdue: boolean
+}
+
+export interface MembershipRow {
+  membershipId: string
+  clientId: string
+  plan: { planId: string; name: string }
+  endsAt: string
+  startsAt: string
+  status: 'ACTIVE' | 'EXPIRED' | 'ENDED'
+  finalPrice: number
+  currency: string
+  authorizedBranchIds: string[]
+}
+
+const query = (params: Record<string, string | undefined>) => {
+  const search = new URLSearchParams()
+  for (const [name, value] of Object.entries(params)) if (value) search.set(name, value)
+  return search.toString()
+}
+
+export const payments = async (params: { from?: string; to?: string; clientId?: string; paymentMethodId?: string; staffId?: string; cursor?: string }) =>
+  (await api<Page<PaymentRow>>('billing', `/payments?${query({ ...params, limit: '50' })}`)).data
+
+export const charges = async (params: { overdueOnly?: boolean; cursor?: string }) =>
+  (await api<Page<ChargeRow>>('billing', `/charges?${query({ status: 'PENDING', overdueOnly: params.overdueOnly ? 'true' : undefined, cursor: params.cursor, limit: '50' })}`))
+    .data
+
+export const voidCharge = (chargeId: string, reason: string) => api('billing', `/charges/${chargeId}/void`, { body: { reason } })
+
+export const membershipsEnding = async (params: { endingFrom: string; endingTo: string; branchId?: string; cursor?: string }) =>
+  (await api<Page<MembershipRow>>('billing', `/memberships?${query({ ...params, limit: '50' })}`)).data
+
+export const membership = (membershipId: string) => api<MembershipRow>('billing', `/memberships/${membershipId}`)
+
+export const setMembershipBranches = (membershipId: string, branchIds: string[], ifMatch: string | undefined) =>
+  api<MembershipRow>('billing', `/memberships/${membershipId}/branches`, { method: 'PUT', body: { branchIds }, ifMatch })
+
+export const endMembership = (membershipId: string, reason: string | undefined, ifMatch: string | undefined) =>
+  api<MembershipRow>('billing', `/memberships/${membershipId}/end`, { body: { reason }, ifMatch })

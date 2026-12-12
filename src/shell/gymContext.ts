@@ -30,7 +30,8 @@ let cached: { tenant: string; at: number; gym: GymContext } | null = null
 /** A renamed gym shows its new name within five minutes, as the service's cache header says. */
 export const gymContextIsStale = () => !cached || Date.now() - cached.at > FIVE_MINUTES
 
-async function loadGymContext(): Promise<GymContext> {
+/** The gym's name, currency and timezone, cached for five minutes; loaders read it too. */
+export async function loadGymContext(): Promise<GymContext> {
   const tenant = getSession().claims?.tenant ?? ''
   if (cached && cached.tenant === tenant && !gymContextIsStale()) return cached.gym
   const { data } = await api<GymContext>('organization', '/tenant/context')

@@ -36,3 +36,19 @@ export function dateTime(iso: string, timezone: string): string {
 export function todayIn(timezone: string, now = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(now)
 }
+
+/** Midnight of a calendar date in the gym's timezone, as an instant: the bounds Billing's periods take. */
+export function dayStart(day: string, timezone: string): string {
+  const guess = Date.parse(`${day}T00:00:00Z`)
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', { timeZone: timezone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+      .formatToParts(guess)
+      .map((part) => [part.type, Number(part.value)]),
+  )
+  // ponytail: the offset at UTC midnight, off by an hour on a day a DST change happens before local midnight.
+  const offset = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute) - guess
+  return new Date(guess - offset).toISOString()
+}
+
+/** The calendar date `days` after `day` (`YYYY-MM-DD`). */
+export const addDays = (day: string, days: number) => new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10)

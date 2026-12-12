@@ -6,8 +6,9 @@ import { DataList, type Column } from '@/components/DataList'
 import { EmptyState, PageHeader, Skeleton, StatusBadge } from '@/components/page'
 import { Button } from '@/components/ui/button'
 import { searchText } from '@/lib/searchText'
+import { useMorePages } from '@/lib/useMorePages'
 import { useShellData, type Branch } from '@/shell/gymContext'
-import { findClients, type ClientSummary, type Page, type Status } from './api'
+import { findClients, type ClientSummary, type Status } from './api'
 
 // `/clientes` (US2-1, SC-003). Filters live in the address; the search text never does: it may be a
 // document number or an email (FR-006), so it stays in this tab's sessionStorage.
@@ -23,26 +24,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
     request.signal,
   )
   return { text, page }
-}
-
-function useMorePages(first: Page<ClientSummary>, filters: () => Parameters<typeof findClients>[0]) {
-  const [more, setMore] = useState<{ after: Page<ClientSummary>; items: ClientSummary[]; nextCursor: string | null }>()
-  const [loading, setLoading] = useState(false)
-  const current = more?.after === first ? more : undefined // a new search starts over
-  const rows = current ? [...first.items, ...current.items] : first.items
-  const nextCursor = current ? current.nextCursor : first.nextCursor
-
-  const loadMore = async () => {
-    if (!nextCursor) return
-    setLoading(true)
-    try {
-      const page = await findClients({ ...filters(), cursor: nextCursor })
-      setMore({ after: first, items: [...(current?.items ?? []), ...page.items], nextCursor: page.nextCursor })
-    } finally {
-      setLoading(false)
-    }
-  }
-  return { rows, loadMore: nextCursor ? loadMore : undefined, loading }
 }
 
 function clientColumns(branches: Branch[]): Column<ClientSummary>[] {
@@ -97,11 +78,9 @@ export function Component() {
     }, SEARCH_DELAY_MS)
   }
 
-  const { rows, loadMore, loading } = useMorePages(page, () => ({
-    text,
-    status: STATUS[status],
-    branchId: branch || undefined,
-  }))
+  const { rows, loadMore, loading } = useMorePages(page, (cursor) =>
+    findClients({ text, status: STATUS[status], branchId: branch || undefined, cursor }),
+  )
 
   const columns = clientColumns(branches)
 
