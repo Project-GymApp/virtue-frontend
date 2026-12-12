@@ -17,9 +17,10 @@ const SERVICES: Record<string, number> = {
   subscription: 8089,
 }
 
+// The trailing slash keeps `/catalog/` from taking the client's own `/catalogo` screens.
 const proxy = Object.fromEntries(
   Object.entries(SERVICES).map(([prefix, port]) => [
-    `/${prefix}`,
+    `/${prefix}/`,
     {
       target: `http://localhost:${port}`,
       rewrite: (path: string) => path.slice(prefix.length + 1),
