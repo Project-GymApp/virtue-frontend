@@ -83,7 +83,7 @@ export const screens: Screen[] = [
   },
   { path: '/ajustes/cargos', title: 'Cargos', needs: { all: ['positions.read'] }, lazy: () => import('@/features/settings/PositionsPage') },
   { path: '/ajustes/campos', title: 'Campos de las fichas', needs: { all: ['user_fields.read'] }, lazy: () => import('@/features/settings/PersonFieldsPage') },
-  { path: '/ajustes/suscripcion', title: 'Suscripción', needs: { all: ['subscription.read'] } },
+  { path: '/ajustes/suscripcion', title: 'Suscripción', needs: { all: ['subscription.read'] }, lazy: () => import('@/features/settings/SubscriptionPage') },
   { path: '/cuenta', title: 'Mi cuenta', lazy: () => import('@/features/account/AccountPage') },
 ]
 
