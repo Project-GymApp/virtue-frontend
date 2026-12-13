@@ -75,7 +75,14 @@ test('quickstart §2: branch, plan and running promotion; a taken name and a tak
   await open(page, '/catalogo/planes')
   await expect(page.getByRole('link', { name: `E2E Plan ${t}` }).locator('visible=true')).toHaveCount(0)
   await open(page, '/catalogo/planes?estado=archivados')
-  await expect(page.getByRole('link', { name: `E2E Plan ${t}` }).locator('visible=true')).toBeVisible()
+  // Archived plans pile up run after run (nothing is deleted): page on until this one shows.
+  const archived = page.getByRole('link', { name: `E2E Plan ${t}` }).locator('visible=true')
+  const more = page.getByRole('button', { name: 'Cargar más' })
+  for (let i = 0; i < 20 && !(await archived.isVisible()) && (await more.isVisible()); i++) {
+    await more.click()
+    await expect(more.or(archived).first()).toBeVisible()
+  }
+  await expect(archived).toBeVisible()
 
   // The run's branch closes again, so open branches do not pile up.
   await open(page, branchUrl.replace(/^https?:\/\/[^/]+/, ''))
