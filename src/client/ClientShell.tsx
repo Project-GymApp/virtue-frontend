@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Outlet, useLoaderData, useNavigate } from 'react-router'
+import { NavLink, Outlet, useLoaderData, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { api } from '@/lib/api'
 import { signOut, useSession } from '@/session/session'
@@ -35,6 +35,17 @@ export function Component() {
           Salir
         </Button>
       </header>
+      <nav aria-label="Tu cuenta" className="flex gap-1 border-b border-line bg-surface px-4">
+        {[
+          ['/mi', 'Inicio'],
+          ['/mi/historial', 'Historial'],
+          ['/mi/perfil', 'Perfil'],
+        ].map(([to, label]) => (
+          <NavLink key={to} to={to} end className="border-b-2 border-transparent px-3 py-2 aria-[current=page]:border-pine aria-[current=page]:font-semibold">
+            {label}
+          </NavLink>
+        ))}
+      </nav>
       <main id="contenido" className="mx-auto flex w-full max-w-page flex-col gap-6 px-4 py-6">
         <Outlet />
       </main>

@@ -22,5 +22,9 @@ export const clientRoutes: RouteObject = {
   middleware: [requireClientSession],
   lazy: () => import('./ClientShell'),
   ErrorBoundary: ShellError,
-  children: [{ index: true, lazy: () => import('./HomePage'), ErrorBoundary: RouteError }],
+  children: [
+    { index: true, lazy: () => import('./HomePage'), ErrorBoundary: RouteError },
+    { path: 'historial', lazy: () => import('./HistoryPage'), ErrorBoundary: RouteError },
+    { path: 'perfil', lazy: () => import('./ProfilePage'), ErrorBoundary: RouteError },
+  ],
 }
