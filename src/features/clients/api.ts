@@ -140,3 +140,15 @@ export async function withClientNames<T extends { clientId: string }>(page: Page
   )
   return { ...page, items: page.items.map((row) => ({ ...row, clientName: names.get(row.clientId) })) }
 }
+
+/** Auth's view of a client's portal access (013 contracts/staff-access.md). */
+export type PortalState = 'NONE' | 'PENDING' | 'ACTIVE'
+export interface PortalAccessState {
+  state: PortalState
+  since: string | null
+  lastSignInAt: string | null
+}
+
+export const portalAccess = (clientId: string) => api<PortalAccessState>('auth', `/clients/${clientId}/portal-access`).then(({ data }) => data)
+/** Gives access, or sends the link again: the earlier one stops working. */
+export const givePortalAccess = (clientId: string) => api('auth', `/clients/${clientId}/portal-access`, { method: 'POST' })

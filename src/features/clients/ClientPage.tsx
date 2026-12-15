@@ -1,14 +1,16 @@
 import { Suspense, useId, type ReactNode } from 'react'
-import { Await, Link, useLoaderData, type LoaderFunctionArgs } from 'react-router'
+import { Await, Link, useLoaderData, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
 import { Action } from '@/components/Action'
 import { PageHeader, Skeleton, StatusBadge, Unavailable } from '@/components/page'
 import { DateText, Money } from '@/components/values'
 import { todayIn } from '@/lib/format'
+import { outcome, type Outcome } from '@/lib/forms'
 import { can } from '@/session/can'
 import { getSession } from '@/session/session'
 import { useGym, useShellData } from '@/shell/gymContext'
-import { DOCUMENT_TYPES, GENDERS, getClient, personFields, type Client, type PersonField } from './api'
+import { DOCUMENT_TYPES, GENDERS, getClient, givePortalAccess, personFields, portalAccess, type Client, type PersonField } from './api'
 import { clientMemberships, pendingCharges, recentPayments, type Charge, type ClientMemberships, type Payment } from './billing'
+import { PortalAccess } from './PortalAccess'
 
 // `/clientes/:clientId`: People's record first; each Billing part loads on its own,
 // only when the session may see it, and fails on its own.
@@ -27,13 +29,26 @@ export async function loader({ params }: LoaderFunctionArgs) {
     history: memberships || payments ? Promise.all([memberships ?? undefined, payments ?? undefined]) : null,
     charges: optional('payments.read', () => pendingCharges(clientId)),
     fields: optional('user_fields.read', () => personFields().catch(() => [])) ?? Promise.resolve([]),
+    access: portalAccess(clientId),
     client: (await getClient(clientId)).data,
   }
 }
 
+const PORTAL_MESSAGES = {
+  types: {
+    'client-has-no-email': 'Su ficha no tiene correo. Agrégalo en Editar y vuelve a intentarlo.',
+    'access-already-active': 'Ya creó su contraseña. Si la olvidó, la recupera desde la pantalla de entrada con «¿La olvidaste?».',
+  },
+} as const
+
+/** Giving portal access, or sending the link again (013 US1). */
+export async function action({ params }: ActionFunctionArgs): Promise<Outcome> {
+  return outcome(() => givePortalAccess(params.clientId ?? ''), PORTAL_MESSAGES)
+}
+
 const documentLabel = (type: string) => DOCUMENT_TYPES.find(([code]) => code === type)?.[0] ?? type
 
-function Panel({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+function Panel({ title, action: aside, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   const id = useId()
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5">
@@ -41,7 +56,7 @@ function Panel({ title, action, children }: { title: string; action?: ReactNode;
         <h2 id={id} className="text-lg">
           {title}
         </h2>
-        {action}
+        {aside}
       </div>
       {children}
     </section>
@@ -198,7 +213,7 @@ function Details({ client, fields }: { client: Client; fields: PersonField[] }) 
 }
 
 export function Component() {
-  const { client, memberships, history, charges, fields } = useLoaderData<typeof loader>()
+  const { client, memberships, history, charges, fields, access } = useLoaderData<typeof loader>()
   const { branches } = useShellData()
   const name = `${client.firstName} ${client.lastName}`
   const branch = branches.find((b) => b.branchId === client.mainBranchId)?.name
@@ -254,6 +269,7 @@ export function Component() {
           <Part title="Pendiente" what="Cobros pendientes" data={charges}>
             {(data) => <Pending charges={data} />}
           </Part>
+          <PortalAccess access={access} email={client.email ?? null} active={active} />
           <Panel title="Datos del cliente" action={<Action variant="link" to={`${base}/editar`}>Editar</Action>}>
             <Suspense fallback={<Details client={client} fields={[]} />}>
               <Await resolve={fields}>{(resolved) => <Details client={client} fields={resolved} />}</Await>
