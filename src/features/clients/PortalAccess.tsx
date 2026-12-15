@@ -1,6 +1,7 @@
-import { Suspense, useId } from 'react'
+import { Suspense, useId, useState } from 'react'
 import { Await, useFetcher } from 'react-router'
 import { Action } from '@/components/Action'
+import { ConfirmDialog } from '@/components/Dialog'
 import { FormMessage } from '@/components/fields'
 import { Loader, Skeleton, StatusBadge, Unavailable } from '@/components/page'
 import { DateText } from '@/components/values'
@@ -38,7 +39,10 @@ export function PortalAccess({ access, email, active }: { access: Promise<Portal
 function State({ state, email, active }: { state: PortalAccessState; email: string | null; active: boolean }) {
   const fetcher = useFetcher<Outcome>()
   const busy = fetcher.state !== 'idle'
-  const writable = useCan()({ all: ['client_access.write'] }) && active
+  const may = useCan()({ all: ['client_access.write'] })
+  const writable = may && active
+  const [confirming, setConfirming] = useState(false)
+  const withdrew = fetcher.formData?.get('intent') === 'portal-withdraw' || (fetcher.data && 'ok' in fetcher.data && state.state === 'NONE')
   const shown = LABEL[state.state]
   const refusal = fetcher.data && 'fields' in fetcher.data ? fetcher.data.form : undefined
 
@@ -64,7 +68,9 @@ function State({ state, email, active }: { state: PortalAccessState; email: stri
           'Su ficha no tiene correo: sin correo no se le puede enviar el enlace. Agrégalo en Editar.'
         )}
       </p>
-      {fetcher.data && 'ok' in fetcher.data && <output className="text-sm text-tint-ink">Correo enviado. El enlace vale 72 horas.</output>}
+      {fetcher.data && 'ok' in fetcher.data && (
+        <output className="text-sm text-tint-ink">{withdrew ? 'Acceso retirado.' : 'Correo enviado. El enlace vale 72 horas.'}</output>
+      )}
       <FormMessage message={refusal} />
       {writable && state.state !== 'ACTIVE' && email && (
         <fetcher.Form method="post">
@@ -74,6 +80,26 @@ function State({ state, email, active }: { state: PortalAccessState; email: stri
           </Action>
         </fetcher.Form>
       )}
+      {may && state.state !== 'NONE' && (
+        <Action type="button" variant="outline" disabled={busy} onClick={() => setConfirming(true)}>
+          Retirar acceso
+        </Action>
+      )}
+      <ConfirmDialog
+        open={confirming}
+        title="¿Retirar el acceso al portal?"
+        confirmLabel="Retirar acceso"
+        destructive
+        busy={busy}
+        onCancel={() => setConfirming(false)}
+        onConfirm={() => {
+          setConfirming(false)
+          void fetcher.submit({ intent: 'portal-withdraw' }, { method: 'post' })
+        }}
+      >
+        Deja de ver su membresía y sus pagos desde su teléfono en unos minutos. Si se lo vuelves a dar, recibe un enlace nuevo y crea otra
+        contraseña.
+      </ConfirmDialog>
     </>
   )
 }

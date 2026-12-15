@@ -8,7 +8,7 @@ import { outcome, type Outcome } from '@/lib/forms'
 import { can } from '@/session/can'
 import { getSession } from '@/session/session'
 import { useGym, useShellData } from '@/shell/gymContext'
-import { DOCUMENT_TYPES, GENDERS, getClient, givePortalAccess, personFields, portalAccess, type Client, type PersonField } from './api'
+import { DOCUMENT_TYPES, GENDERS, getClient, givePortalAccess, personFields, portalAccess, withdrawPortalAccess, type Client, type PersonField } from './api'
 import { clientMemberships, pendingCharges, recentPayments, type Charge, type ClientMemberships, type Payment } from './billing'
 import { PortalAccess } from './PortalAccess'
 
@@ -41,9 +41,11 @@ const PORTAL_MESSAGES = {
   },
 } as const
 
-/** Giving portal access, or sending the link again (013 US1). */
-export async function action({ params }: ActionFunctionArgs): Promise<Outcome> {
-  return outcome(() => givePortalAccess(params.clientId ?? ''), PORTAL_MESSAGES)
+/** Giving portal access, sending the link again (013 US1), or withdrawing it (US5). */
+export async function action({ params, request }: ActionFunctionArgs): Promise<Outcome> {
+  const clientId = params.clientId ?? ''
+  const withdraw = (await request.formData()).get('intent') === 'portal-withdraw'
+  return outcome(() => (withdraw ? withdrawPortalAccess(clientId) : givePortalAccess(clientId)), PORTAL_MESSAGES)
 }
 
 const documentLabel = (type: string) => DOCUMENT_TYPES.find(([code]) => code === type)?.[0] ?? type

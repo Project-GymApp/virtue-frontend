@@ -152,3 +152,5 @@ export interface PortalAccessState {
 export const portalAccess = (clientId: string) => api<PortalAccessState>('auth', `/clients/${clientId}/portal-access`).then(({ data }) => data)
 /** Gives access, or sends the link again: the earlier one stops working. */
 export const givePortalAccess = (clientId: string) => api('auth', `/clients/${clientId}/portal-access`, { method: 'POST' })
+/** Ends it: their sessions stop renewing, and a new access needs a new link and password (013 US5). */
+export const withdrawPortalAccess = (clientId: string) => api('auth', `/clients/${clientId}/portal-access`, { method: 'DELETE' })
