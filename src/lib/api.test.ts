@@ -9,6 +9,7 @@ const calls = (fetch: ReturnType<typeof stubFetch>, suffix: string) =>
 
 beforeEach(() => {
   vi.stubGlobal('sessionStorage', new MemoryStorage())
+  vi.stubGlobal('localStorage', new MemoryStorage())
   start(tokens())
 })
 

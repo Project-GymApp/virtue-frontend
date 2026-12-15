@@ -14,6 +14,7 @@ import {
   UsersIcon,
 } from '@phosphor-icons/react'
 import { matchPath, redirect, type MiddlewareFunction, type RouteObject } from 'react-router'
+import { clientRoutes } from '@/client/routes'
 import { Refusal } from '@/lib/problem'
 import { can, type Needs } from '@/session/can'
 import { getSession, gymSlug, ready } from '@/session/session'
@@ -142,7 +143,11 @@ export function entryTarget(entry: NavEntry, perms: readonly string[]): string |
 
 /** No session in this tab: back to this gym's sign-in, returning here afterwards. */
 const requireSession: MiddlewareFunction = async ({ request }) => {
-  if (await ready()) return
+  if (await ready()) {
+    // A client session never reaches a staff screen (013 R-902): its own area instead.
+    if (getSession().claims?.profile === 'CLIENT') throw redirect('/mi')
+    return
+  }
   const url = new URL(request.url)
   const slug = gymSlug.get()
   throw redirect(slug ? `/g/${slug}?volver=${encodeURIComponent(url.pathname + url.search)}` : '/')
@@ -177,5 +182,6 @@ export const routes: RouteObject[] = [
       ...(lazy ? { lazy } : { Component: Pending }),
     })),
   },
+  clientRoutes,
   { path: '*', Component: PageNotFound },
 ]

@@ -3,11 +3,18 @@ import { Refusal, refusalFrom } from '@/lib/problem'
 
 // The session of this tab: the access token in memory, the
 // refresh token and the gym's slug in sessionStorage, so a reload keeps the session and closing the
-// tab ends it.
+// tab ends it. A client's session (013 R-907) keeps them in localStorage instead: a phone stays
+// signed in across closing the app, for the 30 days Auth allows between renewals.
 
 export interface Claims {
   tenant: string
+  /** Which area this session opens: a staff session names `staff`, a client session `client`. */
+  profile: 'STAFF' | 'CLIENT'
+  /** Empty in a client session. */
   staff: string
+  /** Empty in a staff session. */
+  client: string
+  /** Always empty in a client session. */
   perms: string[]
   exp: number
 }
@@ -63,17 +70,28 @@ export function decodeClaims(token: string): Claims {
   const json = atob(payload.replace(/-/g, '+').replace(/_/g, '/'))
   const bytes = Uint8Array.from(json, (char) => char.charCodeAt(0))
   const claims = JSON.parse(new TextDecoder().decode(bytes)) as Partial<Claims>
+  const client = typeof claims.client === 'string' ? claims.client : ''
   return {
     tenant: String(claims.tenant),
-    staff: String(claims.staff),
+    profile: client ? 'CLIENT' : 'STAFF',
+    staff: typeof claims.staff === 'string' ? claims.staff : '',
+    client,
     perms: Array.isArray(claims.perms) ? claims.perms : [],
     exp: Number(claims.exp),
   }
 }
 
+/** This tab's own storage first; a client's, kept across closing the app, after. */
+const stored = (key: string) => sessionStorage.getItem(key) ?? localStorage.getItem(key)
+
 export const gymSlug = {
-  get: () => sessionStorage.getItem(SLUG_KEY),
-  set: (slug: string) => sessionStorage.setItem(SLUG_KEY, slug),
+  get: () => stored(SLUG_KEY),
+  set: (slug: string) => (current.claims?.profile === 'CLIENT' ? localStorage : sessionStorage).setItem(SLUG_KEY, slug),
+}
+
+function forgetRefreshToken() {
+  sessionStorage.removeItem(REFRESH_KEY)
+  localStorage.removeItem(REFRESH_KEY)
 }
 
 /**
@@ -83,7 +101,7 @@ export const gymSlug = {
 export function start(tokens: Tokens, email?: string) {
   const claims = decodeClaims(tokens.accessToken)
   const previousStaff = current.claims?.staff
-  sessionStorage.setItem(REFRESH_KEY, tokens.refreshToken)
+  ;(claims.profile === 'CLIENT' ? localStorage : sessionStorage).setItem(REFRESH_KEY, tokens.refreshToken)
   set({ status: 'active', accessToken: tokens.accessToken, claims, email: email ?? current.email })
 
   clearTimeout(renewalTimer)
@@ -109,7 +127,7 @@ export function start(tokens: Tokens, email?: string) {
  */
 export function renew(): Promise<boolean> {
   renewing ??= (async () => {
-    const refreshToken = sessionStorage.getItem(REFRESH_KEY)
+    const refreshToken = stored(REFRESH_KEY)
     if (!refreshToken) return false
     let response: Response
     try {
@@ -126,7 +144,7 @@ export function renew(): Promise<boolean> {
       return true
     }
     if (response.status === 401) {
-      sessionStorage.removeItem(REFRESH_KEY)
+      forgetRefreshToken()
       return false
     }
     throw await refusalFrom(response)
@@ -142,6 +160,8 @@ export function renew(): Promise<boolean> {
  */
 export function reauthenticate(): Promise<boolean> {
   if (current.status === 'signedOut') return Promise.resolve(false)
+  // A client has no dialog over a shift's work to keep: the client area goes back to sign-in.
+  if (current.claims?.profile === 'CLIENT') return signOut().then(() => false)
   if (!reauth) {
     let resolve!: (sameStaff: boolean) => void
     const promise = new Promise<boolean>((r) => (resolve = r))
@@ -152,7 +172,7 @@ export function reauthenticate(): Promise<boolean> {
 }
 
 /** This tab holds a session, restored or not yet. */
-export const hasStoredSession = () => current.status !== 'signedOut' || sessionStorage.getItem(REFRESH_KEY) !== null
+export const hasStoredSession = () => current.status !== 'signedOut' || stored(REFRESH_KEY) !== null
 
 /** Restores the session after a reload. False when this tab has none. */
 export async function ready(): Promise<boolean> {
@@ -170,11 +190,12 @@ channel?.addEventListener('message', (event: MessageEvent) => {
  * every other tab of the client to sign out too.
  */
 export async function signOut({ broadcast = true, stay = false } = {}) {
-  const refreshToken = sessionStorage.getItem(REFRESH_KEY)
+  const refreshToken = stored(REFRESH_KEY)
   const slug = gymSlug.get()
   clearTimeout(renewalTimer)
   sessionStorage.clear()
-  if (slug) gymSlug.set(slug)
+  forgetRefreshToken()
+  if (slug) sessionStorage.setItem(SLUG_KEY, slug)
   reauth?.resolve(false)
   reauth = null
   set({ status: 'signedOut', stay })

@@ -6,7 +6,7 @@ import { api } from '@/lib/api'
 import { refusedOr, type FormRefusal } from '@/lib/forms'
 import { Refusal } from '@/lib/problem'
 import { AuthHeading, AuthLayout } from './AuthLayout'
-import { redirectIfSignedIn, safeReturn } from './guards'
+import { homeOf, redirectIfSignedIn, safeReturn } from './guards'
 import { gymSlug, start, type Tokens } from './session'
 
 export const loader = redirectIfSignedIn
@@ -14,29 +14,37 @@ export const loader = redirectIfSignedIn
 /** Every refusal of the sign-in reads the same: no hint of which part was wrong. */
 const REFUSED = 'El correo o la contraseña no coinciden.'
 
-export async function action({ request, params }: ActionFunctionArgs): Promise<FormRefusal> {
+/** Asked only after the password matched, of a person who is both staff and client (013 R-905). */
+type Result = FormRefusal | { choose: true }
+
+export async function action({ request, params }: ActionFunctionArgs): Promise<Result> {
   const form = await request.formData()
   const slug = params.slug ?? ''
   const email = String(form.get('email') ?? '').trim()
+  const profile = form.get('profile') ?? undefined
   let tokens: Tokens
   try {
     ;({ data: tokens } = await api<Tokens>('auth', '/auth/sign-in', {
       session: false,
-      body: { tenantSlug: slug, email, password: String(form.get('password') ?? '') },
+      body: { tenantSlug: slug, email, password: String(form.get('password') ?? ''), ...(profile ? { profile } : {}) },
     }))
   } catch (error) {
     if (error instanceof Refusal && error.status === 401) return { fields: {}, form: REFUSED }
+    if (error instanceof Refusal && error.status === 409 && error.type === 'profile-choice-required') return { choose: true }
     return refusedOr(error)
   }
   start(tokens, email)
   gymSlug.set(slug)
-  throw redirect(safeReturn(new URL(request.url).searchParams.get('volver')))
+  const volver = new URL(request.url).searchParams.get('volver')
+  throw redirect(homeOf() === '/mi' ? (volver?.startsWith('/mi') ? volver : '/mi') : safeReturn(volver))
 }
 
 /** `/g/:slug`: email and password for this gym. The code shown is the gym. */
 export function Component() {
   const { slug = '' } = useParams()
-  const refusal = useActionData<FormRefusal>()
+  const result = useActionData<Result>()
+  const refusal = result && 'fields' in result ? result : undefined
+  const choose = result !== undefined && 'choose' in result
   const busy = useNavigation().state !== 'idle'
 
   return (
@@ -58,9 +66,21 @@ export function Component() {
           }
         />
         <FormMessage message={refusal?.form} />
-        <Button type="submit" className="mt-1" disabled={busy}>
-          {busy ? <Loader label="Entrando" tone="button" /> : 'Entrar'}
-        </Button>
+        {choose ? (
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-2 text-sm">Tienes dos perfiles en este gimnasio. ¿Cómo quieres entrar?</legend>
+            <Button type="submit" name="profile" value="CLIENT" disabled={busy}>
+              Como cliente
+            </Button>
+            <Button type="submit" name="profile" value="STAFF" variant="outline" disabled={busy}>
+              Como personal del gimnasio
+            </Button>
+          </fieldset>
+        ) : (
+          <Button type="submit" className="mt-1" disabled={busy}>
+            {busy ? <Loader label="Entrando" tone="button" /> : 'Entrar'}
+          </Button>
+        )}
       </Form>
       <p className="text-sm text-muted-ink">¿Primera vez? Crea tu contraseña con el enlace del correo que te envió tu gimnasio.</p>
     </AuthLayout>

@@ -35,7 +35,10 @@ const requires = (screen: Screen, code: string) =>
 const offeredPaths = (perms: string[]) =>
   navigation.flatMap((group) => group.entries).flatMap((entry) => entryTarget(entry, perms) ?? [])
 
-beforeEach(() => vi.stubGlobal('sessionStorage', new MemoryStorage()))
+beforeEach(() => {
+  vi.stubGlobal('sessionStorage', new MemoryStorage())
+  vi.stubGlobal('localStorage', new MemoryStorage())
+})
 afterEach(() => vi.unstubAllGlobals())
 
 describe('routes and navigation by permission', () => {

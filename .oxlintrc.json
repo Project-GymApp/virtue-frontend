@@ -43,6 +43,27 @@
       "rules": {
         "react/only-export-components": "off"
       }
+    },
+    {
+      "files": [
+        "src/client/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features/*",
+                  "@/features/**"
+                ],
+                "message": "The client area imports nothing from the staff area (013 R-901)."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

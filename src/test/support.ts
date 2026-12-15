@@ -23,14 +23,11 @@ export class MemoryStorage implements Storage {
   }
 }
 
-export function token(claims: { staff?: string; perms?: string[]; expInSeconds?: number } = {}) {
-  const payload = {
-    jti: crypto.randomUUID(),
-    tenant: 't-1',
-    staff: claims.staff ?? 's-1',
-    perms: claims.perms ?? ['clients.read'],
-    exp: Math.floor(Date.now() / 1000) + (claims.expInSeconds ?? 600),
-  }
+export function token(claims: { staff?: string; perms?: string[]; client?: string; expInSeconds?: number } = {}) {
+  const exp = Math.floor(Date.now() / 1000) + (claims.expInSeconds ?? 600)
+  const payload = claims.client
+    ? { jti: crypto.randomUUID(), tenant: 't-1', client: claims.client, exp }
+    : { jti: crypto.randomUUID(), tenant: 't-1', staff: claims.staff ?? 's-1', perms: claims.perms ?? ['clients.read'], exp }
   const base64url = btoa(JSON.stringify(payload)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_')
   return `header.${base64url}.signature`
 }
