@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Form, Link, redirect, useActionData, useNavigation, useParams, type ActionFunctionArgs } from 'react-router'
 import { FormMessage, PasswordField, TextField } from '@/components/fields'
 import { Loader } from '@/components/page'
@@ -46,6 +47,13 @@ export function Component() {
   const refusal = result && 'fields' in result ? result : undefined
   const choose = result !== undefined && 'choose' in result
   const busy = useNavigation().state !== 'idle'
+  const firstChoice = useRef<HTMLButtonElement>(null)
+
+  // The choice appears after the password matched: focus moves to it, so a keyboard or a screen reader
+  // lands on the question instead of the field above it.
+  useEffect(() => {
+    if (choose) firstChoice.current?.focus()
+  }, [choose])
 
   return (
     <AuthLayout>
@@ -67,13 +75,16 @@ export function Component() {
         />
         <FormMessage message={refusal?.form} />
         {choose ? (
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-sm">Tienes dos perfiles en este gimnasio. ¿Cómo quieres entrar?</legend>
-            <Button type="submit" name="profile" value="CLIENT" disabled={busy}>
-              Como cliente
+          <fieldset className="flex flex-col gap-2" aria-describedby="perfil-ayuda">
+            <legend className="mb-1 font-semibold">¿Cómo quieres entrar?</legend>
+            <p id="perfil-ayuda" className="mb-1 text-sm text-muted-ink">
+              Eres parte del personal y también cliente de este gimnasio. Cada sesión es una de las dos; para cambiar, sal y vuelve a entrar.
+            </p>
+            <Button ref={firstChoice} type="submit" name="profile" value="STAFF" disabled={busy}>
+              Entrar como personal
             </Button>
-            <Button type="submit" name="profile" value="STAFF" variant="outline" disabled={busy}>
-              Como personal del gimnasio
+            <Button type="submit" name="profile" value="CLIENT" variant="outline" disabled={busy}>
+              Entrar como cliente
             </Button>
           </fieldset>
         ) : (
