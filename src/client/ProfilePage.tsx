@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Form, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs } from 'react-router'
-import { FormMessage, PasswordField } from '@/components/fields'
+import { FormMessage, PasswordField, TextField } from '@/components/fields'
 import { Loader, PageHeader } from '@/components/page'
 import { Button } from '@/components/ui/button'
 import { api } from '@/lib/api'
@@ -9,17 +9,38 @@ import { Refusal } from '@/lib/problem'
 import { start, type Tokens } from '@/session/session'
 import { myProfile } from './api'
 
-// `/mi/perfil`: the client's record as the gym holds it (013 FR-020), and their own password change (US4).
+// `/mi/perfil`: the client's record as the gym holds it (013 FR-020), their own password change (US4),
+// and their phone and email (US7): the phone at once, the email once the link sent to it is opened.
 
 export async function loader() {
   return myProfile()
 }
 
-type Result = { changed: true } | FormRefusal
+type Result = { changed: true } | { phoneSaved: true } | { emailAsked: string } | { contactRefused: string } | FormRefusal
 
-/** Auth's own-password change, as staff do it: a fresh pair here, every other device signed out. */
 export async function action({ request }: ActionFunctionArgs): Promise<Result> {
   const form = await request.formData()
+  const intent = form.get('intent')
+  try {
+    if (intent === 'phone') {
+      await api('people', '/me/profile', { method: 'PATCH', body: { phone: String(form.get('phone') ?? '').trim() } })
+      return { phoneSaved: true }
+    }
+    if (intent === 'email') {
+      const newEmail = String(form.get('newEmail') ?? '').trim()
+      await api('auth', '/me/email-change', { body: { newEmail } })
+      return { emailAsked: newEmail }
+    }
+  } catch (error) {
+    // Its own key, so the refusal shows by the contact forms and not under the password's.
+    const refused = refusedOr(error)
+    return { contactRefused: refused.form ?? Object.values(refused.fields)[0] ?? 'No se pudo guardar. Revisa el dato.' }
+  }
+  return changePassword(form)
+}
+
+/** Auth's own-password change, as staff do it: a fresh pair here, every other device signed out. */
+async function changePassword(form: FormData): Promise<Result> {
   // Auth wants the address of the signed-in person: the one the gym holds.
   const email = String(form.get('email') ?? '')
   try {
@@ -48,6 +69,7 @@ export function Component() {
   useEffect(() => {
     if (result && 'changed' in result) form.current?.reset()
   }, [result])
+  const asked = result && 'emailAsked' in result ? result.emailAsked : null
 
   const rows: [string, ReactNode][] = [
     ['Documento', `${profile.documentType} ${profile.documentNumber}`],
@@ -68,6 +90,35 @@ export function Component() {
             </div>
           ))}
       </dl>
+
+      <section className={card} aria-labelledby="contacto-titulo">
+        <h2 id="contacto-titulo" className="text-lg">
+          Tus datos de contacto
+        </h2>
+        <Form method="post" className="flex flex-wrap items-end gap-3">
+          <input type="hidden" name="intent" value="phone" />
+          <TextField name="phone" label="Teléfono" type="tel" required maxLength={40} defaultValue={profile.phone ?? ''} autoComplete="tel" className="min-w-56" />
+          <Button type="submit" variant="outline" disabled={busy}>
+            Guardar teléfono
+          </Button>
+        </Form>
+        {result && 'phoneSaved' in result && <output className="text-sm text-tint-ink">Teléfono guardado.</output>}
+        <Form method="post" className="flex flex-wrap items-end gap-3">
+          <input type="hidden" name="intent" value="email" />
+          <TextField name="newEmail" label="Correo nuevo" type="email" required maxLength={320} autoComplete="email" className="min-w-56" />
+          <Button type="submit" variant="outline" disabled={busy}>
+            Cambiar correo
+          </Button>
+        </Form>
+        {asked ? (
+          <output className="text-sm text-tint-ink">
+            Te enviamos un enlace a {asked}. Ábrelo para confirmar el cambio; hasta entonces sigues entrando con {profile.email}.
+          </output>
+        ) : (
+          <p className="text-sm text-muted-ink">Te enviamos un enlace al correo nuevo, y el cambio se hace cuando lo abras.</p>
+        )}
+        <FormMessage message={result && 'contactRefused' in result ? result.contactRefused : undefined} />
+      </section>
 
       {result && 'changed' in result && (
         <output className="block rounded-xl bg-tint px-5 py-4 text-tint-ink">
