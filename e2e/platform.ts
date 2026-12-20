@@ -109,5 +109,5 @@ export async function employeeWith(request: APIRequestContext, page: Page, permi
   await expect(page.getByRole('heading', { name: 'Contraseña creada' })).toBeVisible()
 
   const setPermissions = (codes: string[]) => call('PUT', `/auth/api/v1/roles/${roleId}/permissions`, { permissions: codes })
-  return { email, setPermissions }
+  return { email, staffId, setPermissions }
 }
