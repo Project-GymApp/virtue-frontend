@@ -99,3 +99,48 @@ export function mondayOf(date: string): string {
 
 
 export { addDays, dayLabel, todayIn } from '@/lib/format'
+
+export interface Attendee {
+  bookingId: string
+  clientId: string
+  clientName: string | null
+  bookedAt: string
+  bookedByType: 'CLIENT' | 'STAFF'
+  bookedByStaffName: string | null
+  endedAt?: string
+  endedAs?: 'CLIENT' | 'GYM'
+}
+
+export interface ClientBooking {
+  bookingId: string
+  status: 'ACTIVE' | 'CANCELLED_BY_CLIENT' | 'CANCELLED_BY_GYM'
+  activityName: string
+  branchName: string | null
+  localDate: string
+  startTime: string
+  endTime: string
+  endedAs: null | 'CLIENT' | 'GYM'
+}
+
+export const scheduledSession = async (id: string) => (await api<Session>('scheduling', `/sessions/${id}`)).data
+export const attendees = async (id: string) => (await api<{ active: Attendee[]; cancelled: Attendee[] }>('scheduling', `/sessions/${id}/bookings`)).data
+export const bookForClient = (sessionId: string, clientId: string) => api('scheduling', `/sessions/${sessionId}/bookings`, { body: { clientId } })
+export const cancelForClient = (bookingId: string) => api('scheduling', `/bookings/${bookingId}/cancel`, { method: 'POST' })
+export const clientBookings = async (clientId: string, scope: 'upcoming' | 'past') =>
+  (await api<{ items: ClientBooking[] }>('scheduling', `/clients/${clientId}/bookings?scope=${scope}`)).data.items
+
+/** The booking refusals (contracts/client-api.md), as the front desk reads them. */
+export const BOOKING_MESSAGES = {
+  types: {
+    'client-inactive': 'El cliente está inactivo.',
+    'no-active-membership': 'El cliente no tiene una membresía vigente.',
+    'branch-not-authorized': 'Su membresía no incluye esta sede.',
+    'activity-not-included': 'Su plan no incluye esta actividad.',
+    'session-cancelled': 'La sesión fue cancelada.',
+    'session-started': 'La sesión ya empezó.',
+    'outside-horizon': 'Aún no se puede reservar esta sesión.',
+    full: 'No quedan cupos.',
+    'already-booked': 'Ese cliente ya tiene cupo en esta sesión.',
+    'eligibility-unavailable': 'No pudimos confirmar su membresía. No se reservó nada; intenta en un momento.',
+  },
+} as const

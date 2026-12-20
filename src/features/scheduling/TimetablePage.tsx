@@ -29,7 +29,9 @@ function SessionRow({ s }: { s: Session }) {
       <span className="w-28 font-medium tabular-nums">
         {s.startTime}–{s.endTime}
       </span>
-      <span className={cancelled ? 'line-through' : undefined}>{s.activityName}</span>
+      <Link to={`/horario/sesiones/${s.sessionId}`} className={cancelled ? 'line-through' : undefined}>
+        {s.activityName}
+      </Link>
       <span className="text-sm text-muted-ink">{s.branchName ?? 'Sede'}</span>
       <span className="text-sm text-muted-ink">{s.leaderName ?? 'Responsable'}</span>
       <span className="text-sm tabular-nums">

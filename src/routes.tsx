@@ -68,6 +68,7 @@ export const screens: Screen[] = [
   { path: '/catalogo/promociones/:promotionId', title: 'Promoción', needs: { all: ['promotions.read'] }, lazy: () => import('@/features/catalog/promotions/PromotionPage') },
   { path: '/horario', title: 'Horario', needs: { any: ['sessions.read', 'sessions.read.own'] }, lazy: () => import('@/features/scheduling/TimetablePage') },
   { path: '/horario/sesiones/nueva', title: 'Sesión única', needs: { all: ['sessions.write', 'staff.read'] }, lazy: () => import('@/features/scheduling/SessionForm') },
+  { path: '/horario/sesiones/:sessionId', title: 'Sesión', needs: { any: ['sessions.read', 'sessions.read.own'] }, lazy: () => import('@/features/scheduling/SessionPage') },
   { path: '/horario/series/nueva', title: 'Nueva serie', needs: { all: ['sessions.write', 'staff.read'] }, lazy: () => import('@/features/scheduling/SeriesForm') },
   {
     path: '/horario/actividades',
