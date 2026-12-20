@@ -24,6 +24,8 @@ export const clientRoutes: RouteObject = {
   ErrorBoundary: ShellError,
   children: [
     { index: true, lazy: () => import('./HomePage'), ErrorBoundary: RouteError },
+    { path: 'horario', lazy: () => import('./TimetablePage'), ErrorBoundary: RouteError },
+    { path: 'reservas', lazy: () => import('./BookingsPage'), ErrorBoundary: RouteError },
     { path: 'historial', lazy: () => import('./HistoryPage'), ErrorBoundary: RouteError },
     { path: 'perfil', lazy: () => import('./ProfilePage'), ErrorBoundary: RouteError },
   ],

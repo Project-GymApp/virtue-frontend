@@ -54,3 +54,54 @@ export const myMemberships = async () => (await api<{ items: Membership[] }>('bi
 export const myPayments = async (cursor?: string) =>
   (await api<Page<Payment>>('billing', `/me/payments${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`)).data
 export const myProfile = async () => (await api<Profile>('people', '/me/profile')).data
+
+// Scheduling (014): the timetable within the booking horizon, booking and cancelling a place.
+
+export interface Notice {
+  type: 'membership-ends-before-session'
+  endDate: string
+}
+
+export type Reason = 'full' | 'activity-not-included' | 'already-booked' | 'eligibility-unavailable'
+
+export interface ClassSession {
+  sessionId: string
+  activityName: string
+  branchId: string
+  branchName: string | null
+  leaderName: string | null
+  localDate: string
+  startTime: string
+  endTime: string
+  free: number
+  booked: boolean
+  canBook: boolean | null
+  reason: Reason | null
+  notice: Notice | null
+}
+
+export interface MyTimetable {
+  horizonDays: number
+  membership: { endDate: string } | null
+  reason?: 'no-active-membership'
+  items: ClassSession[]
+}
+
+export interface MyBooking {
+  bookingId: string
+  status: 'ACTIVE' | 'CANCELLED_BY_CLIENT' | 'CANCELLED_BY_GYM'
+  activityName: string
+  branchName: string | null
+  leaderName: string | null
+  localDate: string
+  startTime: string
+  endTime: string
+  endedAs: null | 'CLIENT' | 'GYM'
+  notice?: Notice | null
+}
+
+export const myTimetable = async (branchId?: string) =>
+  (await api<MyTimetable>('scheduling', `/me/timetable${branchId ? `?branchId=${encodeURIComponent(branchId)}` : ''}`)).data
+export const book = async (sessionId: string) => (await api<{ notice: Notice | null }>('scheduling', '/me/bookings', { body: { sessionId } })).data
+export const myBookings = async (scope: 'upcoming' | 'past') => (await api<Page<MyBooking>>('scheduling', `/me/bookings?scope=${scope}`)).data.items
+export const cancelBooking = (bookingId: string) => api('scheduling', `/me/bookings/${bookingId}/cancel`, { method: 'POST' })

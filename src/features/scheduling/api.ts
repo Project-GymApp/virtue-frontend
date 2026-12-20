@@ -1,4 +1,5 @@
 import { api } from '@/lib/api'
+import { addDays } from '@/lib/format'
 import type { Page } from '@/lib/useMorePages'
 
 // Scheduling: activities, sessions and series. Times are the gym's local time and are
@@ -90,22 +91,11 @@ export const scheduleSession = async (body: SessionFields) => (await api<Session
 export const createSeries = async (body: SeriesFields) =>
   (await api<{ series: { seriesId: string }; generated: number; warnings: Warning[] }>('scheduling', '/series', { body })).data
 
-/** `YYYY-MM-DD` plus `days`, on the calendar alone. */
-export function addDays(date: string, days: number): string {
-  const d = new Date(`${date}T00:00:00Z`)
-  d.setUTCDate(d.getUTCDate() + days)
-  return d.toISOString().slice(0, 10)
-}
-
 /** The Monday of `date`'s week. */
 export function mondayOf(date: string): string {
   const day = new Date(`${date}T00:00:00Z`).getUTCDay()
   return addDays(date, -((day + 6) % 7))
 }
 
-/** "lunes 3 de marzo", from the calendar date alone, never shifted by the browser's zone. */
-export const dayLabel = (date: string) =>
-  new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
 
-/** Today in the gym's timezone, `YYYY-MM-DD`. */
-export const todayIn = (timeZone: string) => new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date())
+export { addDays, dayLabel, todayIn } from '@/lib/format'

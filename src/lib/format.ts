@@ -66,3 +66,7 @@ export const dayStart = (day: string, timezone: string) => zonedInstant(`${day}T
 
 /** The calendar date `days` after `day` (`YYYY-MM-DD`). */
 export const addDays = (day: string, days: number) => new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10)
+
+/** "lunes 3 de marzo" for a calendar day, never shifted by the browser's zone. */
+export const dayLabel = (day: string) =>
+  new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`))

@@ -38,6 +38,8 @@ export function Component() {
       <nav aria-label="Tu cuenta" className="flex gap-1 border-b border-line bg-surface px-4">
         {[
           ['/mi', 'Inicio'],
+          ['/mi/horario', 'Clases'],
+          ['/mi/reservas', 'Reservas'],
           ['/mi/historial', 'Historial'],
           ['/mi/perfil', 'Perfil'],
         ].map(([to, label]) => (
