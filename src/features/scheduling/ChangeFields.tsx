@@ -1,0 +1,20 @@
+import { SelectField, TextField } from '@/components/fields'
+import type { FormRefusal } from '@/lib/forms'
+import type { Employee } from '@/features/staff/api'
+import { leaderName } from './leaders'
+
+/** Time, leader and capacity, as they are now; the leader list only when staff can be read. */
+export function ChangeFields({ now, leaders, refusal }: { now: { startTime: string; endTime: string; leaderStaffId: string; capacity: number }; leaders: Employee[] | null; refusal?: FormRefusal }) {
+  return (
+    <>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextField name="startTime" label="Inicio" type="time" required defaultValue={now.startTime} error={refusal?.fields.startTime} />
+        <TextField name="endTime" label="Fin" type="time" required defaultValue={now.endTime} error={refusal?.fields.endTime} />
+      </div>
+      {leaders && (
+        <SelectField name="leaderStaffId" label="La dirige" defaultValue={now.leaderStaffId} error={refusal?.fields.leaderStaffId} options={leaders.map((e) => [e.staffId, leaderName(e)] as const)} />
+      )}
+      <TextField name="capacity" label="Cupo" type="number" inputMode="numeric" min={1} max={1000} step={1} required defaultValue={now.capacity} error={refusal?.fields.capacity} />
+    </>
+  )
+}

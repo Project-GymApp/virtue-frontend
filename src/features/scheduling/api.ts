@@ -1,4 +1,5 @@
 import { api } from '@/lib/api'
+import { WRITE_MESSAGES as WRITE_MESSAGES_BASE } from './messages'
 import { addDays } from '@/lib/format'
 import type { Page } from '@/lib/useMorePages'
 
@@ -34,6 +35,8 @@ export interface Session {
   capacity: number
   booked: number
   free: number
+  startsAt: string
+  detached: boolean
   status: 'SCHEDULED' | 'CANCELLED'
   leaderInactive: boolean
   overlapsLeader: boolean
@@ -122,7 +125,7 @@ export interface ClientBooking {
   endedAs: null | 'CLIENT' | 'GYM'
 }
 
-export const scheduledSession = async (id: string) => (await api<Session>('scheduling', `/sessions/${id}`)).data
+export const scheduledSession = (id: string) => api<Session>('scheduling', `/sessions/${id}`)
 export const attendees = async (id: string) => (await api<{ active: Attendee[]; cancelled: Attendee[] }>('scheduling', `/sessions/${id}/bookings`)).data
 export const bookForClient = (sessionId: string, clientId: string) => api('scheduling', `/sessions/${sessionId}/bookings`, { body: { clientId } })
 export const cancelForClient = (bookingId: string) => api('scheduling', `/bookings/${bookingId}/cancel`, { method: 'POST' })
@@ -142,5 +145,42 @@ export const BOOKING_MESSAGES = {
     full: 'No quedan cupos.',
     'already-booked': 'Ese cliente ya tiene cupo en esta sesión.',
     'eligibility-unavailable': 'No pudimos confirmar su membresía. No se reservó nada; intenta en un momento.',
+  },
+} as const
+
+export interface SeriesRecord {
+  seriesId: string
+  activityId: string
+  branchId: string
+  rule: Rule
+  startTime: string
+  endTime: string
+  leaderStaffId: string
+  capacity: number
+  firstDate: string
+  lastDate: string | null
+  status: 'ACTIVE' | 'ENDED'
+  previousSeriesId: string | null
+}
+
+export type SessionChange = Partial<Pick<SessionFields, 'localDate' | 'startTime' | 'endTime' | 'leaderStaffId' | 'capacity'>>
+export type SeriesChange = Partial<Pick<SeriesFields, 'startTime' | 'endTime' | 'leaderStaffId' | 'capacity' | 'lastDate'>> & { fromDate: string }
+
+export const changeSession = async (id: string, body: SessionChange, ifMatch: string) =>
+  (await api<Session & { warnings: Warning[] }>('scheduling', `/sessions/${id}`, { method: 'PATCH', body, ifMatch })).data
+export const cancelSession = (id: string, ifMatch: string) => api('scheduling', `/sessions/${id}/cancel`, { method: 'POST', ifMatch })
+export const getSeries = (id: string) => api<SeriesRecord>('scheduling', `/series/${id}`)
+export const changeSeries = async (id: string, body: SeriesChange, ifMatch: string) =>
+  (await api<{ series: SeriesRecord; updated: number; cancelled: number; generated: number; warnings: Warning[] }>('scheduling', `/series/${id}/change`, { body, ifMatch })).data
+export const endSeries = (id: string, lastDate: string, ifMatch: string) => api('scheduling', `/series/${id}/end`, { body: { lastDate }, ifMatch })
+
+/** Change and cancel refusals (contracts/staff-api.md, US5). */
+export const CHANGE_MESSAGES = {
+  ...WRITE_MESSAGES_BASE,
+  types: {
+    'below-booked': 'Hay más reservas que ese cupo. Sube el cupo o cancela reservas primero.',
+    'session-started': 'La sesión ya empezó; ya no se puede cambiar.',
+    'session-cancelled': 'La sesión está cancelada.',
+    'series-ended': 'La serie termina antes de esa fecha.',
   },
 } as const

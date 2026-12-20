@@ -12,6 +12,7 @@ export const WRITE_MESSAGES = {
     localDate: 'Escribe una fecha.',
     firstDate: 'Escribe la fecha de inicio.',
     lastDate: 'La fecha final no puede ser anterior a la inicial.',
+    fromDate: 'Elige una fecha desde hoy y posterior al inicio de la serie.',
     startTime: 'Escribe la hora de inicio.',
     endTime: 'Escribe la hora de fin.',
     leaderStaffId: 'Elige quién la dirige.',
