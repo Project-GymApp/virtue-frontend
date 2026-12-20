@@ -7,7 +7,7 @@ import catalog from '@/test/permissions.json'
 import { entryTarget, navigation, routes, screens, type Screen } from './routes'
 
 // What a session is offered follows its permissions exactly. The catalog is Auth's
-// `GET /api/v1/permissions`, copied on 2026-12-11.
+// `GET /api/v1/permissions`, copied on 2026-12-11; Scheduling's five (014) added on 2026-12-20.
 
 const shell = routes.find((route) => route.id === 'shell')
 const guards = new Map(

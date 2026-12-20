@@ -15,6 +15,7 @@ const SERVICES: Record<string, number> = {
   billing: 8087,
   reporting: 8088,
   subscription: 8089,
+  scheduling: 8090,
 }
 
 // The trailing slash keeps `/catalog/` from taking the client's own `/catalogo` screens.

@@ -1,5 +1,6 @@
 import type { Icon } from '@phosphor-icons/react'
 import {
+  CalendarDotsIcon,
   ChartBarIcon,
   CurrencyCircleDollarIcon,
   DownloadSimpleIcon,
@@ -65,6 +66,22 @@ export const screens: Screen[] = [
   { path: '/catalogo/promociones', title: 'Promociones', needs: { all: ['promotions.read'] }, lazy: () => import('@/features/catalog/promotions/PromotionsPage') },
   { path: '/catalogo/promociones/nueva', title: 'Nueva promoción', needs: { all: ['promotions.write'] }, lazy: () => import('@/features/catalog/promotions/PromotionPage') },
   { path: '/catalogo/promociones/:promotionId', title: 'Promoción', needs: { all: ['promotions.read'] }, lazy: () => import('@/features/catalog/promotions/PromotionPage') },
+  { path: '/horario', title: 'Horario', needs: { any: ['sessions.read', 'sessions.read.own'] }, lazy: () => import('@/features/scheduling/TimetablePage') },
+  { path: '/horario/sesiones/nueva', title: 'Sesión única', needs: { all: ['sessions.write', 'staff.read'] }, lazy: () => import('@/features/scheduling/SessionForm') },
+  { path: '/horario/series/nueva', title: 'Nueva serie', needs: { all: ['sessions.write', 'staff.read'] }, lazy: () => import('@/features/scheduling/SeriesForm') },
+  {
+    path: '/horario/actividades',
+    title: 'Actividades',
+    needs: { any: ['activities.write', 'sessions.write', 'sessions.read', 'sessions.read.own', 'plans.write'] },
+    lazy: () => import('@/features/scheduling/ActivitiesPage'),
+  },
+  { path: '/horario/actividades/nueva', title: 'Nueva actividad', needs: { all: ['activities.write'] }, lazy: () => import('@/features/scheduling/ActivityPage') },
+  {
+    path: '/horario/actividades/:activityId',
+    title: 'Actividad',
+    needs: { any: ['activities.write', 'sessions.write', 'sessions.read', 'sessions.read.own', 'plans.write'] },
+    lazy: () => import('@/features/scheduling/ActivityPage'),
+  },
   { path: '/sedes', title: 'Sedes', needs: { all: ['branches.read'] }, lazy: () => import('@/features/branches/BranchesPage') },
   { path: '/sedes/nueva', title: 'Nueva sede', needs: { all: ['branches.create'] }, lazy: () => import('@/features/branches/BranchPage') },
   { path: '/sedes/:branchId', title: 'Sede', needs: { all: ['branches.read'] }, lazy: () => import('@/features/branches/BranchPage') },
@@ -115,6 +132,7 @@ export const navigation: { label?: string; entries: NavEntry[] }[] = [
   {
     label: 'Gimnasio',
     entries: [
+      { label: 'Horario', icon: CalendarDotsIcon, to: ['/horario', '/horario/actividades'] },
       { label: 'Catálogo', icon: TagIcon, to: ['/catalogo/planes', '/catalogo/promociones'] },
       { label: 'Sedes', icon: MapPinIcon, to: ['/sedes'] },
       { label: 'Personal', icon: UserCircleIcon, to: ['/personal'] },

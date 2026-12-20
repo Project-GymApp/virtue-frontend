@@ -1,7 +1,7 @@
 import { getSession, reauthenticate, renew } from '@/session/session'
 import { Refusal, refusalFrom } from './problem'
 
-export type Service = 'organization' | 'people' | 'auth' | 'catalog' | 'billing' | 'reporting' | 'subscription'
+export type Service = 'organization' | 'people' | 'auth' | 'catalog' | 'billing' | 'reporting' | 'subscription' | 'scheduling'
 
 export interface ApiInit {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'

@@ -28,6 +28,7 @@ strips the prefix (research R-801):
 | `/billing` | Membership & Billing (008) | 8087 |
 | `/reporting` | Reporting (009) | 8088 |
 | `/subscription` | Platform Subscription (010) | 8089 |
+| `/scheduling` | Scheduling (014) | 8090 |
 
 `pnpm preview` serves the built client on 4173 with the same forwarding. Whatever serves the client
 in production must do the same rewrite and send `Content-Security-Policy: frame-ancestors 'none'` as a
