@@ -3,6 +3,7 @@ import { Await, Link, useLoaderData, type ActionFunctionArgs, type LoaderFunctio
 import { Action } from '@/components/Action'
 import { PageHeader, Skeleton, StatusBadge, Unavailable } from '@/components/page'
 import { DateText, Money } from '@/components/values'
+import { clientBookings, dayLabel, type ClientBooking } from '@/features/scheduling/api'
 import { todayIn } from '@/lib/format'
 import { outcome, type Outcome } from '@/lib/forms'
 import { can } from '@/session/can'
@@ -28,6 +29,7 @@ export async function loader({ params }: LoaderFunctionArgs) {
     memberships,
     history: memberships || payments ? Promise.all([memberships ?? undefined, payments ?? undefined]) : null,
     charges: optional('payments.read', () => pendingCharges(clientId)),
+    bookings: optional('bookings.write', () => clientBookings(clientId, 'upcoming')),
     fields: optional('user_fields.read', () => personFields().catch(() => [])) ?? Promise.resolve([]),
     access: portalAccess(clientId),
     client: (await getClient(clientId)).data,
@@ -214,8 +216,26 @@ function Details({ client, fields }: { client: Client; fields: PersonField[] }) 
   )
 }
 
+/** Upcoming class places (014 US7); the session page books and cancels. */
+function Bookings({ items }: { items: ClientBooking[] }) {
+  if (items.length === 0) return <p className="text-muted-ink">Sin clases reservadas.</p>
+  return (
+    <ul className="flex flex-col divide-y divide-line">
+      {items.map((b) => (
+        <li key={b.bookingId} className="flex flex-col py-2">
+          <span className="font-medium">{b.activityName}</span>
+          <span className="text-sm capitalize text-muted-ink">
+            {dayLabel(b.localDate)}, {b.startTime}
+            {b.branchName && ` · ${b.branchName}`}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export function Component() {
-  const { client, memberships, history, charges, fields, access } = useLoaderData<typeof loader>()
+  const { client, memberships, history, charges, bookings, fields, access } = useLoaderData<typeof loader>()
   const { branches } = useShellData()
   const name = `${client.firstName} ${client.lastName}`
   const branch = branches.find((b) => b.branchId === client.mainBranchId)?.name
@@ -270,6 +290,9 @@ export function Component() {
         <div className="flex flex-col gap-5">
           <Part title="Pendiente" what="Cobros pendientes" data={charges}>
             {(data) => <Pending charges={data} />}
+          </Part>
+          <Part title="Reservas" what="Reservas" data={bookings}>
+            {(items) => <Bookings items={items} />}
           </Part>
           <PortalAccess access={access} email={client.email ?? null} active={active} />
           <Panel title="Datos del cliente" action={<Action variant="link" to={`${base}/editar`}>Editar</Action>}>
