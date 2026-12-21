@@ -151,7 +151,10 @@ function PlanForm({ plan, etag, refusal }: { plan?: Plan; etag: string; refusal?
         method="post"
         noValidate
         onSubmit={confirmPrice}
-        onChange={(event) => setPreview((last) => previewOf(new FormData(event.currentTarget), last))}
+        onChange={(event) => {
+          const written = new FormData(event.currentTarget)
+          setPreview((last) => previewOf(written, last))
+        }}
         className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5"
       >
         <input type="hidden" name="intent" value="edit" />
