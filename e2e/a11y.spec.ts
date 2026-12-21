@@ -35,7 +35,7 @@ test.beforeEach(async ({ page }, info) => {
 
 test('the public routes', async ({ page }) => {
   const problems: string[] = []
-  for (const path of ['/', `/g/${GYM}`, `/g/${GYM}/recuperar`, `/g/${GYM}/set-password?c=sin-valor`]) problems.push(...(await check(page, path)))
+  for (const path of ['/entrar', `/g/${GYM}`, `/g/${GYM}/recuperar`, `/g/${GYM}/set-password?c=sin-valor`]) problems.push(...(await check(page, path)))
   expect(problems).toEqual([])
 })
 

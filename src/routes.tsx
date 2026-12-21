@@ -172,7 +172,7 @@ const requireSession: MiddlewareFunction = async ({ request }) => {
   }
   const url = new URL(request.url)
   const slug = gymSlug.get()
-  throw redirect(slug ? `/g/${slug}?volver=${encodeURIComponent(url.pathname + url.search)}` : '/')
+  throw redirect(slug ? `/g/${slug}?volver=${encodeURIComponent(url.pathname + url.search)}` : '/entrar')
 }
 
 /** Before any loader of a screen the session may not open calls a service. */
@@ -184,7 +184,7 @@ const requirePermission =
 
 export const routes: RouteObject[] = [
   // Without a session. `set-password` and `confirm-email` are fixed by Notification's emails: they must not move.
-  { path: '/', lazy: () => import('@/session/GymCodePage'), ErrorBoundary: ShellError, HydrateFallback: FirstLoad },
+  { path: '/entrar', lazy: () => import('@/session/GymCodePage'), ErrorBoundary: ShellError, HydrateFallback: FirstLoad },
   { path: '/g/:slug', lazy: () => import('@/session/SignInPage'), ErrorBoundary: ShellError, HydrateFallback: FirstLoad },
   { path: '/g/:slug/recuperar', lazy: () => import('@/session/RecoverPage'), ErrorBoundary: ShellError, HydrateFallback: FirstLoad },
   { path: '/g/:slug/set-password', lazy: () => import('@/session/SetPasswordPage'), ErrorBoundary: ShellError, HydrateFallback: FirstLoad },

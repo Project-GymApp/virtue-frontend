@@ -24,7 +24,7 @@ export function AppShell() {
   useEffect(() => {
     if (session.status !== 'signedOut' || session.stay) return
     const slug = gymSlug.get()
-    void navigate(slug ? `/g/${slug}` : '/', { replace: true })
+    void navigate(slug ? `/g/${slug}` : '/entrar', { replace: true })
   }, [session.status, session.stay, navigate])
 
   const closeMenu = () => menu.current?.close()

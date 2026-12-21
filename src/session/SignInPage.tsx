@@ -58,7 +58,7 @@ export function Component() {
   return (
     <AuthLayout>
       <AuthHeading title="Inicia sesión">
-        Gimnasio <strong className="font-semibold text-ink">{slug}</strong> · <Link to="/">Cambiar</Link>
+        Gimnasio <strong className="font-semibold text-ink">{slug}</strong> · <Link to="/entrar">Cambiar</Link>
       </AuthHeading>
       <Form method="post" className="flex flex-col gap-4">
         <TextField name="email" label="Correo" type="email" required autoComplete="username" />

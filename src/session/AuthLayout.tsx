@@ -32,9 +32,9 @@ export function AuthLayout({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh">
       <div className="flex min-w-0 flex-[1_1_560px] flex-col px-6 py-7 md:px-10">
         <header>
-          <Link to="/" aria-label="Virtue, inicio" className="inline-flex no-underline">
+          <a href="/" aria-label="Virtue, inicio" className="inline-flex no-underline">
             <Logo size={26} />
-          </Link>
+          </a>
         </header>
         <main className="flex flex-1 items-center justify-center py-12">
           <div className="flex w-full max-w-[380px] flex-col gap-7">{children}</div>
