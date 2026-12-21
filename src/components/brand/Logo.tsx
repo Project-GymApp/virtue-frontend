@@ -35,15 +35,14 @@ export function Mark({ size = 24, tone = 'light', loading = false, className }: 
   )
 }
 
-/** Mark and the lower-case wordmark. */
+/** Mark and the lower-case wordmark. Classes only: the site's HTML is written at build time, where the policy refuses `style`. */
 export function Logo({ size = 28, tone = 'light' }: { size?: number; tone?: 'light' | 'pine' }) {
   return (
     <span className="inline-flex items-center gap-2" aria-label="Virtue">
       <Mark size={size} tone={tone} />
       <span
         aria-hidden="true"
-        className="font-bold tracking-[-0.04em]"
-        style={{ fontSize: size * 0.8, color: tone === 'pine' ? '#ffffff' : 'var(--ink)' }}
+        className={cn('text-[1.4rem] leading-none font-bold tracking-[-0.04em]', tone === 'pine' ? 'text-white' : 'text-ink')}
       >
         virtue
       </span>
