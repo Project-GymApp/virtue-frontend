@@ -16,7 +16,8 @@ const fill = (html, mark, content) => {
   return html.replace(mark, () => content)
 }
 
-const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] } })
+// A cache of its own: sharing it breaks a `pnpm dev` that is running.
+const vite = await createServer({ cacheDir: 'node_modules/.vite-prerender', server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] } })
 try {
   const { render } = await vite.ssrLoadModule('/src/site/render.tsx')
   for (const [path, file] of Object.entries(SITE_PAGES)) {
