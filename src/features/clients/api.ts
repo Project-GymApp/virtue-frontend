@@ -60,13 +60,6 @@ export interface PersonField {
   status: Status
 }
 
-export const DOCUMENT_TYPES = [
-  ['CC', 'Cédula de ciudadanía'],
-  ['TI', 'Tarjeta de identidad'],
-  ['CE', 'Cédula de extranjería'],
-  ['PA', 'Pasaporte'],
-] as const
-
 export const GENDERS = [
   ['F', 'Femenino'],
   ['M', 'Masculino'],
