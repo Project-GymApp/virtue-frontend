@@ -14,7 +14,9 @@ interface Screen {
 const screens: Screen[] = [
   { path: '/', title: 'Inicio' },
   { path: '/gimnasios', title: 'Gimnasios' },
-  { path: '/planes', title: 'Planes' },
+  { path: '/planes', title: 'Planes', lazy: () => import('./plans/PlansPage') },
+  { path: '/planes/nuevo', title: 'Nuevo plan', lazy: () => import('./plans/PlanPage') },
+  { path: '/planes/:planId', title: 'Plan', lazy: () => import('./plans/PlanPage') },
   { path: '/registros', title: 'Registros' },
   { path: '/operadores', title: 'Operadores' },
   { path: '/cuenta', title: 'Tu cuenta', lazy: () => import('./account/AccountPage') },

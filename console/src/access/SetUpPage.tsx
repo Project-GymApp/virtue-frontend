@@ -1,4 +1,4 @@
-import { Form, Link, redirect, replace, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
+import { Form, Link, redirect, replace, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs, type LoaderFunctionArgs, type ShouldRevalidateFunctionArgs } from 'react-router'
 import { AuthHeading, AuthLayout } from '@/components/AuthLayout'
 import { FormMessage, PasswordField } from '@/components/fields'
 import { Loader } from '@/components/page'
@@ -41,7 +41,7 @@ export async function loader({ request }: LoaderFunctionArgs): Promise<{ enrolme
 }
 
 /** A refused password or code keeps the same key on screen: asking for it again would only spend the limit. */
-export const shouldRevalidate = () => false
+export const shouldRevalidate = ({ formMethod }: ShouldRevalidateFunctionArgs) => formMethod === undefined
 
 export async function action({ request }: ActionFunctionArgs): Promise<{ gone: true } | FormRefusal> {
   const form = await request.formData()
