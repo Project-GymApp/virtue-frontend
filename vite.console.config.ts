@@ -23,6 +23,8 @@ const headers = { ...FRAMING, 'X-Robots-Tag': 'noindex' }
 
 export default defineConfig({
   root: fileURLToPath(new URL('./console', import.meta.url)),
+  // Its own: the client's server runs beside this one and would throw these away.
+  cacheDir: fileURLToPath(new URL('./node_modules/.vite-console', import.meta.url)),
   publicDir: false,
   plugins: [react(), tailwindcss(), contentSecurityPolicy()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
