@@ -62,6 +62,8 @@ export function refusedOr(error: unknown, messages?: Messages): FormRefusal {
 /** What an action that stays on its screen answers: done, or the refusal for its form. */
 export type Outcome = { ok: true } | FormRefusal
 
+export const refusalOf = (data: Outcome | undefined) => (data && !('ok' in data) ? data : undefined)
+
 export async function outcome(work: () => Promise<unknown>, messages?: Messages): Promise<Outcome> {
   try {
     await work()

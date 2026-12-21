@@ -32,6 +32,7 @@
   },
   "ignorePatterns": [
     "dist",
+    "dist-console",
     "playwright-report",
     "test-results"
   ],
@@ -59,6 +60,36 @@
                   "@/features/**"
                 ],
                 "message": "The client area imports nothing from the staff area (013 R-901)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/site/**",
+        "console/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/session/*",
+                  "@/routes",
+                  "@/shell/*",
+                  "@/features/*",
+                  "@/features/**",
+                  "@/client/*",
+                  "@/lib/api",
+                  "@/components/Action",
+                  "@/components/RowOperation",
+                  "@/components/values"
+                ],
+                "message": "The site and the console hold no gym session and import nothing that does (015 R-1110, R-1111)."
               }
             ]
           }

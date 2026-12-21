@@ -1,7 +1,7 @@
 import { Form, useActionData, useLoaderData, useNavigation, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
 import { Action } from '@/components/Action'
 import { FormMessage, SelectField } from '@/components/fields'
-import { RowOperation } from '@/components/FormDialog'
+import { RowOperation } from '@/components/RowOperation'
 import { Loader, StatusBadge } from '@/components/page'
 import { activeRoles, permissionCatalog } from '@/features/roles/api'
 import { byArea, permissionLabel } from '@/features/roles/permissionLabels'
