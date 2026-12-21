@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { api } from '@/lib/api'
 import { refusedOr, type FormRefusal } from '@/lib/forms'
 import { Refusal } from '@/lib/problem'
-import { AuthHeading, AuthLayout } from './AuthLayout'
+import { AuthHeading, AuthLayout } from '@/components/AuthLayout'
 import { hasStoredSession, signOut } from './session'
 
 // `/g/:slug/confirm-email?c=…` — where Notification's email-change link points (013 US7); it must not

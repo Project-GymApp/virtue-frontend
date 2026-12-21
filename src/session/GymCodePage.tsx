@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { FieldError } from '@/components/page'
 import { Button } from '@/components/ui/button'
-import { AuthHeading, AuthLayout } from './AuthLayout'
+import { AuthHeading, AuthLayout } from '@/components/AuthLayout'
 import { redirectIfSignedIn } from './guards'
 import { gymSlug } from './session'
 

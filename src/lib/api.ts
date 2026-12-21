@@ -1,5 +1,6 @@
 import { getSession, reauthenticate, renew } from '@/session/session'
 import { Refusal, refusalFrom } from './problem'
+import { dataOf, exchange } from './transport'
 
 export type Service = 'organization' | 'people' | 'auth' | 'catalog' | 'billing' | 'reporting' | 'subscription' | 'scheduling'
 
@@ -30,56 +31,25 @@ export interface ApiResult<T> {
   filename?: string
 }
 
-export const TIMEOUT_MS = 15_000
-
 /**
  * Calls `/{service}/api/v1{path}` on this origin. A `401` renews the session
- * once and repeats the call once; still refused, it waits for re-authentication. A read with no answer
- * is tried once more; a write never is, since it may have been saved. Anything but 2xx throws a `Refusal`.
+ * once and repeats the call once; still refused, it waits for re-authentication. Anything but 2xx throws a `Refusal`.
  */
 export async function api<T = unknown>(service: Service, path: string, init: ApiInit = {}): Promise<ApiResult<T>> {
   const method = init.method ?? (init.body === undefined ? 'GET' : 'POST')
-  const isRead = method === 'GET'
   const withSession = init.session ?? true
   let sentToken: string | undefined
 
-  const send = async () => {
-    const headers = new Headers({ Accept: init.file ? '*/*' : 'application/json' })
-    if (init.body !== undefined) headers.set('Content-Type', 'application/json')
-    sentToken = withSession ? getSession().accessToken : undefined
-    if (sentToken) headers.set('Authorization', `Bearer ${sentToken}`)
-    if (init.idempotencyKey) headers.set('Idempotency-Key', init.idempotencyKey)
-    if (init.ifMatch) headers.set('If-Match', init.ifMatch)
-
-    const timeout = new AbortController()
-    const timer = setTimeout(() => timeout.abort(), TIMEOUT_MS)
-    try {
-      return await fetch(`/${service}/api/v1${path}`, {
-        method,
-        headers,
-        body: init.body === undefined ? undefined : JSON.stringify(init.body),
-        cache: init.cache,
-        signal: init.signal ? AbortSignal.any([init.signal, timeout.signal]) : timeout.signal,
-      })
-    } finally {
-      clearTimeout(timer)
-    }
-  }
-
-  const reach = async (): Promise<Response> => {
-    try {
-      return await send()
-    } catch (error) {
-      if (init.signal?.aborted) throw error
-      if (!isRead) throw new Refusal({ status: 0, type: 'no-answer' })
-    }
-    try {
-      return await send()
-    } catch (error) {
-      if (init.signal?.aborted) throw error
-      throw new Refusal({ status: 0, type: 'unreachable' })
-    }
-  }
+  const reach = () =>
+    exchange(`/${service}/api/v1${path}`, () => {
+      const headers = new Headers({ Accept: init.file ? '*/*' : 'application/json' })
+      if (init.body !== undefined) headers.set('Content-Type', 'application/json')
+      sentToken = withSession ? getSession().accessToken : undefined
+      if (sentToken) headers.set('Authorization', `Bearer ${sentToken}`)
+      if (init.idempotencyKey) headers.set('Idempotency-Key', init.idempotencyKey)
+      if (init.ifMatch) headers.set('If-Match', init.ifMatch)
+      return { method, headers, body: init.body === undefined ? undefined : JSON.stringify(init.body), cache: init.cache, signal: init.signal }
+    })
 
   let response = await reach()
   if (response.status === 401 && withSession && init.renew !== false) {
@@ -99,8 +69,5 @@ export async function api<T = unknown>(service: Service, path: string, init: Api
     const filename = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition)?.[1]
     return { data: (await response.blob()) as T, etag, filename: filename ? decodeURIComponent(filename) : undefined }
   }
-  // 202 and 204 may come without a body.
-  const text = await response.text()
-  const data = (text ? JSON.parse(text) : undefined) as T
-  return { data, etag }
+  return { data: await dataOf<T>(response), etag }
 }

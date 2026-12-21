@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getSession, signOut, start } from '@/session/session'
 import { MemoryStorage, json, stubFetch, tokens } from '@/test/support'
-import { api, TIMEOUT_MS } from './api'
+import { api } from './api'
+import { TIMEOUT_MS } from './transport'
 import { Refusal } from './problem'
 
 const calls = (fetch: ReturnType<typeof stubFetch>, suffix: string) =>

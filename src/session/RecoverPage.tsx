@@ -2,7 +2,8 @@ import { Form, Link, useActionData, useNavigation, useParams, type ActionFunctio
 import { FormMessage, TextField } from '@/components/fields'
 import { Loader } from '@/components/page'
 import { Button } from '@/components/ui/button'
-import { AuthHeading, AuthLayout, RecoverySent } from './AuthLayout'
+import { AuthHeading, AuthLayout } from '@/components/AuthLayout'
+import { RecoverySent } from './RecoverySent'
 import { redirectIfSignedIn } from './guards'
 import { requestRecovery, type RecoveryResult } from './recovery'
 

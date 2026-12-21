@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { CaretUpDownIcon, KeyIcon, MagnifyingGlassIcon, SignOutIcon, UserCircleIcon } from '@phosphor-icons/react'
 import { Mark } from '@/components/brand/Logo'
+import { NavigationLink } from '@/components/Frame'
 import { searchText } from '@/lib/searchText'
 import { cn, initials } from '@/lib/utils'
 import { entryTarget, navigation } from '@/routes'
@@ -9,7 +10,7 @@ import { useCan } from '@/session/can'
 import { signOut, useSession } from '@/session/session'
 import { useShellData, useWorkingBranch, workingBranch } from './gymContext'
 
-function ClientSearch({ onNavigate }: { onNavigate?: () => void }) {
+function ClientSearch() {
   const navigate = useNavigate()
   const input = useRef<HTMLInputElement>(null)
 
@@ -30,7 +31,6 @@ function ClientSearch({ onNavigate }: { onNavigate?: () => void }) {
     event.preventDefault()
     searchText.set('clients', input.current?.value.trim() ?? '')
     if (input.current) input.current.value = ''
-    onNavigate?.()
     void navigate('/clientes')
   }
 
@@ -102,7 +102,7 @@ function AccountMenu() {
 }
 
 /** The side bar's content: gym, working branch, client search, the areas this session may open, account. */
-export function Navigation({ onNavigate }: { onNavigate?: () => void }) {
+export function Navigation() {
   const { gym, branches } = useShellData()
   const branchId = useWorkingBranch()
   const canDo = useCan()
@@ -147,7 +147,7 @@ export function Navigation({ onNavigate }: { onNavigate?: () => void }) {
         )}
       </div>
 
-      {canDo({ all: ['clients.read'] }) && <ClientSearch onNavigate={onNavigate} />}
+      {canDo({ all: ['clients.read'] }) && <ClientSearch />}
 
       <nav aria-label="Principal" className="flex flex-1 flex-col gap-4.5 overflow-y-auto">
         {groups.map((group) => (
@@ -155,22 +155,7 @@ export function Navigation({ onNavigate }: { onNavigate?: () => void }) {
             {group.label && <p className="mx-3 mb-1.5 text-xs font-semibold text-on-pine-muted">{group.label}</p>}
             {group.entries.map((entry) => {
               const active = entry.to.some((path) => pathname === path || pathname.startsWith(`${path}/`))
-              const Icon = entry.icon
-              return (
-                <Link
-                  key={entry.label}
-                  to={entry.target}
-                  onClick={onNavigate}
-                  aria-current={active ? 'page' : undefined}
-                  className={cn(
-                    'flex h-control items-center gap-3 rounded-md px-3 text-[0.906rem] font-medium no-underline transition-colors duration-150 ease-(--ease-out-quint)',
-                    active ? 'bg-pine-raised text-white hover:text-white' : 'text-on-pine hover:bg-pine-hover-surface hover:text-white',
-                  )}
-                >
-                  <Icon aria-hidden="true" className={cn('size-5 flex-none', active && 'text-mint')} />
-                  {entry.label}
-                </Link>
-              )
+              return <NavigationLink key={entry.label} to={entry.target} label={entry.label} icon={entry.icon} active={active} />
             })}
           </div>
         ))}
