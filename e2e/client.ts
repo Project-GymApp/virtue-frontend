@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { expect, type APIRequestContext, type Page } from '@playwright/test'
 import { billing } from './billing.ts'
-import { GYM, PASSWORD, latestSetPasswordLink } from './platform.ts'
+import { GYM, PASSWORD, forget, latestSetPasswordLink } from './platform.ts'
 
 // The client portal (013) as a walk sets it up: a client registered and enrolled through the owner's
 // API, the activation email from Auth, the password chosen on the page like a person would.
@@ -34,7 +34,8 @@ export async function activate(page: Page, email: string) {
   await page.getByLabel('Confirma tu correo').fill(email)
   await page.getByLabel('Contraseña nueva').fill(PASSWORD)
   await page.getByRole('button', { name: 'Guardar contraseña' }).click()
-  await expect(page.getByRole('heading', { name: 'Contraseña creada' })).toBeVisible()
+  await expect(page).toHaveURL('/mi')
+  await forget(page)
 }
 
 /** Signs in on the gym's page as a client and waits for the client area. */

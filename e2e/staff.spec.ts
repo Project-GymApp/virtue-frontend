@@ -91,9 +91,6 @@ test('quickstart §3, US7-2 and US7-3: employee, role, access by email, a new li
   await choosePassword(luis, String(first), email)
   await expect(luis.getByRole('heading', { name: 'Este enlace ya no sirve' })).toBeVisible()
   await choosePassword(luis, String(second), email)
-  await expect(luis.getByRole('heading', { name: 'Contraseña creada' })).toBeVisible()
-
-  await signIn(luis, email)
   await expect(luis).toHaveURL(/\/(inicio|clientes)$/)
   const nav = await navigation(luis)
   for (const allowed of ['Inicio', 'Clientes', 'Membresías', 'Cobros', 'Pagos']) await expect(nav.getByRole('link', { name: allowed })).toBeVisible()

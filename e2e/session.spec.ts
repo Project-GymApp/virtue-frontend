@@ -17,9 +17,7 @@ test('1–2. the email link sets the password once, then no longer works', async
   await page.getByLabel('Confirma tu correo').fill(OWNER_EMAIL)
   await page.getByLabel('Contraseña nueva').fill(PASSWORD)
   await page.getByRole('button', { name: 'Guardar contraseña' }).click()
-  await expect(page.getByRole('heading', { name: 'Contraseña creada' })).toBeVisible()
-  await page.getByRole('link', { name: 'Entrar' }).click()
-  await expect(page.getByText(`Gimnasio ${GYM}`)).toBeVisible()
+  await expect(page).toHaveURL('/inicio')
 
   await page.goto(link)
   await page.getByLabel('Confirma tu correo').fill(OWNER_EMAIL)

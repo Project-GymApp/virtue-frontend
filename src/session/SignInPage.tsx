@@ -3,12 +3,11 @@ import { Form, Link, redirect, useActionData, useNavigation, useParams, type Act
 import { FormMessage, PasswordField, TextField } from '@/components/fields'
 import { Loader } from '@/components/page'
 import { Button } from '@/components/ui/button'
-import { api } from '@/lib/api'
 import { refusedOr, type FormRefusal } from '@/lib/forms'
 import { Refusal } from '@/lib/problem'
 import { AuthHeading, AuthLayout } from '@/components/AuthLayout'
+import { enter } from './enter'
 import { homeOf, redirectIfSignedIn, safeReturn } from './guards'
-import { gymSlug, start, type Tokens } from './session'
 
 export const loader = redirectIfSignedIn
 
@@ -22,20 +21,14 @@ export async function action({ request, params }: ActionFunctionArgs): Promise<R
   const form = await request.formData()
   const slug = params.slug ?? ''
   const email = String(form.get('email') ?? '').trim()
-  const profile = form.get('profile') ?? undefined
-  let tokens: Tokens
+  const profile = form.get('profile')?.toString()
   try {
-    ;({ data: tokens } = await api<Tokens>('auth', '/auth/sign-in', {
-      session: false,
-      body: { tenantSlug: slug, email, password: String(form.get('password') ?? ''), ...(profile ? { profile } : {}) },
-    }))
+    await enter(slug, email, String(form.get('password') ?? ''), profile)
   } catch (error) {
     if (error instanceof Refusal && error.status === 401) return { fields: {}, form: REFUSED }
     if (error instanceof Refusal && error.status === 409 && error.type === 'profile-choice-required') return { choose: true }
     return refusedOr(error)
   }
-  start(tokens, email)
-  gymSlug.set(slug)
   const volver = new URL(request.url).searchParams.get('volver')
   throw redirect(homeOf() === '/mi' ? (volver?.startsWith('/mi') ? volver : '/mi') : safeReturn(volver))
 }

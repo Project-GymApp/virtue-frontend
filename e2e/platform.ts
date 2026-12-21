@@ -24,6 +24,8 @@ export function mails(): Mail[] {
     .map((line) => JSON.parse(line) as Mail)
 }
 
+declare const window: { sessionStorage: { clear(): void }; localStorage: { clear(): void } }
+
 const recipients = (mail: Mail) => (Array.isArray(mail.to) ? mail.to : [mail.to])
 
 export const mailsTo = (email: string) => mails().filter((mail) => recipients(mail).includes(email))
@@ -35,6 +37,12 @@ export function latestSetPasswordLink(email: string): string | undefined {
     if (match) return new URL(match[0]).pathname + new URL(match[0]).search
   }
   return undefined
+}
+
+/** Leaves the browser as if nobody had signed in: choosing a password goes in by itself (015), and the walks sign in on their own. */
+export async function forget(page: Page) {
+  await expect(page.getByRole('main')).toBeVisible()
+  await page.evaluate(() => [window.sessionStorage, window.localStorage].forEach((storage) => storage.clear()))
 }
 
 export async function signIn(page: Page, email = OWNER_EMAIL, password = PASSWORD, gym = GYM) {
@@ -112,7 +120,8 @@ export async function employeeWith(request: APIRequestContext, page: Page, permi
   await page.getByLabel('Confirma tu correo').fill(email)
   await page.getByLabel('Contraseña nueva').fill(PASSWORD)
   await page.getByRole('button', { name: 'Guardar contraseña' }).click()
-  await expect(page.getByRole('heading', { name: 'Contraseña creada' })).toBeVisible()
+  await expect(page).toHaveURL(/\/(inicio|clientes|cuenta)/)
+  await forget(page)
 
   const setPermissions = (codes: string[]) => call('PUT', `/auth/api/v1/roles/${roleId}/permissions`, { permissions: codes })
   return { email, staffId, setPermissions }

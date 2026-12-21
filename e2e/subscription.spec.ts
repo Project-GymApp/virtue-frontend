@@ -29,6 +29,7 @@ async function throwawayGym(request: APIRequestContext) {
       planId: options.plans[0].id,
       period: 'MONTHLY',
       termsVersion: options.terms.version,
+      privacyVersion: options.privacy.version,
     },
   })
   expect(signup.status(), await signup.text()).toBe(202)
@@ -73,8 +74,6 @@ test('quickstart §5.4, US8-2: change plan, then cancel with a second confirmati
   await page.getByLabel('Confirma tu correo').fill(gym.email)
   await page.getByLabel('Contraseña nueva').fill(PASSWORD)
   await page.getByRole('button', { name: 'Guardar contraseña' }).click()
-  await expect(page.getByRole('heading', { name: 'Contraseña creada' })).toBeVisible()
-  await signIn(page, gym.email, PASSWORD, gym.slug)
   await expect(page).not.toHaveURL(/\/g\//)
   await open(page)
 

@@ -6,6 +6,8 @@ import { api } from '@/lib/api'
 import { refusedOr, type FormRefusal } from '@/lib/forms'
 import { Refusal } from '@/lib/problem'
 import { AuthHeading, AuthLayout } from '@/components/AuthLayout'
+import { enter } from './enter'
+import { homeOf } from './guards'
 import { RecoverySent } from './RecoverySent'
 import { requestRecovery, type RecoveryResult } from './recovery'
 import { getSession, hasStoredSession, signOut } from './session'
@@ -40,12 +42,13 @@ export async function action({ request, params }: ActionFunctionArgs): Promise<R
   const form = await request.formData()
   const slug = params.slug ?? ''
   const email = String(form.get('email') ?? '').trim()
+  const secret = String(form.get('secret') ?? '')
   if (form.get('intent') === 'recover') return requestRecovery(slug, email)
   if (!capability) return { expired: true }
   try {
     await api('auth', '/auth/secret', {
       session: false,
-      body: { tenantSlug: slug, capability, email, secret: String(form.get('secret') ?? '') },
+      body: { tenantSlug: slug, capability, email, secret },
     })
   } catch (error) {
     if (error instanceof Refusal && error.status === 401) {
@@ -57,7 +60,15 @@ export async function action({ request, params }: ActionFunctionArgs): Promise<R
   }
   capability = null
   closedSession = null
-  return { done: true }
+  // Whoever just proved the email and chose the password goes in. A person who is staff and client still
+  // chooses, and a sign-in that gives no answer is tried from the page (015 R-1117).
+  try {
+    await enter(slug, email, secret)
+  } catch (error) {
+    if (error instanceof Refusal) return { done: true }
+    throw error
+  }
+  throw replace(homeOf())
 }
 
 function Expired({ slug, refusal }: { slug: string; refusal?: FormRefusal }) {
