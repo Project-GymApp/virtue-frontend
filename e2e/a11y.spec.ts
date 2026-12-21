@@ -1,7 +1,9 @@
 import AxeBuilder from '@axe-core/playwright'
 import { randomUUID } from 'node:crypto'
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { accessToken, signedInClient } from './client.ts'
 import { GYM, OWNER_EMAIL, PASSWORD, ownerApi, signIn } from './platform.ts'
+import { leader, sessionLedBy } from './scheduling-sessions.ts'
 
 // Every route passes axe's WCAG 2.2 AA rules, and on the
 // built client (`built` project, CSP on) no page breaks its Content-Security-Policy. Runs on chromium
@@ -50,6 +52,9 @@ test('every staff route, as the owner', async ({ page, request }) => {
     branch: await first<{ branchId: string }>('/organization/api/v1/branches?limit=1', 'branchId'),
     staff: await first<{ staffId: string }>('/people/api/v1/staff?status=ACTIVE&limit=1', 'staffId'),
     role: await first<{ roleId: string }>('/auth/api/v1/roles?limit=1', 'roleId'),
+    activity: await first<{ activityId: string }>('/scheduling/api/v1/activities?status=ACTIVE&limit=1', 'activityId'),
+    session: await first<{ sessionId: string }>('/scheduling/api/v1/sessions?status=SCHEDULED&limit=1', 'sessionId'),
+    series: await first<{ seriesId: string }>('/scheduling/api/v1/series?limit=1', 'seriesId'),
   }
   for (const [name, id] of Object.entries(ids)) expect(id, `a ${name} to open`).toBeTruthy()
 
@@ -80,6 +85,16 @@ test('every staff route, as the owner', async ({ page, request }) => {
     '/catalogo/promociones',
     '/catalogo/promociones/nueva',
     `/catalogo/promociones/${ids.promotion}`,
+    '/horario',
+    '/horario/sesiones/nueva',
+    `/horario/sesiones/${ids.session}`,
+    '/horario/series/nueva',
+    `/horario/series/${ids.series}`,
+    '/horario/actividades',
+    '/horario/actividades/nueva',
+    `/horario/actividades/${ids.activity}`,
+    '/horario/sin-instructor',
+    '/horario/ajustes',
     '/sedes',
     '/sedes/nueva',
     `/sedes/${ids.branch}`,
@@ -99,6 +114,18 @@ test('every staff route, as the owner', async ({ page, request }) => {
   ]
   const problems: string[] = []
   for (const path of routes) problems.push(...(await check(page, path, page.getByRole('main').getByRole('heading', { level: 1 }))))
+  expect(problems).toEqual([])
+})
+
+test('every client route, with a class to book and one booked', async ({ page, request }) => {
+  test.slow()
+  const client = await signedInClient(request, page)
+  const mine = await sessionLedBy(request, (await leader(request, 'Laura')).staffId, '11:00')
+  await sessionLedBy(request, (await leader(request, 'Laura')).staffId, '12:00')
+  const headers = { authorization: `Bearer ${await accessToken(request, client.email)}` }
+  expect((await request.post('/scheduling/api/v1/me/bookings', { headers, data: { sessionId: mine.sessionId } })).status()).toBe(201)
+  const problems: string[] = []
+  for (const path of ['/mi', '/mi/horario', '/mi/reservas', '/mi/historial', '/mi/perfil']) problems.push(...(await check(page, path, page.getByRole('main').getByRole('heading', { level: 1 }))))
   expect(problems).toEqual([])
 })
 
