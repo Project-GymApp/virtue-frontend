@@ -18,9 +18,14 @@ export interface Plan {
   basePrice: number
   status: 'ACTIVE' | 'ARCHIVED'
   branchIds: string[]
+  /** Activities of Scheduling the plan includes. */
+  includedActivityIds: string[]
 }
 
-export type PlanFields = Pick<Plan, 'name' | 'description' | 'durationValue' | 'durationUnit' | 'basePrice' | 'branchIds'>
+export type PlanFields = Pick<Plan, 'name' | 'description' | 'durationValue' | 'durationUnit' | 'basePrice' | 'branchIds'> & {
+  /** Left out when the list could not be shown, so a save never changes it unseen. */
+  includedActivityIds?: string[]
+}
 
 const query = (params: Record<string, string | undefined>) => {
   const search = new URLSearchParams(Object.entries(params).filter((entry): entry is [string, string] => Boolean(entry[1])))

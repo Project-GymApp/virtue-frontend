@@ -5,7 +5,9 @@ import { ConfirmDialog } from '@/components/Dialog'
 import { CheckboxField, FormMessage, SelectField, TextAreaField, TextField } from '@/components/fields'
 import { Loader, PageHeader, StatusBadge } from '@/components/page'
 import { optional, refusedOr, text, type FormRefusal } from '@/lib/forms'
-import { useCan } from '@/session/can'
+import { activities, type Activity } from '@/features/scheduling/api'
+import { can, useCan } from '@/session/can'
+import { getSession } from '@/session/session'
 import { useShellData } from '@/shell/gymContext'
 import { UNITS, createPlan, getPlan, setPlanArchived, updatePlan, type DurationUnit, type Plan, type PlanFields } from '../api'
 
@@ -14,9 +16,23 @@ import { UNITS, createPlan, getPlan, setPlanArchived, updatePlan, type DurationU
 // delete. Every write carries the version it was read at; a newer one is shown, never overwritten.
 
 export async function loader({ params }: LoaderFunctionArgs) {
-  if (!params.planId) return { plan: undefined, etag: undefined }
-  const { data: plan, etag } = await getPlan(params.planId)
-  return { plan, etag: etag ?? '' }
+  // Scheduling down, or a reader without it, leaves the plan usable: the picker is not shown.
+  const offered = can({ all: ['plans.write'] }, getSession().claims?.perms ?? []) ? includable().catch(() => null) : null
+  if (!params.planId) return { plan: undefined, etag: undefined, offered: await offered }
+  const [{ data: plan, etag }, list] = await Promise.all([getPlan(params.planId), offered])
+  return { plan, etag: etag ?? '', offered: list }
+}
+
+/** Every active activity a plan may include; a FREE one needs no plan. */
+async function includable(): Promise<Activity[]> {
+  const found: Activity[] = []
+  let cursor: string | undefined
+  do {
+    const page = await activities({ status: 'ACTIVE', kind: 'INCLUDED', cursor })
+    found.push(...page.items)
+    cursor = page.nextCursor ?? undefined
+  } while (cursor)
+  return found
 }
 
 const MESSAGES = {
@@ -24,6 +40,7 @@ const MESSAGES = {
     'name-taken': ['name', 'Ya existe un plan con ese nombre.'],
     'below-promotion': ['basePrice', 'Una promoción vigente o programada dejaría este precio en cero o menos. Termínala o cambia su descuento primero.'],
     'branch-not-active': ['branchIds', 'Una de las sedes elegidas está cerrada.'],
+    'activity-not-active': ['includedActivityIds', 'Una de las actividades elegidas está archivada. Vuelve a cargar la página y elige de nuevo.'],
   },
   fields: {
     name: 'Escribe el nombre del plan.',
@@ -31,6 +48,7 @@ const MESSAGES = {
     durationUnit: 'Elige la unidad.',
     basePrice: 'Escribe un precio de cero o más, con hasta dos decimales.',
     branchIds: 'Revisa las sedes elegidas.',
+    includedActivityIds: 'Revisa las actividades elegidas.',
   },
 } as const
 
@@ -42,6 +60,7 @@ function fieldsOf(form: FormData): PlanFields {
     durationUnit: text(form, 'durationUnit') as DurationUnit,
     basePrice: Number(text(form, 'basePrice')),
     branchIds: form.getAll('branchIds').map(String),
+    ...(form.has('activitiesShown') ? { includedActivityIds: form.getAll('includedActivityIds').map(String) } : {}),
   }
 }
 
@@ -65,7 +84,7 @@ export async function action({ request, params }: ActionFunctionArgs): Promise<F
   }
 }
 
-function PlanForm({ plan, etag, refusal, busy }: { plan?: Plan; etag?: string; refusal?: FormRefusal; busy: boolean }) {
+function PlanForm({ plan, etag, offered, refusal, busy }: { plan?: Plan; etag?: string; offered: Activity[] | null; refusal?: FormRefusal; busy: boolean }) {
   const { branches } = useShellData()
   const editable = useCan()({ all: ['plans.write'] })
   // Branches the plan names that are not open: kept, so a save does not drop them unseen.
@@ -125,6 +144,7 @@ function PlanForm({ plan, etag, refusal, busy }: { plan?: Plan; etag?: string; r
             </p>
           )}
         </fieldset>
+        <IncludedActivities plan={plan} offered={offered} error={refusal?.fields.includedActivityIds} />
       </fieldset>
       <FormMessage message={refusal?.form} />
       <div className="flex gap-2">
@@ -136,8 +156,37 @@ function PlanForm({ plan, etag, refusal, busy }: { plan?: Plan; etag?: string; r
   )
 }
 
+/** Which `INCLUDED` activities the plan gives the right to book. A sold membership keeps its own. */
+function IncludedActivities({ plan, offered, error }: { plan?: Plan; offered: Activity[] | null; error?: string }) {
+  const chosen = plan?.includedActivityIds ?? []
+  if (!offered) return chosen.length > 0 ? <p className="text-sm text-muted-ink">Incluye {chosen.length === 1 ? 'una actividad' : `${chosen.length} actividades`}.</p> : null
+  // Archived since: kept, so a save does not drop them unseen.
+  const archived = chosen.filter((id) => !offered.some((a) => a.activityId === id))
+  return (
+    <fieldset className="flex flex-col gap-2" aria-describedby={error ? 'actividades-error' : 'actividades-ayuda'}>
+      <legend className="mb-1 text-sm font-medium">Actividades incluidas</legend>
+      <input type="hidden" name="activitiesShown" value="1" />
+      <p id="actividades-ayuda" className="text-sm text-muted-ink">
+        {offered.length === 0 ? 'No hay actividades de tipo «Incluida en planes».' : 'Un cambio vale para las próximas ventas; las membresías ya vendidas conservan las suyas.'}
+      </p>
+      {offered.map((a) => (
+        <CheckboxField key={a.activityId} id={`actividad-${a.activityId}`} name="includedActivityIds" value={a.activityId} label={a.name} defaultChecked={chosen.includes(a.activityId)} />
+      ))}
+      {archived.map((id) => (
+        <input key={id} type="hidden" name="includedActivityIds" value={id} />
+      ))}
+      {archived.length > 0 && <p className="text-sm text-muted-ink">También incluye {archived.length === 1 ? 'una actividad archivada' : `${archived.length} actividades archivadas`}.</p>}
+      {error && (
+        <p id="actividades-error" className="text-sm text-refusal-ink">
+          {error}
+        </p>
+      )}
+    </fieldset>
+  )
+}
+
 export function Component() {
-  const { plan, etag } = useLoaderData<typeof loader>()
+  const { plan, etag, offered } = useLoaderData<typeof loader>()
   const refusal = useActionData<FormRefusal>()
   const busy = useNavigation().state !== 'idle'
   const submit = useSubmit()
@@ -150,7 +199,7 @@ export function Component() {
           <Link to="/catalogo/planes">Planes</Link> / Nuevo
         </nav>
         <PageHeader title="Nuevo plan" />
-        <PlanForm refusal={refusal} busy={busy} />
+        <PlanForm offered={offered} refusal={refusal} busy={busy} />
       </>
     )
   }
@@ -163,7 +212,7 @@ export function Component() {
       </nav>
       <PageHeader title={plan.name} description={active ? <StatusBadge tone="positive">Activo</StatusBadge> : <StatusBadge tone="neutral">Archivado</StatusBadge>} />
       {/* A newer version, or a 412, starts the form over from what is stored. */}
-      <PlanForm key={`${etag}:${refusal?.reloadedAt ?? ''}`} plan={plan} etag={etag} refusal={refusal} busy={busy} />
+      <PlanForm key={`${etag}:${refusal?.reloadedAt ?? ''}`} plan={plan} etag={etag} offered={offered} refusal={refusal} busy={busy} />
       <section aria-labelledby="archivar" className="flex flex-col items-start gap-2 rounded-xl border border-line bg-surface p-5">
         <h2 id="archivar" className="text-lg">
           {active ? 'Archivar plan' : 'Reactivar plan'}
