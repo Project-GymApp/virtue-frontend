@@ -183,11 +183,12 @@ const requirePermission =
   }
 
 export const routes: RouteObject[] = [
-  // Without a session. `set-password` and `confirm-email` are fixed by Notification's emails: they must not move.
+  // Without a session. `set-password`, `confirm-email` and `signup/confirm` are fixed by Notification's emails: they must not move.
   { path: '/entrar', lazy: () => import('@/session/GymCodePage'), ErrorBoundary: ShellError, HydrateFallback: FirstLoad },
   { path: '/g/:slug', lazy: () => import('@/session/SignInPage'), ErrorBoundary: ShellError, HydrateFallback: FirstLoad },
   { path: '/g/:slug/recuperar', lazy: () => import('@/session/RecoverPage'), ErrorBoundary: ShellError, HydrateFallback: FirstLoad },
   { path: '/g/:slug/set-password', lazy: () => import('@/session/SetPasswordPage'), ErrorBoundary: ShellError, HydrateFallback: FirstLoad },
+  { path: '/signup/confirm', lazy: () => import('@/session/SignupConfirmPage'), ErrorBoundary: ShellError, HydrateFallback: FirstLoad },
   { path: '/g/:slug/confirm-email', lazy: () => import('@/session/ConfirmEmailPage'), ErrorBoundary: ShellError, HydrateFallback: FirstLoad },
   {
     id: 'shell',
