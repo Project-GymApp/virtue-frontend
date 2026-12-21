@@ -11,9 +11,10 @@ export async function enrolledClient(request: APIRequestContext, { withEmail = t
   const sales = await billing(request)
   const tag = randomUUID().replace(/\D/g, '').slice(0, 7).padEnd(7, '4')
   const email = typeof withEmail === 'string' ? withEmail : withEmail ? `cliente-${tag}@example.test` : undefined
+  const document = `6${tag}${Date.now() % 100}`
   const { clientId } = await sales.call<{ clientId: string }>('POST', '/people/api/v1/clients', {
     documentType: 'CC',
-    documentNumber: `6${tag}${Date.now() % 100}`,
+    documentNumber: document,
     firstName: 'Cliente',
     lastName: `Portal${tag}`,
     ...(email ? { email } : {}),
@@ -21,7 +22,7 @@ export async function enrolledClient(request: APIRequestContext, { withEmail = t
     customFields: { blood_type: 'O+' },
   })
   await sales.enroll(clientId, sales.mensual)
-  return { ...sales, clientId, email, name: `Cliente Portal${tag}` }
+  return { ...sales, clientId, email, document, name: `Cliente Portal${tag}` }
 }
 
 /** Opens the newest set-password link sent to `email` and chooses the walk's password. */

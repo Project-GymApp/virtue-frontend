@@ -28,15 +28,16 @@ function helpers(call: Call, norte: string, cash: string) {
     /** A client no earlier run registered, with the gym's required field. */
     async newClient() {
       const tag = randomUUID().replace(/\D/g, '').slice(0, 7).padEnd(7, '3')
+      const document = `5${tag}${Date.now() % 100}`
       const client = await call<{ clientId: string }>('POST', '/people/api/v1/clients', {
         documentType: 'CC',
-        documentNumber: `5${tag}${Date.now() % 100}`,
+        documentNumber: document,
         firstName: 'Venta',
         lastName: `Prueba${tag}`,
         mainBranchId: norte,
         customFields: { blood_type: 'O+' },
       })
-      return { clientId: client.clientId, name: `Venta Prueba${tag}` }
+      return { clientId: client.clientId, name: `Venta Prueba${tag}`, document }
     },
     async enroll(clientId: string, planId: string) {
       const q = await quote('ENROLLMENT', clientId, planId)

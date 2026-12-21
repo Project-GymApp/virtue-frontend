@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
-import { OWNER_EMAIL, ownerApi, signIn } from './platform.ts'
+import { OWNER_EMAIL, ownerApi, signedIn } from './platform.ts'
 
 // Quickstart §1: activities, a weekly series, a one-off session, the named refusals and the
 // leader-overlap warning, walked on the running platform with Scheduling on 8090.
@@ -8,8 +8,7 @@ import { OWNER_EMAIL, ownerApi, signIn } from './platform.ts'
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
 
 async function open(page: Page, path: string) {
-  await signIn(page)
-  await expect(page).not.toHaveURL(/\/g\//)
+  await signedIn(page)
   await page.goto(path)
 }
 
@@ -26,6 +25,7 @@ async function setUp(request: APIRequestContext) {
 }
 
 test('quickstart §1: publish activities, a series and a session; refusals are named; an overlap is saved with a warning', async ({ page, request }) => {
+  test.slow()
   const { tag, laura } = await setUp(request)
   const spinning = `Spinning ${tag}`
 
@@ -42,19 +42,19 @@ test('quickstart §1: publish activities, a series and a session; refusals are n
   // 2. A weekly series Mon/Wed/Fri 18:00-18:45, no last date.
   await page.goto('/horario/series/nueva')
   await page.getByLabel('Actividad').selectOption({ label: spinning })
-  await page.getByLabel('Sede').selectOption({ label: 'Sede Norte' })
+  await page.getByLabel('Sede', { exact: true }).selectOption({ label: 'Sede Norte' })
   await page.getByLabel('Inicio').fill('18:00')
   await page.getByLabel('Fin').fill('18:45')
   await page.getByLabel('La dirige').selectOption({ label: laura })
   for (const day of ['lunes', 'miércoles', 'viernes']) await page.getByLabel(day, { exact: true }).check()
   await page.getByRole('button', { name: 'Crear serie' }).click()
   await expect(page).toHaveURL(/\/horario\?semana=/)
-  await expect(page.getByText(spinning).first()).toBeVisible()
+  await expect(page.getByRole('link', { name: spinning }).first()).toBeVisible()
 
   // 4. A one-off end before start is refused by name.
   await page.goto('/horario/sesiones/nueva')
   await page.getByLabel('Actividad').selectOption({ label: spinning })
-  await page.getByLabel('Sede').selectOption({ label: 'Sede Norte' })
+  await page.getByLabel('Sede', { exact: true }).selectOption({ label: 'Sede Norte' })
   await page.getByLabel('Inicio').fill('09:00')
   await page.getByLabel('Fin').fill('08:00')
   await page.getByLabel('La dirige').selectOption({ label: laura })

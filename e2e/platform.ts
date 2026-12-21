@@ -44,6 +44,12 @@ export async function signIn(page: Page, email = OWNER_EMAIL, password = PASSWOR
   await page.getByRole('button', { name: 'Entrar' }).click()
 }
 
+/** Signed in and in the shell: a page opened before that would cut the sign-in off. */
+export async function signedIn(page: Page, email = OWNER_EMAIL, password = PASSWORD) {
+  await signIn(page, email, password)
+  await expect(page).not.toHaveURL(/\/g\//)
+}
+
 /** The side bar, or under 768 px the menu it lives in, opened. */
 export async function navigation(page: Page) {
   const menuButton = page.getByRole('button', { name: 'Abrir menú' })

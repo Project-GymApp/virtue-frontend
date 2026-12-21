@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { OWNER_EMAIL, signIn } from './platform.ts'
+import { OWNER_EMAIL, signedIn } from './platform.ts'
 import { leader, sessionLedBy } from './scheduling-sessions.ts'
 
 // Quickstart §7: a deactivated leader's session waits in "Necesitan instructor" until another person is chosen;
@@ -13,14 +13,15 @@ test('quickstart §7: a session whose leader left is listed, and leaves the list
   const session = await sessionLedBy(request, carlos.staffId)
   await session.call('POST', `/people/api/v1/staff/${carlos.staffId}/deactivate`)
 
-  await signIn(page)
-  const row = page.getByRole('row').filter({ hasText: session.name })
+  await signedIn(page)
+  // A table row's link, or under 768 px the whole card.
+  const row = page.getByRole('link').filter({ hasText: session.name }).locator('visible=true')
   await expect(async () => {
     await page.goto('/horario/sin-instructor')
     await expect(row).toBeVisible({ timeout: 1000 })
   }).toPass({ timeout: 30_000 })
 
-  await row.getByRole('link', { name: session.name }).click()
+  await row.click()
   await expect(page.getByLabel('La dirige')).toHaveValue(carlos.staffId)
   await page.getByLabel('La dirige').selectOption(laura.staffId)
   await page.getByRole('button', { name: 'Guardar cambios' }).click()
@@ -31,7 +32,7 @@ test('quickstart §7: a session whose leader left is listed, and leaves the list
 })
 
 test('the booking horizon is changed in the timetable settings', async ({ page }) => {
-  await signIn(page)
+  await signedIn(page)
   await page.goto('/horario/ajustes')
   const days = page.getByLabel('Días de anticipación para reservar')
   const before = await days.inputValue()

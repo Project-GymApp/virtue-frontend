@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { accessToken, signedInClient } from './client.ts'
-import { OWNER_EMAIL, mailsTo, signIn } from './platform.ts'
+import { OWNER_EMAIL, mailsTo, signedIn } from './platform.ts'
 import { leader, sessionLedBy } from './scheduling-sessions.ts'
 
 // Quickstart §6 steps 1 and 3: the front desk changes one session, then cancels it; the client who had
@@ -18,7 +18,7 @@ test('quickstart §6: change one session, cancel it, the client is told by email
   expect(booked.status()).toBe(201)
 
   const staff = await browser.newPage()
-  await signIn(staff)
+  await signedIn(staff)
   await staff.goto(`/horario/sesiones/${session.sessionId}`)
   await staff.getByLabel('Cupo').fill('8')
   await staff.getByRole('button', { name: 'Guardar cambios' }).click()

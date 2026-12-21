@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
 import { billing } from './billing.ts'
-import { OWNER_EMAIL, signIn } from './platform.ts'
+import { OWNER_EMAIL, signedIn } from './platform.ts'
 import { leader } from './scheduling-sessions.ts'
 
 // Quickstart §2: a plan includes Yoga; who bought it can book Yoga, and still can after the plan drops
@@ -26,7 +26,7 @@ test('quickstart §2: include an activity in a plan, sell it, drop it; the sold 
     capacity: 5,
   })
 
-  await signIn(page)
+  await signedIn(page)
   await page.goto(`/catalogo/planes/${plan.planId}`)
   const box = page.getByRole('group', { name: 'Actividades incluidas' }).getByLabel(yoga)
   await box.check()
@@ -48,7 +48,7 @@ test('quickstart §2: include an activity in a plan, sell it, drop it; the sold 
     [before, 'Listo.'],
     [after, 'Su plan no incluye esta actividad.'],
   ] as const) {
-    await page.getByLabel('Nombre o documento').fill(client.name)
+    await page.getByLabel('Nombre o documento').fill(client.document)
     await page.getByRole('button', { name: 'Buscar' }).click()
     await page.getByRole('listitem').filter({ hasText: client.name }).getByRole('button', { name: 'Reservar' }).click()
     await expect(page.getByText(answer)).toBeVisible()
