@@ -11,6 +11,9 @@
     "dev": "vite --port 5173 --strictPort",
     "build": "tsc -b && vite build && node scripts/check-bundle.mjs",
     "preview": "vite preview --port 4173 --strictPort",
+    "dev:console": "vite --config vite.console.config.ts --port 5174 --strictPort",
+    "build:console": "tsc -b && vite build --config vite.console.config.ts && node scripts/check-bundle.mjs console",
+    "preview:console": "vite preview --config vite.console.config.ts --port 4174 --strictPort",
     "lint": "oxlint --deny-warnings",
     "test": "vitest run",
     "e2e": "playwright test"

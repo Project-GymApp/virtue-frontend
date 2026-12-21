@@ -1,0 +1,5 @@
+@import '../../src/index.css';
+
+/* The console's root is `console/`: the shared components are outside what Tailwind scans by itself. */
+@source '../../src/components';
+@source '../../src/site/PlanCard.tsx';
