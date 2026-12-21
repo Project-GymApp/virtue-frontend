@@ -10,6 +10,8 @@ export function SchedulingTabs() {
   const tabs = [
     { to: '/horario', label: 'Horario' },
     { to: '/horario/actividades', label: 'Actividades' },
+    { to: '/horario/sin-instructor', label: 'Necesitan instructor' },
+    { to: '/horario/ajustes', label: 'Ajustes' },
   ]
   return <Tabs label="Horario" tabs={tabs.filter((tab) => can(screenFor(tab.to)?.needs)).map((tab) => ({ ...tab, current: pathname === tab.to }))} />
 }

@@ -90,6 +90,12 @@ export const setActivityArchived = (id: string, archived: boolean, ifMatch: stri
 
 export const sessions = async (filters: { from: string; to: string; branchId?: string; activityId?: string; leaderStaffId?: string; cursor?: string }) =>
   (await api<Page<Session>>('scheduling', `/sessions${query({ ...filters, limit: '500' })}`)).data
+/** Sessions ahead whose leader was deactivated: soonest first. */
+export const leaderlessSessions = async (cursor?: string) =>
+  (await api<Page<Session>>('scheduling', `/sessions${query({ leaderInactive: 'true', cursor, limit: '100' })}`)).data
+export const schedulingSettings = () => api<{ bookingHorizonDays: number }>('scheduling', '/scheduling/settings')
+export const saveSchedulingSettings = (bookingHorizonDays: number, ifMatch: string) =>
+  api('scheduling', '/scheduling/settings', { method: 'PUT', body: { bookingHorizonDays }, ifMatch })
 export const scheduleSession = async (body: SessionFields) => (await api<Session & { warnings: Warning[] }>('scheduling', '/sessions', { body })).data
 export const createSeries = async (body: SeriesFields) =>
   (await api<{ series: { seriesId: string }; generated: number; warnings: Warning[] }>('scheduling', '/series', { body })).data

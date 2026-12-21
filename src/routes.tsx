@@ -84,6 +84,8 @@ export const screens: Screen[] = [
     needs: { any: ['activities.write', 'sessions.write', 'sessions.read', 'sessions.read.own', 'plans.write'] },
     lazy: () => import('@/features/scheduling/ActivityPage'),
   },
+  { path: '/horario/sin-instructor', title: 'Necesitan instructor', needs: { all: ['sessions.write'], any: ['sessions.read', 'sessions.read.own'] }, lazy: () => import('@/features/scheduling/LeadersNeededPage') },
+  { path: '/horario/ajustes', title: 'Ajustes del horario', needs: { all: ['sessions.write'] }, lazy: () => import('@/features/scheduling/SettingsPage') },
   { path: '/sedes', title: 'Sedes', needs: { all: ['branches.read'] }, lazy: () => import('@/features/branches/BranchesPage') },
   { path: '/sedes/nueva', title: 'Nueva sede', needs: { all: ['branches.create'] }, lazy: () => import('@/features/branches/BranchPage') },
   { path: '/sedes/:branchId', title: 'Sede', needs: { all: ['branches.read'] }, lazy: () => import('@/features/branches/BranchPage') },
