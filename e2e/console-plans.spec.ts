@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
-import { CONSOLE, createOperator, setUpAccess, someSource } from './operators.ts'
+import { CONSOLE, createOperator, createPlan, secondWindow, setUpAccess, someSource, withdrawPlan } from './operators.ts'
 
 // 015 quickstart §2.2–§2.4: Virtue's plans in the console, against the running platform.
 
@@ -10,15 +10,6 @@ const offeredNames = async (page: Page) =>
   ((await (await page.request.get('http://localhost:5173/subscription/public/v1/signup-options')).json()) as { plans: { name: string }[] }).plans.map((plan) => plan.name)
 
 const heading = (page: Page, name: string) => page.getByRole('heading', { name, level: 1 })
-
-async function createPlan(page: Page, name: string, monthly: string, yearly: string) {
-  await page.goto('/planes/nuevo')
-  await page.getByLabel('Nombre').fill(name)
-  await page.getByLabel('Descripción (opcional)').fill('Para empezar')
-  await page.getByLabel('Precio al mes').fill(monthly)
-  await page.getByLabel('Precio al año').fill(yearly)
-  await page.getByRole('button', { name: 'Crear y ofrecer' }).click()
-}
 
 test('plans are made, corrected by one at a time, withdrawn and offered again', async ({ page }) => {
   test.slow()
@@ -53,10 +44,7 @@ test('plans are made, corrected by one at a time, withdrawn and offered again', 
 
   // Two windows on one plan: the second is told, and nothing is lost unseen.
   await page.goto(address)
-  const second = await page.context().newPage()
-  await second.goto(address)
-  await second.evaluate((token) => sessionStorage.setItem('virtue.console.session', String(token)), await page.evaluate(() => sessionStorage.getItem('virtue.console.session')))
-  await second.goto(address)
+  const second = await secondWindow(page, address)
   await expect(heading(second, basic)).toBeVisible()
   await page.getByLabel('Precio al mes').fill('45000')
   await page.getByRole('button', { name: 'Guardar cambios' }).click()
@@ -71,9 +59,7 @@ test('plans are made, corrected by one at a time, withdrawn and offered again', 
   await second.getByRole('button', { name: 'Descartar lo mío' }).click()
   await expect(second.getByLabel('Precio al mes')).toHaveValue('45000.00')
 
-  await second.getByRole('button', { name: 'Retirar' }).click()
-  await second.getByRole('dialog').getByRole('button', { name: 'Retirar' }).click()
-  await expect(second.getByText('El plan ya no se ofrece.')).toBeVisible()
+  await withdrawPlan(second)
   expect(await offeredNames(page)).not.toContain(basic)
   await second.getByRole('button', { name: 'Ofrecer otra vez' }).click()
   await expect(second.getByText('Se ofreció otra vez')).toBeVisible()
@@ -83,8 +69,6 @@ test('plans are made, corrected by one at a time, withdrawn and offered again', 
   for (const name of [basic, free]) {
     await second.goto('/planes')
     await second.getByRole('link', { name }).locator('visible=true').click()
-    await second.getByRole('button', { name: 'Retirar' }).click()
-    await second.getByRole('dialog').getByRole('button', { name: 'Retirar' }).click()
-    await expect(second.getByText('El plan ya no se ofrece.')).toBeVisible()
+    await withdrawPlan(second)
   }
 })

@@ -72,3 +72,28 @@ export async function enterConsole(page: Page, operator: TestOperator) {
   await fillEntrance(page, operator, await freshCode(operator))
   await expect(page).toHaveURL(`${CONSOLE}/`)
 }
+
+export async function createPlan(page: Page, name: string, monthly: string, yearly: string) {
+  await page.goto('/planes/nuevo')
+  await page.getByLabel('Nombre').fill(name)
+  await page.getByLabel('Descripción (opcional)').fill('Para empezar')
+  await page.getByLabel('Precio al mes').fill(monthly)
+  await page.getByLabel('Precio al año').fill(yearly)
+  await page.getByRole('button', { name: 'Crear y ofrecer' }).click()
+}
+
+/** Left out of the site, which the walks' plans would crowd. The page is the plan's. */
+export async function withdrawPlan(page: Page) {
+  await page.getByRole('button', { name: 'Retirar' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Retirar' }).click()
+  await expect(page.getByText('El plan ya no se ofrece.')).toBeVisible()
+}
+
+/** A second window of the console, with the same session. */
+export async function secondWindow(page: Page, address: string) {
+  const second = await page.context().newPage()
+  await second.goto(address)
+  await second.evaluate((token) => sessionStorage.setItem('virtue.console.session', String(token)), await page.evaluate(() => sessionStorage.getItem('virtue.console.session')))
+  await second.goto(address)
+  return second
+}
