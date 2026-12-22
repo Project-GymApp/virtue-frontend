@@ -59,8 +59,8 @@ export function refusedOr(error: unknown, messages?: Messages): FormRefusal {
   throw error
 }
 
-/** What an action that stays on its screen answers: done, or the refusal for its form. */
-export type Outcome = { ok: true } | FormRefusal
+/** What an action that stays on its screen answers: done, with what to say of it, or the refusal for its form. */
+export type Outcome = { ok: true; said?: string } | FormRefusal
 
 export const refusalOf = (data: Outcome | undefined) => (data && !('ok' in data) ? data : undefined)
 

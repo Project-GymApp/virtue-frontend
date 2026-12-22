@@ -4,9 +4,10 @@ export const TIMEOUT_MS = 15_000
 
 /**
  * One request to a service on this origin. A read with no answer is tried once more; a write never is,
- * since it may have been saved. `request` is built again for the second try.
+ * since it may have been saved. `request` is built again for the second try. `reads` marks a request that
+ * only asks, whatever its method.
  */
-export async function exchange(url: string, request: () => RequestInit): Promise<Response> {
+export async function exchange(url: string, request: () => RequestInit, reads = (request().method ?? 'GET') === 'GET'): Promise<Response> {
   const send = async () => {
     const init = request()
     const timeout = new AbortController()
@@ -20,9 +21,8 @@ export async function exchange(url: string, request: () => RequestInit): Promise
   try {
     return await send()
   } catch (error) {
-    const { method = 'GET', signal } = request()
-    if (signal?.aborted) throw error
-    if (method !== 'GET') throw new Refusal({ status: 0, type: 'no-answer' })
+    if (request().signal?.aborted) throw error
+    if (!reads) throw new Refusal({ status: 0, type: 'no-answer' })
   }
   try {
     return await send()

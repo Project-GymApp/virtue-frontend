@@ -13,7 +13,8 @@ interface Screen {
 
 const screens: Screen[] = [
   { path: '/', title: 'Inicio' },
-  { path: '/gimnasios', title: 'Gimnasios' },
+  { path: '/gimnasios', title: 'Gimnasios', lazy: () => import('./gyms/GymsPage') },
+  { path: '/gimnasios/:tenantId', title: 'Gimnasio', lazy: () => import('./gyms/GymPage') },
   { path: '/planes', title: 'Planes', lazy: () => import('./plans/PlansPage') },
   { path: '/planes/nuevo', title: 'Nuevo plan', lazy: () => import('./plans/PlanPage') },
   { path: '/planes/:planId', title: 'Plan', lazy: () => import('./plans/PlanPage') },
