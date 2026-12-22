@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import { CONSOLE, createOperator, createPlan, secondWindow, setUpAccess, someSource, withdrawPlan } from './operators.ts'
-import { PASSWORD, signIn } from './platform.ts'
+import { PASSWORD, forget, signIn } from './platform.ts'
 import { enterNewGym, throwawayGym } from './signup.ts'
 
 // 015 quickstart §5: Virtue looks after the gyms, against the running platform with the thousand of
@@ -141,7 +141,8 @@ test('a gym is suspended, opened, moved and restored, and only Virtue knows who 
   await expect(other).toContainText(`Hoy tiene ${plan}, mensual.`)
   await second.close()
 
-  // The gym sees that Virtue did it, and neither who nor why. Suspending it had ended every session.
+  // The gym sees that Virtue did it, and neither who nor why.
+  await forget(owner)
   await signIn(owner, gym.email, PASSWORD, gym.slug)
   await expect(owner).toHaveURL('/inicio')
   await expect(async () => {
