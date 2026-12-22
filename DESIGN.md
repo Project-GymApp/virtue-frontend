@@ -112,7 +112,8 @@ Status chips: `rounded-chip`, `text-xs`, 500, a tint background with its ink and
   transform and opacity only; `scale(0.97)` on press. Nothing animates on keyboard actions.
 - The loader: leaves open and close, 1.4 s, `var(--ease-sway)`. Sprouts sway over 5.2 s. Skeletons
   shimmer over 1.6 s.
-- Sign-in screens carry a pine panel of swaying sprouts, hidden below 900 px.
+- Sign-in screens carry a pine panel with the mark once, still, larger than the panel and cut by its edges;
+  hidden below 900 px. Never a pattern of small marks.
 - `prefers-reduced-motion: reduce` stops every animation and transition.
 - CSS only: no animation library.
 

@@ -1,27 +1,16 @@
 import type { ReactNode } from 'react'
-import { Logo, Mark } from '@/components/brand/Logo'
+import { LEAF_LEFT, LEAF_RIGHT, Logo } from '@/components/brand/Logo'
 
-// The screens before a session: the form on the ground, a pine panel of swaying sprouts beside it
-// from 900 px. The panel is decoration only.
+// The screens before a session: the form on the ground, a pine panel beside it from 900 px. The panel is
+// decoration only: the Virtue mark once, larger than the panel and cut by its edges.
 
-/** Pseudo-random but fixed: the same field on every visit. */
-const SPROUTS = Array.from({ length: 22 }, (_, i) => {
-  const r = (n: number) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1
-  return { left: 4 + r(1) * 92, top: 8 + (i / 22) * 84 + r(2) * 6, size: [30, 38, 46, 56, 64][Math.floor(r(3) * 5)], delay: -r(4) * 5.2 }
-})
-
-function SproutField() {
+function BrandPanel() {
   return (
     <aside aria-hidden="true" className="relative m-3 hidden flex-[0_1_46%] overflow-hidden rounded-[20px] bg-pine min-[900px]:block">
-      {SPROUTS.map((sprout, i) => (
-        <span
-          key={i}
-          className="sprout absolute"
-          style={{ left: `${sprout.left}%`, top: `${sprout.top}%`, margin: `-${sprout.size}px 0 0 -${sprout.size / 2}px`, animationDelay: `${sprout.delay}s` }}
-        >
-          <Mark size={sprout.size} tone="pine" />
-        </span>
-      ))}
+      <svg viewBox="8 9 16 17" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 size-full">
+        <path d={LEAF_LEFT} fill="var(--pine-raised)" />
+        <path d={LEAF_RIGHT} fill="var(--progress)" />
+      </svg>
     </aside>
   )
 }
@@ -39,7 +28,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           <div className="flex w-full max-w-[380px] flex-col gap-7">{children}</div>
         </main>
       </div>
-      <SproutField />
+      <BrandPanel />
     </div>
   )
 }
