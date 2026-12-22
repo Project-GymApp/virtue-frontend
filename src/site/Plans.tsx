@@ -44,8 +44,8 @@ export function Plans() {
         <li key={plan.id}>
           <PlanCard plan={plan}>
             <Button asChild className="w-full">
-              <a href={`/registro?plan=${plan.id}&periodo=MONTHLY`} aria-label={`Registrar mi gimnasio con ${plan.name}`} className="text-white no-underline hover:text-white">
-                Elegir este plan
+              <a href={`/registro?plan=${plan.id}&periodo=MONTHLY`} className="text-white no-underline hover:text-white">
+                Elegir este plan<span className="sr-only">: {plan.name}</span>
               </a>
             </Button>
           </PlanCard>

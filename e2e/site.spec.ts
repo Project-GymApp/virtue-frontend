@@ -20,13 +20,13 @@ test('what Virtue does, its plans, that nothing is charged, and the two ways in'
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('El sistema para llevar tu gimnasio')
   await expect(page.getByRole('heading', { name: 'Clientes', exact: true })).toBeVisible()
   await expect(page.getByText('Por ahora no se cobra').first()).toBeVisible()
-  await expect(page.getByRole('link', { name: /^Registrar mi gimnasio con/ }).first()).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Elegir este plan/ }).first()).toBeVisible()
   await expect(page.getByText('Contacto')).toBeVisible()
   for (const image of await page.getByRole('main').getByRole('img').all()) await expect(image).toHaveAttribute('alt', /\S/)
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
 
   await expect(page.getByRole('link', { name: 'Entrar a mi gimnasio' }).first()).toHaveAttribute('href', '/entrar')
-  await page.getByRole('link', { name: /^Registrar mi gimnasio con/ }).first().click()
+  await page.getByRole('link', { name: /^Elegir este plan/ }).first().click()
   await expect(page).toHaveURL(/\/registro\?plan=.+&periodo=MONTHLY$/)
   await expect(page.getByRole('radio', { checked: true })).toHaveCount(1)
 
@@ -64,7 +64,7 @@ test('without the service of the plans, only the plans fail, and can be asked fo
   await expect(page.getByRole('heading', { name: 'Lo que haces con Virtue' })).toBeVisible()
   await page.unroute('**/signup-options')
   await page.getByRole('button', { name: 'Intentar de nuevo' }).click()
-  await expect(page.getByRole('link', { name: /^Registrar mi gimnasio con/ }).first()).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Elegir este plan/ }).first()).toBeVisible()
 })
 
 test('whoever has a session goes to their own area', async ({ page, browser, request }) => {

@@ -12,7 +12,7 @@ test('from the site to the inside of the gym: opening the link creates nothing, 
   const began = Date.now()
   const gym = newGym()
   await page.goto(`${SITE}/`)
-  await page.getByRole('link', { name: /^Registrar mi gimnasio con/ }).first().click()
+  await page.getByRole('link', { name: /^Elegir este plan/ }).first().click()
   await fillSignup(page, gym)
   await send(page)
   await expect(page.getByRole('heading', { name: 'Mira tu correo' })).toBeVisible()

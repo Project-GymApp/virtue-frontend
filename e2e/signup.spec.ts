@@ -13,7 +13,7 @@ const stateOf = async (page: Page, link: string) =>
 
 test('the plan comes chosen, the code is proposed, and its availability says one of three things', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: /^Registrar mi gimnasio con/ }).first().click()
+  await page.getByRole('link', { name: /^Elegir este plan/ }).first().click()
   await expect(page.getByRole('radio').first()).toBeChecked()
   await expect(page.getByLabel('Período')).toHaveValue('MONTHLY')
 
