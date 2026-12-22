@@ -31,6 +31,9 @@ function period(url: URL, timezone: string) {
 }
 
 /** What the gym still lacks to sell, each shown only to who may create it. */
+/** Who did it when it was nobody of the staff, or their name did not come. What Virtue did never says who. */
+const AUTHORS = { STAFF: 'Alguien del personal', CLIENT: 'Un cliente', VIRTUE: 'Virtue', SYSTEM: 'El sistema' }
+
 const SETUP = [
   { needs: 'branches.create', to: '/sedes/nueva', text: 'Crea tu primera sede', missing: () => api<{ items: unknown[] }>('organization', '/branches?status=ACTIVE&limit=1') },
   { needs: 'plans.write', to: '/catalogo/planes/nuevo', text: 'Crea un plan para vender', missing: () => api<{ items: unknown[] }>('catalog', '/plans?limit=1') },
@@ -280,7 +283,7 @@ export function Component() {
                     <li key={`${a.occurredAt}${a.action}`} className="flex flex-col py-2">
                       <span>{a.description}</span>
                       <span className="text-muted-ink">
-                        {a.staffName ?? 'El sistema'} · <DateText value={a.occurredAt} withTime />
+                        {a.staffName ?? AUTHORS[a.actorType]} · <DateText value={a.occurredAt} withTime />
                       </span>
                     </li>
                   ))}

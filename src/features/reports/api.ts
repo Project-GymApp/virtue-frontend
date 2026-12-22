@@ -20,7 +20,7 @@ export interface Dashboard {
     endingSoon: Card<{ items: { clientId: string; clientName: string | null; membershipId: string; endsAt: string }[] }>
     revenue: Card<{ totals: Amount[] }>
     newEnrollments: Card<{ value: number }>
-    recentActivity: Card<{ items: { occurredAt: string; action: string; description: string; staffName: string | null }[] }>
+    recentActivity: Card<{ items: { occurredAt: string; action: string; description: string; actorType: 'STAFF' | 'CLIENT' | 'VIRTUE' | 'SYSTEM'; staffName: string | null }[] }>
   }>
 }
 
