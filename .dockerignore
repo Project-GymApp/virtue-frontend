@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-console/
+test-results/
+playwright-report/
+.git
+.github/
+e2e/
+Dockerfile*
+.dockerignore
+*.log
+.env*
