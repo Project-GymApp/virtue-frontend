@@ -3,20 +3,29 @@ import { randomUUID } from 'node:crypto'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { accessToken, signedInClient } from './client.ts'
 import { GYM, OWNER_EMAIL, PASSWORD, ownerApi, signIn } from './platform.ts'
+import { CONSOLE, createOperator, fillEntrance, freshCode, setUpAccess, someSource } from './operators.ts'
 import { leader, sessionLedBy } from './scheduling-sessions.ts'
+import { confirmationLinks, fillSignup, newGym, send } from './signup.ts'
+import { CONSOLE_BUILT, SITE } from './site.ts'
 
 // Every route passes axe's WCAG 2.2 AA rules, and on the
 // built client (`built` project, CSP on) no page breaks its Content-Security-Policy. Runs on chromium
-// (the dev server) and on `built`; axe's rules do not differ by browser.
+// (the dev server) and on `built`; axe's rules do not differ by browser. Virtue's own pages (015: the site,
+// the sign-up and the console) run on WebKit and at 360 px too, where none may be wider than the screen.
 
-declare const window: { cspViolations: string[] }
-declare const document: { activeElement: unknown; addEventListener(type: string, listener: (event: { violatedDirective: string; blockedURI: string }) => void): void }
+declare const window: { cspViolations: string[]; innerWidth: number }
+declare const document: { activeElement: unknown; documentElement: { scrollWidth: number }; addEventListener(type: string, listener: (event: { violatedDirective: string; blockedURI: string }) => void): void }
 
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
-async function check(page: Page, path: string, heading = page.getByRole('heading', { level: 1 }).first()) {
+async function check(page: Page, path: string, heading?: Locator) {
   await page.goto(path)
+  return checkHere(page, path, heading)
+}
+
+/** The page as it is now, dialogs included. */
+async function checkHere(page: Page, path: string, heading = page.getByRole('heading', { level: 1 }).first()) {
   await expect(heading, path).toBeVisible({ timeout: 15_000 })
   await expect(page.getByRole('progressbar').or(page.getByText(/^Cargando/))).toHaveCount(0, { timeout: 10_000 })
   const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze()
@@ -26,7 +35,7 @@ async function check(page: Page, path: string, heading = page.getByRole('heading
 }
 
 test.beforeEach(async ({ page }, info) => {
-  test.skip(!['chromium', 'built'].includes(info.project.name), 'chromium and the built client')
+  test.skip(!['chromium', 'built'].includes(info.project.name) && !info.title.startsWith('Virtue:'), 'chromium and the built client')
   await page.addInitScript(() => {
     window.cspViolations = []
     document.addEventListener('securitypolicyviolation', (event) => window.cspViolations.push(`${event.violatedDirective} ${event.blockedURI}`))
@@ -198,4 +207,69 @@ test('SC-008: sign in, register a client and enroll them with the keyboard only'
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/\/pagos\/[^/]+\/recibo$/)
   await expect(page.getByText(`Teclado Prueba${tag}`)).toBeVisible()
+})
+
+/** As `check`, and nothing wider than the screen. */
+async function checkOwn(page: Page, path: string, open?: (page: Page) => Promise<unknown>) {
+  const problems = await check(page, path)
+  const name = open ? `${path} (dialog)` : path
+  if (open) {
+    await open(page)
+    await expect(page.getByRole('dialog')).toBeVisible()
+    problems.push(...(await checkHere(page, name, page.getByRole('dialog').getByRole('heading'))))
+  }
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  return over > 0 ? [...problems, `${name} is ${over} px too wide`] : problems
+}
+
+test('Virtue: the site, the sign-up and its confirmation', async ({ page }) => {
+  test.slow()
+  await page.setExtraHTTPHeaders(someSource())
+  const problems: string[] = []
+  for (const path of ['/', '/registro', '/terminos', '/datos-personales', '/entrar']) problems.push(...(await checkOwn(page, SITE + path)))
+
+  // What it says when nothing was filled in, then the page after sending and the emailed one.
+  await page.goto(`${SITE}/registro`)
+  await send(page)
+  problems.push(...(await checkHere(page, '/registro with errors')))
+  const gym = newGym()
+  await page.goto(`${SITE}/registro`)
+  await fillSignup(page, gym)
+  await send(page)
+  await expect(page.getByRole('heading', { name: 'Mira tu correo' })).toBeVisible()
+  problems.push(...(await checkHere(page, 'after signing up')))
+  const { pathname, search } = new URL((await confirmationLinks(gym.email))[0])
+  problems.push(...(await checkOwn(page, SITE + pathname + search)))
+  expect(problems).toEqual([])
+})
+
+test('Virtue: the console, without and with a session', async ({ page }, info) => {
+  test.setTimeout(240_000)
+  await page.setExtraHTTPHeaders(someSource())
+  const base = info.project.name === 'built' ? CONSOLE_BUILT : CONSOLE
+  const problems: string[] = []
+  for (const path of ['/entrar', '/recuperar', '/recuperar/nueva?c=sin-valor', '/acceso?c=sin-valor']) problems.push(...(await checkOwn(page, base + path)))
+
+  const operator = await setUpAccess(page, createOperator())
+  if (base !== CONSOLE) {
+    await page.goto(`${base}/entrar`)
+    await fillEntrance(page, operator, await freshCode(operator))
+    await expect(page).toHaveURL(`${base}/`)
+  }
+  const press = (name: string) => (on: Page) => on.getByRole('button', { name, exact: true }).click()
+  for (const path of ['/', '/gimnasios', '/planes', '/planes/nuevo', '/registros', '/registros?ver=todos', '/cuenta']) problems.push(...(await checkOwn(page, base + path)))
+  problems.push(...(await checkOwn(page, `${base}/operadores`, press('Invitar'))))
+
+  /** The address of the first row of a list. */
+  const first = async (list: string) => {
+    await page.goto(base + list)
+    const row = page.getByRole('main').locator('table a, li a').locator('visible=true').first()
+    return base + (await row.getAttribute('href'))
+  }
+  problems.push(...(await checkOwn(page, await first('/gimnasios?estado=activos&buscar=semilla'), press('Suspender'))))
+  problems.push(...(await checkOwn(page, await first('/planes'))))
+  problems.push(...(await checkOwn(page, await first('/registros?ver=listos'))))
+  problems.push(...(await checkOwn(page, await first('/registros?ver=fallidos'), press('Reanudar'))))
+  problems.push(...(await checkOwn(page, await first('/operadores'))))
+  expect(problems).toEqual([])
 })

@@ -84,3 +84,19 @@ test('SC-001: register a client and enroll them with a payment (a machine walk)'
   await expect(page).toHaveURL(/\/pagos\/[^/]+\/recibo$/)
   console.log(`SC-001 register and enroll with payment: ${seconds(start).toFixed(1)} s of screens (no human time)`)
 })
+
+test('015 SC-002: the largest paint of the site on a throttled phone', async ({ browser }) => {
+  for (const path of ['/', '/registro']) {
+    const context = await browser.newContext({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, baseURL: 'http://localhost:4173' })
+    const page = await context.newPage()
+    await throttle(page)
+    await page.goto(path)
+    await page.waitForLoadState('networkidle')
+    const largest = await page.evaluate<number>(
+      "new Promise((resolve) => new PerformanceObserver((list) => resolve(list.getEntries().at(-1).startTime)).observe({ type: 'largest-contentful-paint', buffered: true }))",
+    )
+    console.log(`SC-002 ${path}: largest paint ${(largest / 1000).toFixed(2)} s`)
+    expect(largest).toBeLessThan(2_500)
+    await context.close()
+  }
+})
