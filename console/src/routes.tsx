@@ -3,23 +3,24 @@ import { Loader } from '@/components/page'
 import { requireSession } from './access/entrance'
 import { ConsoleShell } from './shell/ConsoleShell'
 import { BareError, RouteError } from './shell/errors'
-import { PendingPage } from './shell/PendingPage'
 
 interface Screen {
   path: string
   title: string
-  lazy?: RouteObject['lazy']
+  lazy: RouteObject['lazy']
 }
 
 const screens: Screen[] = [
-  { path: '/', title: 'Inicio' },
+  { path: '/', title: 'Inicio', lazy: () => import('./HomePage') },
   { path: '/gimnasios', title: 'Gimnasios', lazy: () => import('./gyms/GymsPage') },
   { path: '/gimnasios/:tenantId', title: 'Gimnasio', lazy: () => import('./gyms/GymPage') },
   { path: '/planes', title: 'Planes', lazy: () => import('./plans/PlansPage') },
   { path: '/planes/nuevo', title: 'Nuevo plan', lazy: () => import('./plans/PlanPage') },
   { path: '/planes/:planId', title: 'Plan', lazy: () => import('./plans/PlanPage') },
-  { path: '/registros', title: 'Registros' },
-  { path: '/operadores', title: 'Operadores' },
+  { path: '/registros', title: 'Registros', lazy: () => import('./signups/SignupsPage') },
+  { path: '/registros/:signupId', title: 'Registro', lazy: () => import('./signups/SignupPage') },
+  { path: '/operadores', title: 'Operadores', lazy: () => import('./operators/OperatorsPage') },
+  { path: '/operadores/:operatorId', title: 'Operador', lazy: () => import('./operators/OperatorPage') },
   { path: '/cuenta', title: 'Tu cuenta', lazy: () => import('./account/AccountPage') },
 ]
 
@@ -45,7 +46,7 @@ export const routes: RouteObject[] = [
           path,
           handle: { title },
           ErrorBoundary: RouteError,
-          ...(lazy ? { lazy } : { Component: PendingPage }),
+          lazy,
         })),
       },
     ],

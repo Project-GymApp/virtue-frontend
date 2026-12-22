@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { useLoaderData, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
 import { PageHeader, StatusBadge, Unavailable } from '@/components/page'
 import { Button } from '@/components/ui/button'
@@ -8,6 +8,7 @@ import { authorOf, type Actor } from '../authors'
 import { History, type Entry } from '../History'
 import { operatorNames } from '../operators/names'
 import { refused } from '../refusals'
+import { Fact, Facts, Said, Section } from '../Section'
 import { When } from '../values'
 import { attachPlan, liftSuspension, movePlan, readGym, restoreSubscription, suspendGym, type Change, type GymDetail, type Period } from './api'
 import { LiftDialog, PlanDialog, SuspendDialog } from './dialogs'
@@ -94,21 +95,6 @@ function historyOf(gym: GymDetail, changes: Change[], names: Record<string, stri
   return [...suspensions, ...subscription].sort((a, b) => Date.parse(b.when) - Date.parse(a.when))
 }
 
-const card = 'flex flex-col gap-4 rounded-xl border border-line bg-surface p-5'
-
-function Facts({ children }: { children: ReactNode }) {
-  return <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">{children}</dl>
-}
-
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-sm text-muted-ink">{label}</dt>
-      <dd className="wrap-anywhere">{children}</dd>
-    </div>
-  )
-}
-
 type Asking = 'suspend' | 'lift' | 'attach' | 'move' | 'restore'
 
 export function Component() {
@@ -148,13 +134,10 @@ export function Component() {
           )
         }
       />
-      {said && <output className="block rounded-xl bg-tint px-5 py-4 font-medium text-tint-ink">{said}</output>}
+      <Said>{said}</Said>
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        <section aria-labelledby="datos-titulo" className={card}>
-          <h2 id="datos-titulo" className="text-lg">
-            Datos
-          </h2>
+        <Section title="Datos">
           <Facts>
             <Fact label="Código corto">{gym.slug}</Fact>
             <Fact label="Se registró">
@@ -165,12 +148,9 @@ export function Component() {
             <Fact label="Moneda">{gym.currency ?? 'Sin definir'}</Fact>
             <Fact label="Zona horaria">{gym.timezone ?? 'Sin definir'}</Fact>
           </Facts>
-        </section>
+        </Section>
 
-        <section aria-labelledby="suscripcion-titulo" className={card}>
-          <h2 id="suscripcion-titulo" className="text-lg">
-            Suscripción
-          </h2>
+        <Section title="Suscripción">
           {subscription === undefined ? (
             <Unavailable what="Suscripción" detail="Ese servicio no responde ahora, así que tampoco se puede cambiar. Intenta de nuevo en un momento." />
           ) : (
@@ -203,16 +183,13 @@ export function Component() {
               )}
             </>
           )}
-        </section>
+        </Section>
       </div>
 
-      <section aria-labelledby="historia-titulo" className={card}>
-        <h2 id="historia-titulo" className="text-lg">
-          Historia con Virtue
-        </h2>
+      <Section title="Historia con Virtue">
         {changes === undefined && <Unavailable what="Cambios de la suscripción" detail="Abajo solo están las suspensiones hechas por Virtue." />}
         <History entries={historyOf(gym, changes ?? [], names)} />
-      </section>
+      </Section>
 
       {asking === 'suspend' && <SuspendDialog gym={gym} onClose={close} />}
       {asking === 'lift' && <LiftDialog gym={gym} onClose={close} />}
