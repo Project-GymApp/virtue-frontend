@@ -1,8 +1,14 @@
 # virtue-frontend
 
-The web client gym staff use every day: owners, managers and the front desk of one gym. It owns no
-business data and decides no business rule; it shows what the session may do and says plainly what
-the services refused. Specification: Virtue SaaS `specs/012-staff-web-client/`.
+Virtue's two applications for the browser, built apart from the same code:
+
+- **The gyms' client** (`src/`, `pnpm build` into `dist/`): what the staff of a gym use every day, the
+  clients' area under `/mi`, and Virtue's public site with the sign-up of a gym (015).
+- **Virtue's console** (`console/`, `pnpm build:console` into `dist-console/`): where Virtue's operators look
+  after plans, gyms, sign-ups and each other (015).
+
+They own no business data and decide no business rule; they show what the session may do and say plainly what
+the services refused. Specifications: Virtue SaaS `specs/012-staff-web-client/`, `013`, `014` and `015-virtue-platform/`.
 
 React 19, React Router (data mode), Vite, Tailwind CSS 4, shadcn/ui components copied into
 `src/components/ui/`, Phosphor icons. Design rules: [DESIGN.md](DESIGN.md).
@@ -13,7 +19,8 @@ Node 24 and pnpm. Start the platform first (Virtue SaaS `platform/README.md`), t
 
 ```bash
 pnpm install
-pnpm dev        # http://localhost:5173 — fixed: Notification's emails link here
+pnpm dev          # http://localhost:5173 — fixed: Notification's emails link here
+pnpm dev:console  # http://localhost:5174 — fixed: the operators' emails link here
 ```
 
 The browser only ever calls this origin. The dev server forwards each prefix to its service and
@@ -31,8 +38,25 @@ strips the prefix (research R-801):
 | `/scheduling` | Scheduling (014) | 8090 |
 
 `pnpm preview` serves the built client on 4173 with the same forwarding. Whatever serves the client
-in production must do the same rewrite and send `Content-Security-Policy: frame-ancestors 'none'` as a
-header (a `<meta>` policy cannot forbid framing); nothing else (open decision 12).
+in production must do the same rewrite, forward the visitor's address, and send
+`Content-Security-Policy: frame-ancestors 'none'` as a header (a `<meta>` policy cannot forbid framing).
+
+`/`, `/registro`, `/terminos` and `/datos-personales` are HTML files of their own, for search engines; every
+other address answers `app.html`. Set `VITE_SITE_ORIGIN` when building to publish: the pages' tags, `robots.txt`
+and `sitemap.xml` carry it. The contact address is in `src/site/contact.ts` and the texts in `src/site/`: they
+are drafts, and say so, until the owner approves them.
+
+**The console needs an origin of its own** (`pnpm preview:console`, 4174). It forwards three prefixes, only under
+`/operator/v1/`, and must remove `X-Operator-Credential` from what a browser sends:
+
+| Prefix | Service | Port |
+|---|---|---|
+| `/auth/operator/v1/` | Auth | 9083 |
+| `/organization/operator/v1/` | Organization | 9081 |
+| `/subscription/operator/v1/` | Platform Subscription | 9089 |
+
+It also sends `X-Robots-Tag: noindex`. The gyms' origin must never forward to those ports. `pnpm build` fails
+if anything of the console reaches the gyms' build. Where each is published is open decision 12.
 
 ## Checks
 
@@ -43,6 +67,7 @@ pnpm build      # type-check and bundle
 pnpm e2e        # Playwright + axe against the running platform
 ```
 
+The walks of the console make their operators with Auth's command, so they need its repository beside this one.
 `pnpm e2e` needs the platform running and, once, `pnpm exec playwright install chromium webkit`.
 
 The Content Security Policy is written into the built `index.html` only — the dev server's inline
