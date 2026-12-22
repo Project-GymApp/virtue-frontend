@@ -11,19 +11,13 @@ import { getSession } from '@/session/session'
 import { useShellData } from '@/shell/gymContext'
 import { UNITS, createPlan, getPlan, setPlanArchived, updatePlan, type DurationUnit, type Plan, type PlanFields } from '../api'
 
-// `/catalogo/planes/nuevo` and `/catalogo/planes/:planId`: a plan's terms and
-// the branches offering it. Archiving takes it off the sale screens and keeps it here; there is no
-// delete. Every write carries the version it was read at; a newer one is shown, never overwritten.
-
 export async function loader({ params }: LoaderFunctionArgs) {
-  // Scheduling down, or a reader without it, leaves the plan usable: the picker is not shown.
   const offered = can({ all: ['plans.write'] }, getSession().claims?.perms ?? []) ? includable().catch(() => null) : null
   if (!params.planId) return { plan: undefined, etag: undefined, offered: await offered }
   const [{ data: plan, etag }, list] = await Promise.all([getPlan(params.planId), offered])
   return { plan, etag: etag ?? '', offered: list }
 }
 
-/** Every active activity a plan may include; a FREE one needs no plan. */
 async function includable(): Promise<Activity[]> {
   const found: Activity[] = []
   let cursor: string | undefined
@@ -87,7 +81,6 @@ export async function action({ request, params }: ActionFunctionArgs): Promise<F
 function PlanForm({ plan, etag, offered, refusal, busy }: { plan?: Plan; etag?: string; offered: Activity[] | null; refusal?: FormRefusal; busy: boolean }) {
   const { branches } = useShellData()
   const editable = useCan()({ all: ['plans.write'] })
-  // Branches the plan names that are not open: kept, so a save does not drop them unseen.
   const closed = plan?.branchIds.filter((id) => !branches.some((b) => b.branchId === id)) ?? []
   return (
     <Form method="post" className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5" noValidate>
@@ -156,11 +149,9 @@ function PlanForm({ plan, etag, offered, refusal, busy }: { plan?: Plan; etag?: 
   )
 }
 
-/** Which `INCLUDED` activities the plan gives the right to book. A sold membership keeps its own. */
 function IncludedActivities({ plan, offered, error }: { plan?: Plan; offered: Activity[] | null; error?: string }) {
   const chosen = plan?.includedActivityIds ?? []
   if (!offered) return chosen.length > 0 ? <p className="text-sm text-muted-ink">Incluye {chosen.length === 1 ? 'una actividad' : `${chosen.length} actividades`}.</p> : null
-  // Archived since: kept, so a save does not drop them unseen.
   const archived = chosen.filter((id) => !offered.some((a) => a.activityId === id))
   return (
     <fieldset className="flex flex-col gap-2" aria-describedby={error ? 'actividades-error' : 'actividades-ayuda'}>
@@ -211,7 +202,6 @@ export function Component() {
         <Link to="/catalogo/planes">Planes</Link> / {plan.name}
       </nav>
       <PageHeader title={plan.name} description={active ? <StatusBadge tone="positive">Activo</StatusBadge> : <StatusBadge tone="neutral">Archivado</StatusBadge>} />
-      {/* A newer version, or a 412, starts the form over from what is stored. */}
       <PlanForm key={`${etag}:${refusal?.reloadedAt ?? ''}`} plan={plan} etag={etag} offered={offered} refusal={refusal} busy={busy} />
       <section aria-labelledby="archivar" className="flex flex-col items-start gap-2 rounded-xl border border-line bg-surface p-5">
         <h2 id="archivar" className="text-lg">

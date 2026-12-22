@@ -13,10 +13,6 @@ import { useShellData, useWorkingBranch } from '@/shell/gymContext'
 import { getEmployee, registerEmployee, setEmployeeActive, setEmployeeBranch, updateEmployee, type Employee } from './api'
 import { EmployeeHeader } from './EmployeeHeader'
 
-// `/personal/nuevo` and `/personal/:staffId`. People keeps an employee's job title,
-// hire date and main branch here; what they may do in Virtue is their access (roles), not their title.
-// Deactivating ends their access within the access token's lifetime, not at once.
-
 export async function loader({ params }: LoaderFunctionArgs) {
   const [employee, titles] = await Promise.all([
     params.staffId ? getEmployee(params.staffId) : undefined,
@@ -84,7 +80,6 @@ export async function action({ request, params }: ActionFunctionArgs): Promise<R
 function EmploymentFields({ employee, titles, refusal }: { employee?: Employee; titles: { positionId: string; name: string; status: string }[]; refusal?: Result }) {
   const { branches } = useShellData()
   const workingBranch = useWorkingBranch()
-  // An inactive title cannot be given to anyone new; whoever holds it keeps it.
   const offered = titles.filter((t) => t.status === 'ACTIVE' || t.positionId === employee?.positionId)
   const branchChoices = branches.filter((b) => b.branchId !== employee?.mainBranchId)
   const ownBranch = employee?.mainBranchId ? [[employee.mainBranchId, branches.find((b) => b.branchId === employee.mainBranchId)?.name ?? 'Sede cerrada'] as const] : []
@@ -104,7 +99,6 @@ function EmploymentFields({ employee, titles, refusal }: { employee?: Employee; 
         label={employee ? 'Sede principal' : 'Sede principal (opcional)'}
         defaultValue={employee?.mainBranchId ?? (employee ? '' : (workingBranch ?? ''))}
         error={refusal?.fields.mainBranchId}
-        // People moves an employee to another branch but never leaves them without one once given.
         options={[...(employee?.mainBranchId ? [] : [['', 'Sin sede principal'] as const]), ...ownBranch, ...branchChoices.map((b) => [b.branchId, b.name] as const)]}
       />
       <TextField name="hireDate" label="Fecha de ingreso (opcional)" type="date" defaultValue={employee?.hireDate ?? ''} />

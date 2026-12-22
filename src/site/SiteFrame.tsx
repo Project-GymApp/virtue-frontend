@@ -3,7 +3,6 @@ import { Logo } from '@/components/brand/Logo'
 import { Button } from '@/components/ui/button'
 import { CONTACT_EMAIL } from './contact'
 
-/** Around every page of the site: the way into a gym on top, the published texts and the contact below. */
 export function SiteFrame({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">

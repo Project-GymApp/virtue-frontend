@@ -6,8 +6,6 @@ import { outcome, text } from '@/lib/forms'
 import { SchedulingTabs } from './SchedulingTabs'
 import { saveSchedulingSettings, schedulingSettings } from './api'
 
-// `/horario/ajustes`: how many days ahead clients may book.
-
 export async function loader() {
   const { data, etag } = await schedulingSettings()
   return { days: data.bookingHorizonDays, etag: etag ?? '' }

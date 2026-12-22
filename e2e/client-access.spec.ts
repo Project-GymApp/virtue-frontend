@@ -2,8 +2,6 @@ import { expect, test } from '@playwright/test'
 import { activate, clientSignIn, enrolledClient } from './client.ts'
 import { OWNER_EMAIL, mailsTo } from './platform.ts'
 
-// 013 US1, quickstart §1: enrolling a client with an email gives them the portal by itself.
-
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
 
 test('quickstart §1.1-§1.4: enrolled with an email, the activation link sets a password and the client area shows the gym', async ({ page, request }) => {

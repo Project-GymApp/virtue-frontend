@@ -1,6 +1,5 @@
 import { vi } from 'vitest'
 
-/** sessionStorage for logic tests, which run without a DOM. */
 export class MemoryStorage implements Storage {
   private items = new Map<string, string>()
   get length() {
@@ -44,7 +43,6 @@ export const json = (status: number, body?: unknown, headers: Record<string, str
 
 type Handler = (url: string, init: RequestInit) => Response | Promise<Response>
 
-/** A fetch stub answering by URL suffix; each route's answers are used in order, the last one repeats. */
 export function stubFetch(routes: Record<string, Array<Response | Handler | Error>>) {
   const fetch = vi.fn<typeof globalThis.fetch>(async (input, init = {}) => {
     const url = String(input)

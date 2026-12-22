@@ -1,7 +1,6 @@
 import { PublishedText } from './PublishedText'
 import { TERMS } from './texts'
 
-/** `/terminos`. A draft: the owner replaces it with the approved text and raises its version. */
 export function TermsPage() {
   return (
     <PublishedText title="Términos del servicio" text={TERMS}>

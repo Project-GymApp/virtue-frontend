@@ -8,9 +8,6 @@ import { Refusal } from '@/lib/problem'
 import { AuthHeading, AuthLayout } from '@/components/AuthLayout'
 import { hasStoredSession, signOut } from './session'
 
-// `/g/:slug/confirm-email?c=…` — where Notification's email-change link points (013 US7); it must not
-// move. As on set-password, the capability leaves the address at once and lives only in memory.
-
 let capability: string | null = null
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -18,7 +15,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const fromLink = url.searchParams.get('c')
   if (fromLink) {
     capability = fromLink
-    // Confirming ends every session of the person anyway; this one closes now.
     if (hasStoredSession()) await signOut({ stay: true })
     throw replace(url.pathname)
   }

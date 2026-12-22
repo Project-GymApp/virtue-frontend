@@ -3,9 +3,6 @@ import { MemoryStorage } from '@/test/support'
 import { loader as confirmEmail } from './ConfirmEmailPage'
 import { loader as setPassword } from './SetPasswordPage'
 
-// R-914: an emailed link's capability `c` leaves the address before anything renders or
-// requests, and stays only in memory for the page's action.
-
 beforeEach(() => {
   vi.stubGlobal('sessionStorage', new MemoryStorage())
   vi.stubGlobal('localStorage', new MemoryStorage())

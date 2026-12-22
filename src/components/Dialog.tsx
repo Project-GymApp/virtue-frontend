@@ -6,15 +6,10 @@ interface DialogProps {
   open: boolean
   title: string
   children: ReactNode
-  /** Escape: omit to make the dialog answerable only by its buttons. */
   onDismiss?: () => void
   className?: string
 }
 
-/**
- * The browser's own modal `<dialog>`: focus held inside, Escape, the top layer. No library injects
- * styles, so the strict CSP holds.
- */
 export function Dialog({ open, title, children, onDismiss, className }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -54,7 +49,6 @@ interface ConfirmDialogProps {
   onCancel: () => void
 }
 
-/** Asks once more before a destructive or irreversible action. */
 export function ConfirmDialog({ open, title, children, confirmLabel, destructive, busy, onConfirm, onCancel }: ConfirmDialogProps) {
   return (
     <Dialog open={open} title={title} onDismiss={busy ? undefined : onCancel}>

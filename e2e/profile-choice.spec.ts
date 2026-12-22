@@ -2,9 +2,6 @@ import { expect, test } from '@playwright/test'
 import { enrolledClient } from './client.ts'
 import { GYM, OWNER_EMAIL, PASSWORD, employeeWith, mailsTo, navigation } from './platform.ts'
 
-// 013 US6, quickstart §7: a person who is staff and client chooses the profile at sign-in. An
-// employee, not the owner, so the other walks keep signing the owner in without a choice.
-
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
 
 test('quickstart §7: staff made a client get a notice without link, then choose by keyboard; each session sees only its profile', async ({ page, request }) => {

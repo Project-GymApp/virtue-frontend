@@ -10,9 +10,6 @@ import { useCan } from '@/session/can'
 import { loadGymContext, useGym } from '@/shell/gymContext'
 import { createPromotion, endPromotion, getPromotion, plans, updatePromotion, type Plan, type Promotion, type PromotionFields, type PromotionState } from '../api'
 
-// `/catalogo/promociones/nueva` and `/catalogo/promociones/:promotionId`. A
-// promotion can change only until it starts; after that it can only be ended. Times are the gym's.
-
 export async function loader({ params }: LoaderFunctionArgs) {
   const [promotion, offered] = await Promise.all([
     params.promotionId ? getPromotion(params.promotionId) : Promise.resolve(undefined),
@@ -87,7 +84,6 @@ function PromotionForm({ promotion, etag, offered, refusal, busy }: { promotion?
   const editable = useCan()({ all: ['promotions.write'] }) && (!promotion || promotion.state === 'scheduled')
   const today = todayIn(timezone)
   const local = (iso: string | undefined, fallback: string) => (iso ? zonedLocal(iso, timezone) : fallback)
-  // Plans the promotion names that are no longer offered: kept, so a save does not drop them unseen.
   const archived = promotion?.planIds.filter((id) => !offered.some((p) => p.planId === id)) ?? []
   return (
     <Form method="post" className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5" noValidate>

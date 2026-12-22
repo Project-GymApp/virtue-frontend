@@ -3,9 +3,6 @@ import { expect, test } from '@playwright/test'
 import { signedInClient } from './client.ts'
 import { OWNER_EMAIL } from './platform.ts'
 
-// Quickstart §2 and §3: a client books a free class in two taps, sees one place fewer, finds it under
-// "Reservas" and gives it back, the place freed. Scheduling on 8090.
-
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
 test.use({ viewport: { width: 390, height: 844 } })
 

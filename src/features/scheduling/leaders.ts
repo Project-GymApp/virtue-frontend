@@ -1,6 +1,5 @@
 import { findStaff, type Employee } from '@/features/staff/api'
 
-/** Active staff who may lead a session: every page of People's list (a gym's staff fits in a few). */
 export async function activeLeaders(): Promise<Employee[]> {
   const all: Employee[] = []
   let cursor: string | undefined

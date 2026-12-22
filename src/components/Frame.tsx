@@ -6,24 +6,17 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 interface FrameProps {
-  /** The window's title. */
   title: string
-  /** In the top bar under 768 px. */
   name: string
-  /** The side bar's content. */
   navigation: ReactNode
-  /** In the top bar under 768 px, on its right. */
   shortcut?: ReactNode
-  /** Over or after the screen: notices. */
   after?: ReactNode
   children: ReactNode
 }
 
-/** The signed-in frame: the pine side bar, or under 768 px a top bar and a menu. */
 export function Frame({ title, name, navigation, shortcut, after, children }: FrameProps) {
   const menu = useRef<HTMLDialogElement>(null)
   const { key } = useLocation()
-  // Going anywhere closes the menu it was chosen from.
   useEffect(() => {
     if (key) menu.current?.close()
   }, [key])
@@ -69,7 +62,6 @@ export function Frame({ title, name, navigation, shortcut, after, children }: Fr
   )
 }
 
-/** One entry of the side bar. */
 export function NavigationLink({ to, label, icon: Icon, active }: { to: string; label: string; icon: Icon; active: boolean }) {
   return (
     <Link

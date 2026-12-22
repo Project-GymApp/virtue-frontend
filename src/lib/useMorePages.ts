@@ -5,10 +5,6 @@ export interface Page<T> {
   nextCursor: string | null
 }
 
-/**
- * "Cargar más" after a loader's first page: the next pages are added below it, and a new first page
- * (other filters) starts over. Nothing loads a whole collection.
- */
 export function useMorePages<T>(first: Page<T>, next: (cursor: string) => Promise<Page<T>>) {
   const [more, setMore] = useState<{ after: Page<T>; items: T[]; nextCursor: string | null }>()
   const [loading, setLoading] = useState(false)

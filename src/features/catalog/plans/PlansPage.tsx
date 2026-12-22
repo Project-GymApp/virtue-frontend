@@ -9,9 +9,6 @@ import { useShellData } from '@/shell/gymContext'
 import { CatalogTabs } from '../CatalogTabs'
 import { duration, plans, type Plan } from '../api'
 
-// `/catalogo/planes`: active plans, or archived ones, optionally offered at one branch.
-// An archived plan stays here, marked; nothing is deleted.
-
 function filtersOf(url: URL) {
   return { status: url.searchParams.get('estado') === 'archivados' ? 'ARCHIVED' : 'ACTIVE', branchId: url.searchParams.get('sede') ?? undefined }
 }

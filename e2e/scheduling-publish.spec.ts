@@ -2,9 +2,6 @@ import { randomUUID } from 'node:crypto'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import { OWNER_EMAIL, ownerApi, signedIn } from './platform.ts'
 
-// Quickstart §1: activities, a weekly series, a one-off session, the named refusals and the
-// leader-overlap warning, walked on the running platform with Scheduling on 8090.
-
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
 
 async function open(page: Page, path: string) {
@@ -12,7 +9,6 @@ async function open(page: Page, path: string) {
   await page.goto(path)
 }
 
-/** A leader for this run. A deactivated one never reaches the form's list; the service's refusal of one is covered by its integration test. */
 async function setUp(request: APIRequestContext) {
   const call = await ownerApi(request)
   const tag = randomUUID().slice(0, 6)
@@ -29,7 +25,6 @@ test('quickstart §1: publish activities, a series and a session; refusals are n
   const { tag, laura } = await setUp(request)
   const spinning = `Spinning ${tag}`
 
-  // 1. Activities.
   await open(page, '/horario/actividades/nueva')
   await page.getByLabel('Nombre').fill(spinning)
   await page.getByRole('button', { name: 'Crear actividad' }).click()
@@ -39,7 +34,6 @@ test('quickstart §1: publish activities, a series and a session; refusals are n
   await page.getByRole('button', { name: 'Crear actividad' }).click()
   await expect(page.getByText('Ya existe una actividad con ese nombre.')).toBeVisible()
 
-  // 2. A weekly series Mon/Wed/Fri 18:00-18:45, no last date.
   await page.goto('/horario/series/nueva')
   await page.getByLabel('Actividad').selectOption({ label: spinning })
   await page.getByLabel('Sede', { exact: true }).selectOption({ label: 'Sede Norte' })
@@ -51,7 +45,6 @@ test('quickstart §1: publish activities, a series and a session; refusals are n
   await expect(page).toHaveURL(/\/horario\?semana=/)
   await expect(page.getByRole('link', { name: spinning }).first()).toBeVisible()
 
-  // 4. A one-off end before start is refused by name.
   await page.goto('/horario/sesiones/nueva')
   await page.getByLabel('Actividad').selectOption({ label: spinning })
   await page.getByLabel('Sede', { exact: true }).selectOption({ label: 'Sede Norte' })
@@ -61,7 +54,6 @@ test('quickstart §1: publish activities, a series and a session; refusals are n
   await page.getByRole('button', { name: 'Programar sesión' }).click()
   await expect(page.getByText('La hora de fin debe ser posterior a la de inicio.')).toBeVisible()
 
-  // 5. Laura at the same time as her Spinning, on the series' first Monday: saved, with the warning.
   const nextMonday = (() => {
     const d = new Date()
     d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7))

@@ -4,7 +4,6 @@ import { api } from '@/lib/api'
 import { can } from '@/session/can'
 import { getSession } from '@/session/session'
 
-/** Organization's `GET /api/v1/tenant/context`. */
 export interface GymContext {
   slug: string
   name: string
@@ -20,25 +19,20 @@ export interface Branch {
 
 export interface ShellData {
   gym: GymContext
-  /** Open branches, when the session may read them: the working-branch choice. */
   branches: Branch[]
 }
 
 const FIVE_MINUTES = 5 * 60_000
 let cached: { tenant: string; at: number; gym: GymContext } | null = null
-/** Set when this client changed the gym: the browser's five-minute copy is stale too. */
 let changed = false
 
-/** A renamed gym shows its new name within five minutes, as the service's cache header says. */
 export const gymContextIsStale = () => !cached || Date.now() - cached.at > FIVE_MINUTES
 
-/** After the gym, its configuration or its branches change: the shell reads them again on the next navigation. */
 export function forgetGymContext() {
   cached = null
   changed = true
 }
 
-/** The gym's name, currency and timezone, cached for five minutes; loaders read it too. */
 export async function loadGymContext(): Promise<GymContext> {
   const tenant = getSession().claims?.tenant ?? ''
   if (cached && cached.tenant === tenant && !gymContextIsStale()) return cached.gym
@@ -51,7 +45,6 @@ export async function loadGymContext(): Promise<GymContext> {
 const BRANCH_KEY = 'virtue.branch'
 const branchListeners = new Set<() => void>()
 
-/** The branch this person works at, in this tab. Never a restriction. */
 export const workingBranch = {
   get: () => sessionStorage.getItem(BRANCH_KEY),
   set(branchId: string) {
@@ -69,7 +62,6 @@ export function useWorkingBranch(): string | null {
   }, workingBranch.get)
 }
 
-/** Defaults to the employee's main branch when the session may read it, else the first open branch. */
 async function defaultBranch(branches: Branch[]): Promise<string | undefined> {
   const session = getSession()
   const perms = session.claims?.perms ?? []

@@ -8,9 +8,6 @@ import { Refusal } from '@/lib/problem'
 import { api } from '../api'
 import { endOpenSession, messages } from './entrance'
 
-// `/recuperar/nueva?c=…`, where the recovery email points. The link leaves the address on arrival and
-// lives only in memory, so neither history nor a Referer keeps it.
-
 let link: string | null = null
 
 export async function loader({ request }: LoaderFunctionArgs) {

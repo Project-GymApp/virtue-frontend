@@ -8,9 +8,7 @@ import { cn } from '@/lib/utils'
 export interface Column<T> {
   header: string
   cell: (row: T) => ReactNode
-  /** Money and counts: tabular figures, right-aligned. */
   figures?: boolean
-  /** Buttons for the row: on a card they are always shown, below its lines. */
   action?: boolean
 }
 
@@ -20,16 +18,10 @@ interface DataListProps<T> {
   columns: Column<T>[]
   rowKey: (row: T) => string
   rowHref?: (row: T) => string
-  /** Shown when the service gave a next cursor; the screen decides how the next page is fetched. */
   onLoadMore?: () => void
   loadingMore?: boolean
 }
 
-/**
- * A table from 768 px, a list of cards below it: the first column is the card's title, the next three
- * its lines, and the whole card links to the row. "Cargar más" asks for the next page; nothing loads a
- * whole collection.
- */
 export function DataList<T>({ label, rows, columns, rowKey, rowHref, onLoadMore, loadingMore }: DataListProps<T>) {
   const [title, ...rest] = columns
   const details = rest.filter((column) => !column.action)

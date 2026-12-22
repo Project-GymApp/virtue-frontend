@@ -9,7 +9,6 @@ export type Reason = 'SLUG_TAKEN' | 'INVALID_SETTINGS' | 'REFUSED'
 export interface Signup {
   id: string
   state: State
-  /** The last one finished. */
   step: Step
   stuck: boolean
   needsAttention: boolean
@@ -26,7 +25,6 @@ export interface Signup {
   updatedAt: string
   expiresAt: string
   confirmedAt: string | null
-  /** Only while the sign-up holds it. */
   owner?: { firstName: string; lastName: string; email: string; documentType: string; documentNumber: string }
 }
 
@@ -36,7 +34,6 @@ export interface SignupDetail extends Signup {
 
 export const needAttention = async (signal?: AbortSignal) => (await api<{ needAttention: number }>('subscription', '/signups/summary', { signal })).data.needAttention
 
-/** Without a state, those that need attention; `ALL` is every one. */
 export async function findSignups(state: State | 'ALL' | undefined, cursor?: string, signal?: AbortSignal) {
   const query = new URLSearchParams({ limit: '50', ...(state === undefined ? { attention: 'true' } : state === 'ALL' ? {} : { state }), ...(cursor && { cursor }) })
   return (await api<Page<Signup>>('subscription', `/signups?${query}`, { signal })).data

@@ -1,9 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { GYM, OWNER_EMAIL, PASSWORD, latestSetPasswordLink, mailsTo, navigation, refusalText, signIn } from './platform.ts'
 
-// Getting in. E2E_EMAIL is the owner of E2E_GYM. The first walks use the activation link once, so
-// they run only with E2E_ACTIVATE=1, on a gym whose owner has not chosen a password yet.
-
 test.describe.configure({ mode: 'serial' })
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
 
@@ -13,7 +10,7 @@ test('1–2. the email link sets the password once, then no longer works', async
   if (!link) throw new Error('no ACTIVATION email for the owner in the mail file')
 
   await page.goto(link)
-  await expect(page).toHaveURL(`/g/${GYM}/set-password`) // the capability left the address
+  await expect(page).toHaveURL(`/g/${GYM}/set-password`)
   await page.getByLabel('Confirma tu correo').fill(OWNER_EMAIL)
   await page.getByLabel('Contraseña nueva').fill(PASSWORD)
   await page.getByRole('button', { name: 'Guardar contraseña' }).click()
@@ -42,7 +39,7 @@ test('4–5. signed in, the session renews by itself and survives a reload', asy
   await expect(page).toHaveURL('/inicio')
   await expect(page).toHaveTitle(/^Inicio · /)
 
-  await page.clock.fastForward('11:00') // past one access-token lifetime
+  await page.clock.fastForward('11:00')
   await (await navigation(page)).getByRole('link', { name: 'Clientes' }).click()
   await expect(page).toHaveURL('/clientes')
   await expect(page.getByRole('dialog', { name: 'Vuelve a entrar' })).toBeHidden()
@@ -52,7 +49,6 @@ test('4–5. signed in, the session renews by itself and survives a reload', asy
 })
 
 test('6. recovery confirms the same way whether the email exists or not', async ({ page }) => {
-  // Auth sends at most 3 recovery emails per person per hour, and the browsers share one mailbox.
   test.skip(test.info().project.name !== 'chromium', 'one browser covers it')
   const before = mailsTo(OWNER_EMAIL).length
   const confirmation = async (email: string) => {

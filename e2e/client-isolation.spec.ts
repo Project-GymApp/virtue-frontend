@@ -2,8 +2,6 @@ import { expect, test } from '@playwright/test'
 import { accessToken, signedInClient } from './client.ts'
 import { OWNER_EMAIL, PASSWORD } from './platform.ts'
 
-// 013 US3, quickstart §4, SC-003: a client reaches only the client area and only their own data.
-
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
 
 test('a client typing staff addresses lands back in the client area', async ({ page, request }) => {

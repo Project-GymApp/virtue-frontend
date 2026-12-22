@@ -1,8 +1,5 @@
-// Virtue's service worker (research R-815). The build fills in the version and the list of the client's
-// own files. Only those are kept; an answer of a service is never stored, so signing out leaves nothing.
-
 const VERSION = '__VERSION__'
-const PRECACHE = [] // __PRECACHE__
+const PRECACHE = '__PRECACHE__'
 const CACHE = `virtue-${VERSION}`
 const SERVICE_CALL = /^\/[a-z]+\/api\//
 
@@ -10,7 +7,6 @@ self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)))
 })
 
-// A new version waits until the person accepts it: the page posts 'activate'.
 self.addEventListener('message', (event) => {
   if (event.data === 'activate') self.skipWaiting()
 })

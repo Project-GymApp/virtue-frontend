@@ -5,8 +5,6 @@ import { EmptyState, PageHeader, StatusBadge } from '@/components/page'
 import { useMorePages } from '@/lib/useMorePages'
 import { roles, type Role } from './api'
 
-// `/roles`: the gym's roles, the protected owner role marked.
-
 export const loader = () => roles()
 
 const COLUMNS: Column<Role>[] = [

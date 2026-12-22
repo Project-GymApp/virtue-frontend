@@ -12,7 +12,6 @@ const home = (
   </Button>
 )
 
-/** A screen's `ErrorBoundary`: the refusal shown inside the shell. */
 export function RouteError() {
   const error = useRouteError()
   if ((error instanceof Refusal || isRouteErrorResponse(error)) && error.status === 404) {
@@ -23,7 +22,6 @@ export function RouteError() {
     )
   }
   if (error instanceof Refusal) {
-    // The entrance is over the screen; nothing to say here.
     if (error.type === 'reauth-needed') return null
     if (error.status === 503 || error.status === 502 || error.type === 'unreachable') return <ServiceDown home={home} />
     return <Unexpected reference={error.correlationId} home={home} />
@@ -31,7 +29,6 @@ export function RouteError() {
   return <Unexpected home={home} />
 }
 
-/** The same messages on a bare page: the session could not be restored, or no such address. */
 export function BareError() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-page flex-col px-6 py-8">

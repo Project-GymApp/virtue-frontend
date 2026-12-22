@@ -12,12 +12,7 @@ import { RecoverySent } from './RecoverySent'
 import { requestRecovery, type RecoveryResult } from './recovery'
 import { getSession, hasStoredSession, signOut } from './session'
 
-// `/g/:slug/set-password?c=…` — the address Notification's activation and recovery emails link to; it
-// must not move. The capability is read into memory and taken out of the address at
-// once, with a replace, so neither history nor a Referer keeps it.
-
 let capability: string | null = null
-/** Whose session this page closed, to say so: an email, '' when unknown, null when none was open. */
 let closedSession: string | null = null
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -26,7 +21,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
   if (fromLink) {
     capability = fromLink
     closedSession = null
-    // The link may be someone else's, at a shared desk: the open session ends first.
     if (hasStoredSession()) {
       closedSession = getSession().email ?? ''
       await signOut({ stay: true })
@@ -60,8 +54,6 @@ export async function action({ request, params }: ActionFunctionArgs): Promise<R
   }
   capability = null
   closedSession = null
-  // Whoever just proved the email and chose the password goes in. A person who is staff and client still
-  // chooses, and a sign-in that gives no answer is tried from the page (015 R-1117).
   try {
     await enter(slug, email, secret)
   } catch (error) {
@@ -125,7 +117,6 @@ export function Component() {
     )
   }
   if (!hasCapability) {
-    // Reloaded: the capability left the address on arrival and memory with the reload.
     return (
       <AuthLayout>
         <AuthHeading title="Abre de nuevo el enlace de tu correo">

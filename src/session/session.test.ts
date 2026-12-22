@@ -23,8 +23,8 @@ describe('session', () => {
   })
 
   it('renews once shortly before expiry, even when the device clock is off', async () => {
-    const pair = tokens() // exp by Auth's clock
-    vi.useFakeTimers({ now: Date.now() + 60 * 60_000 }) // the device's clock, an hour ahead
+    const pair = tokens()
+    vi.useFakeTimers({ now: Date.now() + 60 * 60_000 })
     const fetch = stubFetch({ '/auth/refresh': [json(200, tokens()), json(200, tokens())] })
     start(pair)
     await vi.advanceTimersByTimeAsync(8 * 60_000)

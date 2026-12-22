@@ -2,14 +2,10 @@ import { expect, test, type Page, type Route } from '@playwright/test'
 import { billing } from './billing.ts'
 import { OWNER_EMAIL, signIn } from './platform.ts'
 
-// A sale whose request or answer is lost is sent again as the same attempt, by itself and then
-// by the person, and Billing records it once.
-
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
 
 type Loss = 'request' | 'answer'
 
-/** The first `times` sends of `path` are lost: before Billing hears them, or after it answered. */
 async function lose(page: Page, path: string, loss: Loss, times: number) {
   let lost = 0
   await page.route(`**/billing/api/v1${path}`, async (route: Route) => {
@@ -66,12 +62,11 @@ for (const loss of ['request', 'answer'] as const) {
     await page.getByRole('button', { name: /^Registrar pago/ }).click()
     await expect(page.getByText('Todavía no está confirmado.')).toBeVisible({ timeout: 20_000 })
 
-    // The attempt outlives a reload: still not known, still the same attempt to retry.
     page.on('dialog', (dialog) => void dialog.accept())
     await page.reload()
     await expect(page.getByText('Todavía no está confirmado.')).toBeVisible()
     await page.getByRole('button', { name: 'Reintentar' }).click()
     await receipt(page)
-    expect(await b.paymentsOf(client.clientId)).toHaveLength(2) // the enrollment and this one
+    expect(await b.paymentsOf(client.clientId)).toHaveLength(2)
   })
 }

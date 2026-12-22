@@ -2,12 +2,8 @@ import { expect, test, type Page } from '@playwright/test'
 import { accessToken, clientSignIn, signedInClient } from './client.ts'
 import { GYM, OWNER_EMAIL, PASSWORD, mailsTo } from './platform.ts'
 
-// 013 US7, quickstart §8: the client changes their phone; an email change waits for the link sent to
-// the new address, and the old one is told.
-
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
 
-/** The newest email-change link sent to this address, as a path of the client. */
 function confirmLink(email: string) {
   for (const mail of mailsTo(email).reverse()) {
     const match = /https?:\/\/[^\s"'<>]+\/confirm-email\?c=[^\s"'<>&]+/.exec(`${mail.html ?? ''} ${mail.text ?? ''}`)
@@ -44,14 +40,13 @@ test('quickstart §8: an email change takes effect only through the link; old ad
   await askEmailChange(page, next)
   let link: string | undefined
   await expect.poll(() => (link = confirmLink(next)), { timeout: 30_000 }).toBeTruthy()
-  await expect.poll(() => mailsTo(old).length, { timeout: 30_000 }).toBe(oldMails + 1) // the notice
+  await expect.poll(() => mailsTo(old).length, { timeout: 30_000 }).toBe(oldMails + 1)
   expect(`${mailsTo(old).at(-1)?.html ?? ''}`).not.toMatch(/[?&]c=/)
 
-  // Not yet confirmed: the old address still signs in.
   await accessToken(request, old)
 
   await page.goto(String(link))
-  await expect(page).toHaveURL(`/g/${GYM}/confirm-email`) // `c` left the address (R-914)
+  await expect(page).toHaveURL(`/g/${GYM}/confirm-email`)
   await page.getByRole('button', { name: 'Confirmar correo' }).click()
   await expect(page.getByRole('heading', { name: 'Correo cambiado' })).toBeVisible()
 

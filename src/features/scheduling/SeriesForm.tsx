@@ -9,9 +9,6 @@ import { WRITE_MESSAGES } from './messages'
 import { SessionFields, loader } from './SessionForm'
 import { Saved } from './Saved'
 
-// `/horario/series/nueva`: a weekly or monthly rule from a first date, with or without a last one.
-// Sessions are written about two months ahead and kept that far ahead every day.
-
 export { loader }
 
 type Kind = Rule['kind']

@@ -4,8 +4,6 @@ import { CheckIcon, CopyIcon } from '@phosphor-icons/react'
 import { Mark } from '@/components/brand/Logo'
 import { Button } from '@/components/ui/button'
 
-// What takes the place of a screen that could not be shown, worded as the owner approved it.
-
 export function Message({ title, text, children }: { title: string; text: string; children?: ReactNode }) {
   return (
     <section className="flex max-w-xl flex-col items-start gap-3.5 py-16">
@@ -26,9 +24,7 @@ function Retry() {
   )
 }
 
-/** `home` is the way back to this application's start. */
 export function ServiceDown({ home }: { home: ReactNode }) {
-  // The device itself is offline: say that, not that a service is down.
   if (!navigator.onLine) {
     return (
       <Message title="No hay conexión a internet" text="Revisa la conexión del equipo. Nada se vende ni se guarda sin conexión.">

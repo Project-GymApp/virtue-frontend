@@ -16,8 +16,6 @@ import { When } from '../values'
 import { getSignup, resumeSignup, type SignupDetail } from './api'
 import { REASON, STATE, STEPS, doing, why } from './words'
 
-// `/registros/:signupId`: how far a sign-up got, why it stopped, and going on from there.
-
 export async function loader({ params }: LoaderFunctionArgs) {
   const [signup, names, plans] = await Promise.all([getSignup(params.signupId ?? ''), operatorNames(), listPlans().catch(() => [])])
   return { signup, names, plan: plans.find(({ id }) => id === signup.planId)?.name }
@@ -41,7 +39,6 @@ export async function action({ params }: ActionFunctionArgs): Promise<Outcome> {
 
 const REFRESH_MS = 3_000
 
-/** While it advances, the page follows it; not while hidden, nor once it is stuck. */
 function useProgress(moving: boolean) {
   const { revalidate } = useRevalidator()
   useEffect(() => {

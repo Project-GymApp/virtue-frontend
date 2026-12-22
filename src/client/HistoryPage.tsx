@@ -5,10 +5,7 @@ import { useMorePages, type Page } from '@/lib/useMorePages'
 import { myMemberships, myPayments, type Payment } from './api'
 import { DateText, Money, Part } from './parts'
 
-// `/mi/historial`: memberships and payments, newest first, with the figures recorded at sale (013 FR-022).
-
 export async function loader() {
-  // Payments are awaited to page them; a failure shows that part unavailable, never empty.
   const payments = await myPayments().catch(() => null)
   return { memberships: myMemberships(), payments }
 }

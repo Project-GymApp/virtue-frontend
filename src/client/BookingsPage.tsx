@@ -9,9 +9,6 @@ import { dayLabel } from '@/lib/format'
 import { RenewalNotice } from './ClassParts'
 import { Part } from './parts'
 
-// `/mi/reservas`: upcoming places, each cancellable until the class starts, and past ones,
-// including those the gym cancelled. Nothing is deleted.
-
 export function loader() {
   return { upcoming: myBookings('upcoming'), past: myBookings('past') }
 }

@@ -4,7 +4,6 @@ import { GYM, OWNER_EMAIL } from './platform.ts'
 import { confirmationLinks, fillSignup, newGym, send } from './signup.ts'
 import { SITE } from './site.ts'
 
-// A gym owner signs their gym up (015 US2, quickstart §4.1-§4.4), on the built site.
 test.use({ baseURL: SITE })
 test.beforeEach(({ page }) => page.setExtraHTTPHeaders(someSource()))
 
@@ -32,7 +31,6 @@ test('the plan comes chosen, the code is proposed, and its availability says one
   await page.route('**/availability', (route) => route.fulfill({ status: 503, body: '' }))
   await code.fill(newGym().slug)
   await expect(page.getByText('No pudimos comprobar si está disponible', { exact: false })).toBeVisible()
-  // A code written by hand is no longer replaced by the name's.
   const written = await code.inputValue()
   await page.getByLabel('Nombre del gimnasio').fill('Otro nombre')
   await expect(code).toHaveValue(written)
@@ -61,7 +59,7 @@ test('a wrong email is corrected: the new message arrives, the first link stops,
   const [first] = await confirmationLinks(wrong.email)
   expect(await stateOf(page, first)).toBe(200)
 
-  await page.reload() // the page survives it
+  await page.reload()
   await page.getByLabel('Correo correcto').fill(right.email)
   await page.getByRole('button', { name: 'Enviar a este correo' }).click()
   await expect(page.getByText(`Enviamos un enlace nuevo a ${right.email}`, { exact: false })).toBeVisible()

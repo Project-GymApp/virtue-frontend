@@ -1,9 +1,6 @@
 import type { PersonField } from '@/features/clients/api'
 import { api } from '@/lib/api'
 
-// The gym's own settings: Organization's identity and configuration, Billing's payment methods,
-// People's job titles and person fields. None of them is ever deleted.
-
 export type Status = 'ACTIVE' | 'INACTIVE'
 
 export interface Tenant {
@@ -32,13 +29,11 @@ export interface PaymentMethod {
   version: number
 }
 
-/** Every method, active or not, in the order the sale screens show them. */
 export async function allPaymentMethods() {
   const { data } = await api<{ items: PaymentMethod[] }>('billing', '/payment-methods')
   return data.items.toSorted((a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name, 'es'))
 }
 
-/** Billing versions each method: its `version` is the `If-Match` of the next write. */
 const version = (value: string) => `"${value}"`
 
 export const createPaymentMethod = (body: Omit<PaymentMethod, 'paymentMethodId' | 'status' | 'version'>) => api('billing', '/payment-methods', { body })
@@ -67,7 +62,6 @@ export const setPositionActive = (id: string, active: boolean) =>
     method: 'POST',
   })
 
-/** Every gym-defined field, active or not, in the order forms show them. */
 export const allPersonFields = async () => (await api<PersonField[]>('people', '/person-fields')).data.toSorted((a, b) => a.displayOrder - b.displayOrder)
 
 export type NewPersonField = Pick<PersonField, 'name' | 'label' | 'type' | 'options' | 'required' | 'visible' | 'editable' | 'displayOrder'>
@@ -79,8 +73,6 @@ export const setPersonFieldActive = (id: string, active: boolean) =>
   api('people', `/person-fields/${id}/${active ? 'activate' : 'deactivate'}`, {
     method: 'POST',
   })
-
-// The gym's own subscription with Virtue: read, change plan or period, cancel.
 
 export type Period = 'MONTHLY' | 'YEARLY'
 

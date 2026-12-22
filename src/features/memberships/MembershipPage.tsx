@@ -12,9 +12,6 @@ import { refusedOr } from '@/lib/forms'
 import { useCan } from '@/session/can'
 import { useShellData } from '@/shell/gymContext'
 
-// `/membresias/:membershipId`: the recorded terms; the branches it lets the client train at,
-// and ending it early, both against the version on screen (`If-Match`).
-
 export async function loader({ params }: LoaderFunctionArgs) {
   const { data, etag } = await membership(params.membershipId ?? '')
   const [named] = (await withClientNames({ items: [data], nextCursor: null })).items
@@ -56,8 +53,6 @@ export function Component() {
   const closed = m.authorizedBranchIds.filter((id) => !branches.some((b) => b.branchId === id))
   const [label, tone] = STATUS[m.status]
 
-  // The dialog closes once the end is recorded. A refusal redraws the branches from the reloaded
-  // membership, so what is shown is what is recorded.
   const [shownResult, setShownResult] = useState(result)
   const [refusals, setRefusals] = useState(0)
   if (result !== shownResult) {

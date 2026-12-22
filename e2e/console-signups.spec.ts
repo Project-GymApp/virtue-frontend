@@ -4,15 +4,12 @@ import { CONSOLE, createOperator, setUpAccess, someSource } from './operators.ts
 import { confirmationLinks, fillSignup, newGym, send } from './signup.ts'
 import { SITE } from './site.ts'
 
-// 015 quickstart §6: a sign-up that stopped is seen, understood and resumed.
-
 test.use({ baseURL: CONSOLE, extraHTTPHeaders: someSource() })
 
 const CLIENT = 'http://localhost:5173'
 const compose = (...args: string[]) => execFileSync('docker', ['compose', ...args], { cwd: '../platform', encoding: 'utf8' })
 const sql = (text: string) => compose('exec', '-T', 'subscription-db', 'psql', '-qtAX', '-U', 'subscription_owner', 'subscription', '-c', 'SET row_security = off', '-c', text).trim()
 
-/** A sign-up sent and confirmed on the pages. `between` runs once it is sent and not yet confirmed. */
 async function confirmed(page: Page, between: (gym: ReturnType<typeof newGym>) => unknown) {
   const gym = newGym()
   await page.goto(`${SITE}/registro`)
@@ -27,7 +24,6 @@ async function confirmed(page: Page, between: (gym: ReturnType<typeof newGym>) =
 }
 
 test('a stopped sign-up is flagged on entering, explained, and finished where it was', async ({ page, browser }, info) => {
-  // It stops People's database for a moment: once is enough, and other walks need it.
   test.skip(info.project.name !== 'chromium', 'one real outage per run')
   test.setTimeout(180_000)
   await setUpAccess(page, createOperator())
@@ -36,7 +32,6 @@ test('a stopped sign-up is flagged on entering, explained, and finished where it
   try {
     gym = await confirmed(owner, () => compose('pause', 'people-db'))
     await expect.poll(() => sql(`SELECT attempts FROM sign_ups WHERE slug = '${gym.slug}'`), { timeout: 60_000 }).not.toBe('0')
-    // Quarter of an hour, without waiting for it.
     sql(`UPDATE sign_ups SET updated_at = now() - interval '20 minutes' WHERE slug = '${gym.slug}'`)
 
     await page.goto('/')
@@ -56,7 +51,6 @@ test('a stopped sign-up is flagged on entering, explained, and finished where it
   await page.getByRole('button', { name: 'Reanudar' }).click()
   await expect(page.getByRole('dialog')).toContainText('Sigue desde «Crear a su dueño»')
   await page.getByRole('dialog').getByRole('button', { name: 'Reanudar' }).click()
-  // The page follows it by itself to the end.
   await expect(page.getByText('El gimnasio quedó listo.')).toBeVisible({ timeout: 90_000 })
   await expect(page.getByText('Hecho', { exact: true })).toHaveCount(5)
   await expect(page.getByText('Se reanudó desde «Crear a su dueño»')).toBeVisible()
@@ -71,7 +65,6 @@ test('a short code taken meanwhile: it says so, and resuming does not pretend', 
   test.slow()
   await setUpAccess(page, createOperator())
   const owner = await browser.newPage({ baseURL: CLIENT, extraHTTPHeaders: someSource() })
-  // Someone at Virtue creates a gym by hand with the same code before it is confirmed.
   const gym = await confirmed(owner, async ({ slug }) => {
     const created = await page.request.post('http://localhost:9081/operator/v1/tenants', {
       headers: { 'X-Operator-Credential': 'local_dev_operator_credential_0123456789' },

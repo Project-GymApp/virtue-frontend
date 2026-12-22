@@ -10,7 +10,6 @@ import { forgetSent, keepSent, type Sent } from './sent'
 
 const here = () => Intl.DateTimeFormat().resolvedOptions().timeZone
 
-/** After the form: where the message went, and how to correct the address or ask for it again (FR-011). */
 export function SentPage({ sent, onSent, onClosed }: { sent: Sent; onSent: (sent: Sent) => void; onClosed: () => void }) {
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState('')

@@ -2,12 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import { CONSOLE, consoleLink, createOperator, fillEntrance, freshCode, setUpAccess, someSource } from './operators.ts'
 
-// 015 quickstart §7.1–§7.4: operators look after who is one. Two shutting each other out at the same time
-// is Auth's operators.spec.ts, 50 times.
-
 test.use({ baseURL: CONSOLE, extraHTTPHeaders: someSource() })
 
-/** Goes on using an open console, without reloading it, until it asks to enter again. */
 async function outWithinAMinute(page: Page) {
   const began = Date.now()
   const nav = page.getByRole('navigation', { name: 'Principal' })
@@ -43,7 +39,6 @@ test('an operator is invited, restarted and deactivated by another, and out with
   const hers = await browser.newPage({ baseURL: CONSOLE, extraHTTPHeaders: someSource() })
   const sofia = await setUpAccess(hers, person)
 
-  // Her access starts over while she has the console open.
   await page.getByRole('link', { name: person.name }).locator('visible=true').click()
   await expect(page.getByRole('heading', { name: person.name, level: 1 })).toBeVisible()
   await expect(page.getByText('Activo', { exact: true })).toBeVisible()
@@ -59,7 +54,6 @@ test('an operator is invited, restarted and deactivated by another, and out with
   const back = await setUpAccess(hers, person, 2)
   expect(back.key).not.toBe(sofia.key)
 
-  // Something of hers, to see her name stay on it.
   await hers.goto('/operadores')
   await hers.getByRole('button', { name: 'Invitar' }).click()
   await hers.getByRole('dialog').getByLabel('Nombre').fill(`Laura ${tag}`)
@@ -81,7 +75,6 @@ test('an operator is invited, restarted and deactivated by another, and out with
   await dialog.getByRole('button', { name: 'Desactivar' }).click()
   await expect(page.getByText('Acceso desactivado. Ya no puede entrar.')).toBeVisible()
 
-  // Never oneself.
   await page.goto('/operadores')
   await page.getByRole('main').getByRole('link', { name: julian.name }).locator('visible=true').click()
   await expect(page.getByText('Solo otro operador puede reiniciarlo')).toBeVisible()

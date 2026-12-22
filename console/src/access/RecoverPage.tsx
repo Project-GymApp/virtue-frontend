@@ -19,7 +19,6 @@ export async function action({ request }: ActionFunctionArgs): Promise<{ sentTo:
   }
 }
 
-/** `/recuperar`: the same answer whoever the email belongs to. */
 export function Component() {
   const result = useActionData<typeof action>()
   const busy = useNavigation().state !== 'idle'

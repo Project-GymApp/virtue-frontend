@@ -3,7 +3,6 @@ import { cn } from '@/lib/utils'
 export const LEAF_LEFT = 'M16 28C9.5 23 5.5 15 6.5 5C12.5 8.5 16 16 16 28Z'
 export const LEAF_RIGHT = 'M16 28C22.5 23 26.5 15 25.5 5C19.5 8.5 16 16 16 28Z'
 
-/** Leaf colours per ground: pine and progress green on light, mint on pine, white and mint inside a primary button. */
 const TONES = {
   light: ['var(--pine)', 'var(--progress)'],
   pine: ['var(--mint)', 'var(--mint-light)'],
@@ -13,12 +12,10 @@ const TONES = {
 interface MarkProps {
   size?: number
   tone?: keyof typeof TONES
-  /** The leaves open and close: the client's loader. */
   loading?: boolean
   className?: string
 }
 
-/** The Virtue mark: two leaves forming a V. Decorative; the text beside it names what is happening. */
 export function Mark({ size = 24, tone = 'light', loading = false, className }: MarkProps) {
   const [left, right] = TONES[tone]
   return (
@@ -35,7 +32,6 @@ export function Mark({ size = 24, tone = 'light', loading = false, className }: 
   )
 }
 
-/** Mark and the lower-case wordmark. Classes only: the site's HTML is written at build time, where the policy refuses `style`. */
 export function Logo({ size = 28, tone = 'light' }: { size?: number; tone?: 'light' | 'pine' }) {
   return (
     <span className="inline-flex items-center gap-2">

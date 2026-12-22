@@ -11,9 +11,6 @@ import { entryTarget, navigation } from '@/routes'
 import { getSession, useSession } from '@/session/session'
 import { loadGymContext, useShellData } from '@/shell/gymContext'
 
-// `/inicio`: the gym at a glance for a period and branch kept in the address.
-// A card the session may not see is not drawn; one whose source is down says so, never 0.
-
 const PRESETS = [
   ['hoy', 'Hoy'],
   ['7-dias', '7 días'],
@@ -27,11 +24,9 @@ function period(url: URL, timezone: string) {
   if (preset === 'hoy') return { from: today, to: today }
   if (preset === '7-dias') return { from: addDays(today, -6), to: today }
   if (preset === 'otro') return { from: url.searchParams.get('desde') || undefined, to: url.searchParams.get('hasta') || undefined }
-  return {} // Reporting's default: the current month
+  return {}
 }
 
-/** What the gym still lacks to sell, each shown only to who may create it. */
-/** Who did it when it was nobody of the staff, or their name did not come. What Virtue did never says who. */
 const AUTHORS = { STAFF: 'Alguien del personal', CLIENT: 'Un cliente', VIRTUE: 'Virtue', SYSTEM: 'El sistema' }
 
 const SETUP = [
@@ -50,7 +45,7 @@ async function setupSteps(perms: readonly string[]) {
     SETUP.filter((step) => perms.includes(step.needs)).map((step) =>
       step.missing().then(
         ({ data }) => (data.items.length === 0 ? { to: step.to, text: step.text } : null),
-        () => null, // a list that cannot be read is no step
+        () => null,
       ),
     ),
   )

@@ -10,9 +10,6 @@ import { useMorePages } from '@/lib/useMorePages'
 import { useShellData, type Branch } from '@/shell/gymContext'
 import { findClients, type ClientSummary, type Status } from './api'
 
-// `/clientes`. Filters live in the address; the search text never does: it may be a
-// document number or an email, so it stays in this tab's sessionStorage.
-
 const STATUS: Record<string, Status> = { activos: 'ACTIVE', inactivos: 'INACTIVE' }
 const SEARCH_DELAY_MS = 250
 
@@ -61,7 +58,6 @@ export function Component() {
   const filtered = status !== '' || branch !== ''
   const searching = revalidator.state === 'loading' || navigation.state === 'loading'
 
-  // The side bar's search writes the text and comes here: show what it wrote.
   const [shownText, setShownText] = useState(text)
   if (text !== shownText) {
     setShownText(text)
@@ -116,7 +112,6 @@ export function Component() {
         <Form
           className="flex flex-wrap items-end gap-3"
           onChange={(event) => {
-            // "Todos" and "Todas" are no filter: nothing in the address.
             const filters = new FormData(event.currentTarget)
             for (const [name, value] of [...filters]) if (value === '') filters.delete(name)
             void submit(filters)

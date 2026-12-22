@@ -9,9 +9,6 @@ import { Refusal } from '@/lib/problem'
 import { start, type Tokens } from '@/session/session'
 import { myProfile } from './api'
 
-// `/mi/perfil`: the client's record as the gym holds it (013 FR-020), their own password change (US4),
-// and their phone and email (US7): the phone at once, the email once the link sent to it is opened.
-
 export async function loader() {
   return myProfile()
 }
@@ -32,16 +29,13 @@ export async function action({ request }: ActionFunctionArgs): Promise<Result> {
       return { emailAsked: newEmail }
     }
   } catch (error) {
-    // Its own key, so the refusal shows by the contact forms and not under the password's.
     const refused = refusedOr(error)
     return { contactRefused: refused.form ?? Object.values(refused.fields)[0] ?? 'No se pudo guardar. Revisa el dato.' }
   }
   return changePassword(form)
 }
 
-/** Auth's own-password change, as staff do it: a fresh pair here, every other device signed out. */
 async function changePassword(form: FormData): Promise<Result> {
-  // Auth wants the address of the signed-in person: the one the gym holds.
   const email = String(form.get('email') ?? '')
   try {
     const { data } = await api<Tokens>('auth', '/auth/secret/change', {

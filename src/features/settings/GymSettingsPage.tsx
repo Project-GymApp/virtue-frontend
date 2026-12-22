@@ -10,13 +10,8 @@ import { getSession } from '@/session/session'
 import { forgetGymContext } from '@/shell/gymContext'
 import { configuration, tenant, updateConfiguration, updateTenant, type Configuration, type Tenant } from './api'
 
-// `/ajustes/gimnasio`: the gym's identity and its operating configuration, two sections
-// saved apart, each shown to whoever may read it. The logo shows as the gym's initials until file
-// storage exists.
-
 const TIMEZONES = Intl.supportedValuesOf('timeZone')
 
-/** A section the session may not read is `undefined`; one whose service did not answer is `null`. */
 async function section<T>(perm: string, read: () => Promise<T>): Promise<T | null | undefined> {
   if (!can({ all: [perm] }, getSession().claims?.perms ?? [])) return undefined
   return read().catch((error: unknown) => {
@@ -37,7 +32,6 @@ async function saveConfiguration(form: FormData): Promise<Outcome> {
     await updateConfiguration({ currency: text(form, 'currency').toUpperCase(), timezone: text(form, 'timezone'), enrollmentFee: Number(text(form, 'enrollmentFee')) })
     return { ok: true }
   } catch (error) {
-    // Organization names an unknown currency or timezone only in its (English) detail.
     if (error instanceof Refusal && error.type === 'rule-violated') {
       const field = /currency/i.test(error.detail ?? '') ? 'currency' : 'timezone'
       return { fields: { [field]: CONFIG_FIELDS[field] } }
@@ -54,7 +48,7 @@ export async function action({ request }: ActionFunctionArgs): Promise<Outcome> 
           fields: { name: 'Escribe el nombre del gimnasio.', email: 'Escribe un correo válido.', phone: 'Revisa el teléfono.' },
         })
       : await saveConfiguration(form)
-  if ('ok' in result) forgetGymContext() // the shell shows the new name, currency and timezone
+  if ('ok' in result) forgetGymContext()
   return result
 }
 

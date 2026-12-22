@@ -12,8 +12,6 @@ import { When } from '../values'
 import { inviteOperator, listOperators, type Operator } from './api'
 import { OperatorState } from './OperatorState'
 
-// `/operadores`: who may enter this console. Whoever invites never sees the link nor chooses a password.
-
 export const loader = ({ request }: LoaderFunctionArgs) => listOperators(request.signal)
 
 const MESSAGES: Messages = {

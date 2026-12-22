@@ -15,9 +15,6 @@ import { changed } from './changed'
 import { activeLeaders } from './leaders'
 import { Saved } from './Saved'
 
-// `/horario/sesiones/:sessionId`: the session and who is coming, cancellations apart (US4-3).
-// With `bookings.write` the front desk books a client found by name or document, or gives a place back (US7).
-
 export async function loader({ params, request }: LoaderFunctionArgs) {
   const id = params.sessionId ?? ''
   const text = new URL(request.url).searchParams.get('cliente')?.trim() ?? ''

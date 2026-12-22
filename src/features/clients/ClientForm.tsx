@@ -13,16 +13,12 @@ import { PersonFields } from './PersonFields'
 interface Props {
   fields: PersonField[]
   client?: Client
-  /** The new client's main branch to start with: the working branch. */
   defaultBranch?: string | null
   refusal?: FormRefusal
-  /** Beside the document number: the client already registered with it. */
   documentNote?: ReactNode
   submitLabel: string
   cancelTo: string
-  /** Under the form's sections, before its buttons: deactivate, for one. */
   footer?: ReactNode
-  /** Hidden inputs the action needs: what the form was loaded with, for one. */
   hidden?: ReactNode
 }
 
@@ -41,7 +37,6 @@ function Section({ title, description, children }: { title: string; description?
 
 const required = (name: keyof typeof LABELS) => `${LABELS[name]} (obligatorio)`
 
-/** Register and edit share one form: the client's own data, their main branch and the gym's fields. */
 export function ClientForm({ fields, client, defaultBranch, refusal, documentNote, submitLabel, cancelTo, footer, hidden }: Props) {
   const { gym, branches } = useShellData()
   const busy = useNavigation().state === 'submitting'

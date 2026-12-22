@@ -8,11 +8,6 @@ import { leader, sessionLedBy } from './scheduling-sessions.ts'
 import { confirmationLinks, fillSignup, newGym, send } from './signup.ts'
 import { CONSOLE_BUILT, SITE } from './site.ts'
 
-// Every route passes axe's WCAG 2.2 AA rules, and on the
-// built client (`built` project, CSP on) no page breaks its Content-Security-Policy. Runs on chromium
-// (the dev server) and on `built`; axe's rules do not differ by browser. Virtue's own pages (015: the site,
-// the sign-up and the console) run on WebKit and at 360 px too, where none may be wider than the screen.
-
 declare const window: { cspViolations: string[]; innerWidth: number }
 declare const document: { activeElement: unknown; documentElement: { scrollWidth: number }; addEventListener(type: string, listener: (event: { violatedDirective: string; blockedURI: string }) => void): void }
 
@@ -24,7 +19,6 @@ async function check(page: Page, path: string, heading?: Locator) {
   return checkHere(page, path, heading)
 }
 
-/** The page as it is now, dialogs included. */
 async function checkHere(page: Page, path: string, heading = page.getByRole('heading', { level: 1 }).first()) {
   await expect(heading, path).toBeVisible({ timeout: 15_000 })
   await expect(page.getByRole('progressbar').or(page.getByText(/^Cargando/))).toHaveCount(0, { timeout: 10_000 })
@@ -138,7 +132,6 @@ test('every client route, with a class to book and one booked', async ({ page, r
   expect(problems).toEqual([])
 })
 
-/** Tab until `target` has focus: what a keyboard user does to reach it. */
 async function tabTo(page: Page, target: Locator) {
   for (let i = 0; i < 80; i++) {
     if (await target.evaluate((element) => element === document.activeElement).catch(() => false)) return
@@ -147,14 +140,11 @@ async function tabTo(page: Page, target: Locator) {
   throw new Error(`Tab never reached ${target}`)
 }
 
-/** Into a radio group by Tab, then Space and arrows until `choice` is checked. */
 async function arrowTo(page: Page, group: Locator, choice: Locator) {
   await tabTo(page, group.locator('input[type=radio]:checked').or(group.locator('input[type=radio]').first()).first())
-  // Tab into a group with nothing chosen focuses the first option without choosing it: Space does.
   if (!(await page.locator('input[type=radio]:focus').isChecked())) await page.keyboard.press('Space')
   for (let i = 0; i < 20 && !(await choice.isChecked()); i++) {
     await page.keyboard.press('ArrowDown')
-    // A choice may reload what follows it: the focused option settles checked, focus kept.
     await expect(page.locator('input[type=radio]:focus')).toBeChecked()
   }
   await expect(choice).toBeChecked()
@@ -165,7 +155,6 @@ test('SC-008: sign in, register a client and enroll them with the keyboard only'
   test.slow()
   const tag = randomUUID().replace(/\D/g, '').slice(0, 6).padEnd(6, '3')
 
-  // Sign in.
   await page.goto(`/g/${GYM}`)
   await tabTo(page, page.getByLabel('Correo'))
   await page.keyboard.type(OWNER_EMAIL)
@@ -174,7 +163,6 @@ test('SC-008: sign in, register a client and enroll them with the keyboard only'
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/\/inicio$/)
 
-  // Register a client.
   await tabTo(page, page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Clientes', exact: true }))
   await page.keyboard.press('Enter')
   await tabTo(page, page.getByRole('link', { name: 'Registrar cliente' }))
@@ -194,7 +182,6 @@ test('SC-008: sign in, register a client and enroll them with the keyboard only'
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { level: 1, name: `Teclado Prueba${tag}` })).toBeVisible()
 
-  // Enroll at Sede Norte in Mensual, pay cash, see the receipt.
   await tabTo(page, page.getByRole('link', { name: 'Inscribir' }))
   await page.keyboard.press('Enter')
   const main = page.getByRole('main')
@@ -209,7 +196,6 @@ test('SC-008: sign in, register a client and enroll them with the keyboard only'
   await expect(page.getByText(`Teclado Prueba${tag}`)).toBeVisible()
 })
 
-/** As `check`, and nothing wider than the screen. */
 async function checkOwn(page: Page, path: string, open?: (page: Page) => Promise<unknown>) {
   const problems = await check(page, path)
   const name = open ? `${path} (dialog)` : path
@@ -228,7 +214,6 @@ test('Virtue: the site, the sign-up and its confirmation', async ({ page }) => {
   const problems: string[] = []
   for (const path of ['/', '/registro', '/terminos', '/datos-personales', '/entrar']) problems.push(...(await checkOwn(page, SITE + path)))
 
-  // What it says when nothing was filled in, then the page after sending and the emailed one.
   await page.goto(`${SITE}/registro`)
   await send(page)
   problems.push(...(await checkHere(page, '/registro with errors')))
@@ -260,7 +245,6 @@ test('Virtue: the console, without and with a session', async ({ page }, info) =
   for (const path of ['/', '/gimnasios', '/planes', '/planes/nuevo', '/registros', '/registros?ver=todos', '/cuenta']) problems.push(...(await checkOwn(page, base + path)))
   problems.push(...(await checkOwn(page, `${base}/operadores`, press('Invitar'))))
 
-  /** The address of the first row of a list. */
   const first = async (list: string) => {
     await page.goto(base + list)
     const row = page.getByRole('main').locator('table a, li a').locator('visible=true').first()

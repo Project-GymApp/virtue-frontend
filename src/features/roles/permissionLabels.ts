@@ -1,6 +1,3 @@
-// Each permission of Auth's catalog in plain Spanish, and the area a screen groups it under.
-// The catalog names them in English for operators; staff never see those names.
-
 export const AREAS = ['Clientes', 'Ventas', 'Catálogo', 'Análisis', 'Sedes y gimnasio', 'Personal', 'Roles y acceso', 'Suscripción a Virtue'] as const
 export type Area = (typeof AREAS)[number] | 'Otros'
 
@@ -42,13 +39,11 @@ const LABELS: Record<string, readonly [Area, string]> = {
   'subscription.manage': ['Suscripción a Virtue', 'Cambiar o cancelar la suscripción'],
 }
 
-/** A code the catalog gained after this client was built keeps the catalog's own name, under "Otros". */
 export function permissionLabel(code: string, fallback?: string): { area: Area; label: string } {
   const known = LABELS[code]
   return known ? { area: known[0], label: known[1] } : { area: 'Otros', label: fallback ?? code }
 }
 
-/** Codes grouped by area in the screen's order, each area's codes in this file's order. */
 export function byArea<T extends { code: string; name?: string }>(items: readonly T[]): { area: Area; items: (T & { label: string })[] }[] {
   const order = Object.keys(LABELS)
   const sorted = items.toSorted((a, b) => (order.indexOf(a.code) + 1 || order.length + 1) - (order.indexOf(b.code) + 1 || order.length + 1))

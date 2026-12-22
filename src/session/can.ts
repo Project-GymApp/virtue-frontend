@@ -1,12 +1,10 @@
 import { useSession } from './session'
 
-/** What a route or action needs: every permission in `all`, at least one in `any`. */
 export interface Needs {
   all?: readonly string[]
   any?: readonly string[]
 }
 
-/** The one permission check: navigation, actions and the route guard all use it. */
 export function can(needs: Needs | undefined, perms: readonly string[]): boolean {
   if (!needs) return true
   const held = new Set(perms)

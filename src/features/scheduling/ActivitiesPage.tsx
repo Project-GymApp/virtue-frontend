@@ -7,8 +7,6 @@ import { useMorePages } from '@/lib/useMorePages'
 import { SchedulingTabs } from './SchedulingTabs'
 import { KINDS, activities, type Activity } from './api'
 
-// `/horario/actividades`: what the gym offers, active or archived. An archived activity stays here.
-
 function filtersOf(url: URL) {
   return { status: url.searchParams.get('estado') === 'archivadas' ? 'ARCHIVED' : 'ACTIVE' }
 }

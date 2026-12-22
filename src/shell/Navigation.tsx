@@ -14,7 +14,6 @@ function ClientSearch() {
   const navigate = useNavigate()
   const input = useRef<HTMLInputElement>(null)
 
-  // "/" focuses the search from anywhere but a field being typed in.
   useEffect(() => {
     const focus = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement
@@ -101,7 +100,6 @@ function AccountMenu() {
   )
 }
 
-/** The side bar's content: gym, working branch, client search, the areas this session may open, account. */
 export function Navigation() {
   const { gym, branches } = useShellData()
   const branchId = useWorkingBranch()

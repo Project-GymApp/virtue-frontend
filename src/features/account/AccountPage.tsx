@@ -12,10 +12,8 @@ import { useShellData, useWorkingBranch, workingBranch } from '@/shell/gymContex
 
 type Result = { changed: true } | FormRefusal
 
-/** Auth's own-password change: a fresh pair here, every other device signed out. */
 export async function action({ request }: ActionFunctionArgs): Promise<Result> {
   const form = await request.formData()
-  // Auth wants the email of the signed-in person; it is only in memory, so after a reload it is asked.
   const email = getSession().email ?? String(form.get('email') ?? '').trim()
   try {
     const { data } = await api<Tokens>('auth', '/auth/secret/change', {
@@ -81,7 +79,6 @@ function WorkingBranch() {
   )
 }
 
-/** `/cuenta`: who is signed in, the working branch, and the own-password change. */
 export function Component() {
   const session = useSession()
   const result = useActionData<Result>()

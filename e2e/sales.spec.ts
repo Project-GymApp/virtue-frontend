@@ -3,9 +3,6 @@ import { expect, test, type Page } from '@playwright/test'
 import { billing } from './billing.ts'
 import { OWNER_EMAIL, signIn } from './platform.ts'
 
-// Selling at the front desk: every figure on screen is Billing's, and the
-// receipt carries the quote's total.
-
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
 
 async function open(page: Page, path: string) {
@@ -51,7 +48,6 @@ test('quickstart §4.3-4.4, US3-5 and US3-6: renewing while active goes on accou
   const { membershipId } = await b.enroll(client.clientId, b.mensual)
   await open(page, `/clientes/${client.clientId}/renovar?sede=${b.norte}`)
 
-  // Pay now while the current membership runs: refused with its end date, on account offered.
   await page.getByRole('radio', { name: /^Mensual/ }).check()
   await page.getByRole('button', { name: 'Ir a cobrar' }).click()
   await page.getByRole('button', { name: /^Registrar pago/ }).click()
@@ -60,7 +56,6 @@ test('quickstart §4.3-4.4, US3-5 and US3-6: renewing while active goes on accou
   await page.getByRole('button', { name: 'Renovar a cuenta' }).click()
   await expect(page).toHaveURL(`/clientes/${client.clientId}`)
 
-  // Billing collects a renewal when the current membership ends, so the new one starts then.
   await page.goto(`/clientes/${client.clientId}/cobrar`)
   const pay = page.getByRole('button', { name: /^Registrar pago/ })
   await pay.click()
@@ -92,12 +87,12 @@ test('quickstart §4.5, US3-3: a quote holds its price; once it expires the new 
 
   await page.getByRole('radio', { name: new RegExp(`^${name}`) }).check()
   await page.getByRole('button', { name: 'Ir a cobrar' }).click()
-  await expect(page.getByRole('button', { name: /^Registrar pago/ })).toBeVisible() // quoted before the price changes
+  await expect(page.getByRole('button', { name: /^Registrar pago/ })).toBeVisible()
   const quoted = await figure(page, /^Total$/).innerText()
 
   const { etag } = await b.call<{ etag: string }>('GET', `/catalog/api/v1/plans/${plan.planId}`)
   await b.call('PATCH', `/catalog/api/v1/plans/${plan.planId}`, { basePrice: 60000 }, { 'If-Match': etag })
-  await expect(figure(page, /^Total$/)).toHaveText(quoted) // the quote holds for 30 minutes
+  await expect(figure(page, /^Total$/)).toHaveText(quoted)
 
   await page.clock.fastForward('31:00')
   await expect(page.getByRole('alert').filter({ hasText: `El gimnasio cambió el precio. Antes era ${quoted}.` })).toBeVisible()
@@ -106,7 +101,6 @@ test('quickstart §4.5, US3-3: a quote holds its price; once it expires the new 
   await page.getByRole('button', { name: `Cobrar ${now}` }).click()
   await expect(page.locator('dt', { hasText: 'Total pagado' }).locator('+ dd')).toHaveText(now)
 
-  // Off the sale screens again: left offered, these plans would push "Mensual" past the first page.
   const current = await b.call<{ etag: string }>('GET', `/catalog/api/v1/plans/${plan.planId}`)
   await b.call('POST', `/catalog/api/v1/plans/${plan.planId}/archive`, undefined, { 'If-Match': current.etag })
 })

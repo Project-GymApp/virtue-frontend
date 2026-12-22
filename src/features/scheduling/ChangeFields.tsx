@@ -3,10 +3,6 @@ import type { FormRefusal } from '@/lib/forms'
 import type { Employee } from '@/features/staff/api'
 import { leaderName } from './leaders'
 
-/**
- * Time, leader and capacity, as they are now; the leader list only when staff can be read. A leader who left
- * stays as the chosen value, said so, or the list would silently propose somebody else.
- */
 export function ChangeFields({ now, leaders, refusal }: { now: { startTime: string; endTime: string; leaderStaffId: string; capacity: number }; leaders: Employee[] | null; refusal?: FormRefusal }) {
   const options = leaders?.map((e) => [e.staffId, leaderName(e)] as const) ?? []
   const gone = !options.some(([id]) => id === now.leaderStaffId)

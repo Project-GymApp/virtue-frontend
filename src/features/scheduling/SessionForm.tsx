@@ -9,8 +9,6 @@ import { activeLeaders, leaderName } from './leaders'
 import { WRITE_MESSAGES } from './messages'
 import { Saved } from './Saved'
 
-// `/horario/sesiones/nueva`: one session outside any series.
-
 export async function loader() {
   const [offered, leaders, gym] = await Promise.all([activities({ status: 'ACTIVE' }), activeLeaders(), loadGymContext()])
   return { offered: offered.items, leaders, today: todayIn(gym.timezone) }

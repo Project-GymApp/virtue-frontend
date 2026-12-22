@@ -1,6 +1,3 @@
-// Takes the product's pictures for the public site from the running client, with a sample gym it makes
-// (015 FR-003: every picture is of something that exists). Everything in them is invented sample data.
-// `node scripts/product-shots.mjs`, with the platform and `pnpm dev` running; writes public/site/.
 import { randomUUID } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -26,7 +23,6 @@ async function call(method, path, body, headers = {}) {
   return text ? JSON.parse(text) : undefined
 }
 
-/** Asks until there is an answer: emails and set-ups take a few seconds. */
 async function until(what, ask) {
   for (let i = 0; i < 60; i++) {
     const answer = await ask()
@@ -107,7 +103,6 @@ async function signIn(page, email) {
   await page.getByRole('main').getByRole('heading', { level: 1 }).waitFor()
 }
 
-/** The picture at `width` pixels, as the browser itself writes it. */
 const resized = (page, png, width, type) =>
   page.evaluate(
     async ([data, w, mime]) => {
@@ -146,9 +141,7 @@ async function shoot(email, options, name, widths) {
 const team = await shoot(owner, { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 }, 'equipo', [640, 1280])
 await shoot(member, { viewport: { width: 360, height: 700 }, deviceScaleFactor: 2, isMobile: true }, 'cliente', [320, 640])
 
-// What a shared link shows: the name, a sentence and the same picture.
 const card = await browser.newPage({ viewport: { width: 1200, height: 630 } })
-// The client's own page, for its typeface.
 await card.goto(`${CLIENT}/entrar`)
 await card.evaluate((html) => void (document.body.innerHTML = html), `<div style="position:fixed;inset:0;overflow:hidden;background:#1e5b4b;color:#fff;font:600 64px/1.1 'Schibsted Grotesk Variable'">
   <div style="position:absolute;left:64px;top:64px;font-size:44px;font-weight:700;letter-spacing:-.04em">virtue</div>

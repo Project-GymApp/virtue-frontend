@@ -1,9 +1,6 @@
 import type { ReactNode } from 'react'
 import { LEAF_LEFT, LEAF_RIGHT, Logo } from '@/components/brand/Logo'
 
-// The screens before a session: the form on the ground, a pine panel beside it from 900 px. The panel is
-// decoration only: the Virtue mark once, larger than the panel and cut by its edges.
-
 function BrandPanel() {
   return (
     <aside aria-hidden="true" className="relative m-3 hidden flex-[0_1_46%] overflow-hidden rounded-[20px] bg-pine min-[900px]:block">

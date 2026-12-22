@@ -8,9 +8,6 @@ import { optional, refusedOr, text, type FormRefusal } from '@/lib/forms'
 import { useCan } from '@/session/can'
 import { KINDS, createActivity, getActivity, setActivityArchived, updateActivity, type Activity, type ActivityFields, type ActivityKind } from './api'
 
-// `/horario/actividades/nueva` and `/horario/actividades/:activityId`. Archiving ends its series
-// today and cancels its future sessions, emailing whoever had booked; there is no delete.
-
 export async function loader({ params }: LoaderFunctionArgs) {
   if (!params.activityId) return { activity: undefined, etag: undefined }
   const { data: activity, etag } = await getActivity(params.activityId)

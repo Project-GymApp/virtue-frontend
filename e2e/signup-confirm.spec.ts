@@ -4,7 +4,6 @@ import { OWNER_EMAIL, PASSWORD, signedIn, latestSetPasswordLink } from './platfo
 import { confirmationLinks, fillSignup, newGym, send } from './signup.ts'
 import { SITE } from './site.ts'
 
-// The owner confirms and gets into the new gym (015 US3, quickstart §4.5-§4.8), from the real emails.
 test.beforeEach(({ page }) => page.setExtraHTTPHeaders(someSource()))
 
 test('from the site to the inside of the gym: opening the link creates nothing, confirming does, once', async ({ page }) => {
@@ -21,7 +20,7 @@ test('from the site to the inside of the gym: opening the link creates nothing, 
   const create = page.getByRole('button', { name: 'Crear mi gimnasio' })
   for (let i = 0; i < 3; i++) {
     await page.goto(link)
-    await expect(page).toHaveURL('/signup/confirm') // the token left the address
+    await expect(page).toHaveURL('/signup/confirm')
     await expect(create).toBeVisible()
   }
   await expect(page.getByRole('main')).toContainText(gym.name)
@@ -29,7 +28,6 @@ test('from the site to the inside of the gym: opening the link creates nothing, 
   expect(available.ok()).toBe(false)
   expect(latestSetPasswordLink(gym.email)).toBeUndefined()
 
-  // Losing some answers on the way changes nothing.
   let asked = 0
   await page.route('**/signups/state', (route) => (asked++ === 0 ? route.abort() : route.continue()))
   await create.click()
@@ -46,7 +44,7 @@ test('from the site to the inside of the gym: opening the link creates nothing, 
   await page.getByRole('button', { name: 'Guardar contraseña' }).click()
   await expect(page).toHaveURL('/inicio')
   await expect(page.getByText(gym.name).locator('visible=true').first()).toBeVisible()
-  expect(Date.now() - began).toBeLessThan(5 * 60_000) // SC-001
+  expect(Date.now() - began).toBeLessThan(5 * 60_000)
 })
 
 test('each state says what comes next', async ({ page }) => {

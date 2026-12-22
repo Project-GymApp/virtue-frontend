@@ -23,14 +23,10 @@ import { AppShell, FirstLoad } from '@/shell/AppShell'
 import { Pending, PageNotFound, RouteError, ShellError } from '@/shell/errors'
 import { gymContextIsStale, shellLoader } from '@/shell/gymContext'
 
-// The route table. Navigation, actions and direct addresses
-// all read it: one place to check what a session may reach.
-
 export interface Screen {
   path: string
   title: string
   needs?: Needs
-  /** The screen's module; screens of later stories show `Pending` until theirs exists. */
   lazy?: RouteObject['lazy']
 }
 
@@ -112,7 +108,6 @@ export const screens: Screen[] = [
 export interface NavEntry {
   label: string
   icon: Icon
-  /** Screens the entry leads to: shown when the session may open one, linking to the first it may. */
   to: string[]
 }
 
@@ -152,21 +147,17 @@ export const navigation: { label?: string; entries: NavEntry[] }[] = [
 
 const byPath = new Map(screens.map((screen) => [screen.path, screen]))
 
-/** The screen an address of the client leads to, for its permission. */
 export function screenFor(to: string): Screen | undefined {
   const pathname = to.split(/[?#]/)[0]
   return byPath.get(pathname) ?? screens.find((screen) => matchPath(screen.path, pathname))
 }
 
-/** The first screen of the entry this session may open, or none. */
 export function entryTarget(entry: NavEntry, perms: readonly string[]): string | undefined {
   return entry.to.find((path) => can(byPath.get(path)?.needs, perms))
 }
 
-/** No session in this tab: back to this gym's sign-in, returning here afterwards. */
 const requireSession: MiddlewareFunction = async ({ request }) => {
   if (await ready()) {
-    // A client session never reaches a staff screen (013 R-902): its own area instead.
     if (getSession().claims?.profile === 'CLIENT') throw redirect('/mi')
     return
   }
@@ -175,7 +166,6 @@ const requireSession: MiddlewareFunction = async ({ request }) => {
   throw redirect(slug ? `/g/${slug}?volver=${encodeURIComponent(url.pathname + url.search)}` : '/entrar')
 }
 
-/** Before any loader of a screen the session may not open calls a service. */
 const requirePermission =
   (needs: Needs | undefined): MiddlewareFunction =>
   () => {
@@ -183,7 +173,6 @@ const requirePermission =
   }
 
 export const routes: RouteObject[] = [
-  // Without a session. `set-password`, `confirm-email` and `signup/confirm` are fixed by Notification's emails: they must not move.
   { path: '/entrar', lazy: () => import('@/session/GymCodePage'), ErrorBoundary: ShellError, HydrateFallback: FirstLoad },
   { path: '/g/:slug', lazy: () => import('@/session/SignInPage'), ErrorBoundary: ShellError, HydrateFallback: FirstLoad },
   { path: '/g/:slug/recuperar', lazy: () => import('@/session/RecoverPage'), ErrorBoundary: ShellError, HydrateFallback: FirstLoad },

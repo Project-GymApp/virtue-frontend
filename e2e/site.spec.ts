@@ -3,7 +3,6 @@ import { activate, clientSignIn, enrolledClient } from './client.ts'
 import { CONSOLE_BUILT, SITE } from './site.ts'
 import { GYM, OWNER_EMAIL, signIn } from './platform.ts'
 
-// The public site as published (015 US1): the built client, where its pages are HTML of their own.
 declare const window: { localStorage: object; sessionStorage: object; innerWidth: number }
 declare const document: { documentElement: { scrollWidth: number }; cookie: string }
 
@@ -30,7 +29,6 @@ test('what Virtue does, its plans, that nothing is charged, and the two ways in'
   await expect(page).toHaveURL(/\/registro\?plan=.+&periodo=MONTHLY$/)
   await expect(page.getByRole('radio', { checked: true })).toHaveCount(1)
 
-  // FR-007: a visit leaves nothing behind and calls nobody else.
   const kept = await page.evaluate(() => [Object.keys(window.localStorage), Object.keys(window.sessionStorage), document.cookie])
   expect(kept).toEqual([[], [], ''])
   expect(elsewhere).toEqual([])

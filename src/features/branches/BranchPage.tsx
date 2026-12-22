@@ -11,10 +11,6 @@ import { getSession } from '@/session/session'
 import { forgetGymContext, useShellData } from '@/shell/gymContext'
 import { activeStaff, assignedTo, createBranch, getBranch, movePeople, setBranchActive, setManager, updateBranch, type BranchFields } from './api'
 
-// `/sedes/nueva` and `/sedes/:branchId`: a branch's details, its manager, closing and
-// reopening it. Organization closes a branch without asking People, so this screen asks: who still has
-// it as main branch, and offers to move them to an open one.
-
 const perms = () => getSession().claims?.perms ?? []
 const optionalRead = <T,>(perm: string, read: () => Promise<T>) =>
   can({ all: [perm] }, perms())
@@ -61,7 +57,7 @@ export async function action({ request, params }: ActionFunctionArgs): Promise<R
     switch (intent) {
       case 'create': {
         const created = await createBranch(fieldsOf(form))
-        forgetGymContext() // the shell's branch choice includes it
+        forgetGymContext()
         return redirect(`/sedes/${created.branchId}`)
       }
       case 'update':
@@ -175,7 +171,6 @@ export function Component() {
               defaultValue={branch.managerStaffId ?? ''}
               error={refusalOf('manager')?.fields.staffId}
               required
-              // Organization replaces a manager but never leaves a branch without one once named.
               options={[...(branch.managerStaffId ? [] : [['', 'Elige un empleado'] as const]), ...staff.map((s) => [s.staffId, `${s.firstName} ${s.lastName}`] as const)]}
             />
             <Action type="submit" variant="outline" needs={{ all: ['branches.update'] }} disabled={busy}>

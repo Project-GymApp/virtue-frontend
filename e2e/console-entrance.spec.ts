@@ -3,11 +3,9 @@ import { CONSOLE, SECRET, consoleLink, createOperator, enterConsole, fillEntranc
 import { mailsTo, navigation, refusalText } from './platform.ts'
 import { codeAt } from './totp.ts'
 
-// 015 quickstart §1 and §8.2–§8.3: the console's door, against the running platform.
-
 test.describe.configure({ mode: 'serial' })
 test.use({ baseURL: CONSOLE, extraHTTPHeaders: someSource() })
-test.slow() // codes serve once and change every 30 seconds
+test.slow()
 
 let operator: TestOperator
 
@@ -26,11 +24,11 @@ test('1–2. the first operator sets up their access from the emailed link, once
   expect(link).toMatch(new RegExp(`^${CONSOLE}/acceso\\?c=`))
 
   await page.goto(link)
-  await expect(page).toHaveURL('/acceso') // the link left the address
+  await expect(page).toHaveURL('/acceso')
   await expect(page.getByRole('img', { name: /Código QR/ })).toBeVisible()
   const key = (await page.locator('code').innerText()).replace(/\s/g, '')
   await page.getByLabel(/Crea tu contraseña/).fill(SECRET)
-  await page.getByLabel('Código de tu teléfono').fill(codeAt(key, 1)) // a code of 1970
+  await page.getByLabel('Código de tu teléfono').fill(codeAt(key, 1))
   await page.getByRole('button', { name: 'Guardar y entrar' }).click()
   await expect(page.getByText(/Ese código no es el que corresponde/)).toBeVisible()
   await expect(page.locator('code')).toHaveText(/[A-Z2-7]{4}/)
@@ -73,7 +71,7 @@ test('the session ending keeps what was being written', async ({ page }) => {
     const sessionToken = sessionStorage.getItem('virtue.console.session')
     await fetch('/auth/operator/v1/session/end', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionToken }) })
   })
-  await page.clock.fastForward('01:00') // past one access token
+  await page.clock.fastForward('01:00')
   await page.getByRole('button', { name: 'Cambiar contraseña' }).click()
 
   const dialog = page.getByRole('dialog', { name: 'Vuelve a entrar' })
@@ -82,7 +80,7 @@ test('the session ending keeps what was being written', async ({ page }) => {
   await dialog.getByLabel('Código de tu teléfono').fill(await freshCode(operator))
   await dialog.getByRole('button', { name: 'Entrar' }).click()
   await expect(dialog).toBeHidden()
-  await expect(page.getByText('Contraseña cambiada.')).toBeVisible() // the waiting call went on by itself
+  await expect(page.getByText('Contraseña cambiada.')).toBeVisible()
   operator.password = next
 })
 
@@ -108,7 +106,7 @@ test('5. a recovered password still needs the code, and the change is notified',
   await page.getByLabel('Correo').fill(operator.email)
   await page.getByLabel('Contraseña', { exact: true }).fill(SECRET)
   await page.getByRole('button', { name: 'Entrar' }).click()
-  await expect(page).toHaveURL('/entrar') // nothing without the code
+  await expect(page).toHaveURL('/entrar')
   await enterConsole(page, operator)
 })
 
@@ -133,7 +131,6 @@ test('§8. neither the console nor a gym page opens a way around the door', asyn
     const response = await request.fetch(CONSOLE + path, { method: path.endsWith('search') ? 'POST' : 'GET', headers: credential, data: path.endsWith('search') ? {} : undefined })
     expect(response.status(), path).toBe(401)
   }
-  // Only the console's origin reaches an operator port: from here it is an address Auth does not have.
   const fromGyms = await request.get('http://localhost:5173/auth/operator/v1/me', { headers: credential })
   expect(fromGyms.status()).toBe(404)
 })

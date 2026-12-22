@@ -2,8 +2,6 @@ import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import { CONSOLE, createOperator, createPlan, secondWindow, setUpAccess, someSource, withdrawPlan } from './operators.ts'
 
-// 015 quickstart §2.2–§2.4: Virtue's plans in the console, against the running platform.
-
 test.use({ baseURL: CONSOLE, extraHTTPHeaders: someSource() })
 
 const offeredNames = async (page: Page) =>
@@ -17,7 +15,6 @@ test('plans are made, corrected by one at a time, withdrawn and offered again', 
   const tag = randomUUID().slice(0, 6)
   const [basic, free] = [`Básico ${tag}`, `Libre ${tag}`]
 
-  // The preview is what the site shows.
   await page.goto('/planes/nuevo')
   const preview = page.getByRole('region', { name: 'Así lo ven los gimnasios' })
   await page.getByLabel('Nombre').fill(basic)
@@ -42,7 +39,6 @@ test('plans are made, corrected by one at a time, withdrawn and offered again', 
   await createPlan(page, `  básico   ${tag.toUpperCase()}`, '1', '1')
   await expect(page.getByLabel('Nombre')).toHaveAccessibleDescription(/Ya existe un plan con ese nombre/)
 
-  // Two windows on one plan: the second is told, and nothing is lost unseen.
   await page.goto(address)
   const second = await secondWindow(page, address)
   await expect(heading(second, basic)).toBeVisible()
@@ -65,7 +61,6 @@ test('plans are made, corrected by one at a time, withdrawn and offered again', 
   await expect(second.getByText('Se ofreció otra vez')).toBeVisible()
   expect(await offeredNames(page)).toContain(basic)
 
-  // Left out of the site the walk's plans would crowd.
   for (const name of [basic, free]) {
     await second.goto('/planes')
     await second.getByRole('link', { name }).locator('visible=true').click()

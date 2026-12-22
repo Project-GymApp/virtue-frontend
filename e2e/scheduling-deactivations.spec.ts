@@ -2,9 +2,6 @@ import { expect, test } from '@playwright/test'
 import { OWNER_EMAIL, signedIn } from './platform.ts'
 import { leader, sessionLedBy } from './scheduling-sessions.ts'
 
-// Quickstart §7: a deactivated leader's session waits in "Necesitan instructor" until another person is chosen;
-// and the booking horizon is the gym's own setting.
-
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
 
 test('quickstart §7: a session whose leader left is listed, and leaves the list with a new one', async ({ page, request }) => {
@@ -14,7 +11,6 @@ test('quickstart §7: a session whose leader left is listed, and leaves the list
   await session.call('POST', `/people/api/v1/staff/${carlos.staffId}/deactivate`)
 
   await signedIn(page)
-  // A table row's link, or under 768 px the whole card.
   const row = page.getByRole('link').filter({ hasText: session.name }).locator('visible=true')
   await expect(async () => {
     await page.goto('/horario/sin-instructor')

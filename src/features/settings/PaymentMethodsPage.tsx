@@ -9,9 +9,6 @@ import { EmptyState, PageHeader, StatusBadge } from '@/components/page'
 import { optional, outcome, text } from '@/lib/forms'
 import { allPaymentMethods, createPaymentMethod, setPaymentMethodActive, updatePaymentMethod, type PaymentMethod } from './api'
 
-// `/ajustes/metodos-de-pago`: the ways the gym takes money, in the order the sale screens
-// show them. Deactivated ones stay listed; nothing is deleted.
-
 const WRITE = { all: ['payment_methods.write'] }
 const MESSAGES = {
   rules: {
@@ -112,7 +109,6 @@ function columnsFor(edit: (id: string) => void): Column<PaymentMethod>[] {
 export function Component() {
   const methods = useLoaderData<typeof loader>()
   const [editing, setEditing] = useState<string | null>(null)
-  // The row as last loaded: after a 412 its new version is the one the next save answers to.
   const method = editing === 'new' ? 'new' : methods.find((m) => m.paymentMethodId === editing)
 
   const columns = columnsFor(setEditing)

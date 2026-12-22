@@ -7,15 +7,11 @@ import catalog from '@/test/permissions.json'
 import { pageFor } from '../vite/pages'
 import { entryTarget, navigation, routes, screens, type Screen } from './routes'
 
-// What a session is offered follows its permissions exactly. The catalog is Auth's
-// `GET /api/v1/permissions`, copied on 2026-12-11; Scheduling's five (014) added on 2026-12-20.
-
 const shell = routes.find((route) => route.id === 'shell')
 const guards = new Map(
   (shell?.children ?? []).map((child) => [child.path, (child.middleware as MiddlewareFunction[])[0]]),
 )
 
-/** Whether the route guard lets this session through to the screen. */
 function reachable(screen: Screen, perms: string[]): boolean {
   start(tokens({ perms }))
   const guard = guards.get(screen.path)
@@ -29,7 +25,6 @@ function reachable(screen: Screen, perms: string[]): boolean {
   }
 }
 
-/** The screen cannot be opened without this code: it is in `all`, or it is the only one of `any`. */
 const requires = (screen: Screen, code: string) =>
   !!screen.needs?.all?.includes(code) || (screen.needs?.any?.length === 1 && screen.needs.any[0] === code)
 
@@ -74,7 +69,6 @@ describe('routes and navigation by permission', () => {
 })
 
 describe('addresses people already have (015 SC-009)', () => {
-  /** Every address of before the public site, with the values an email or a bookmark carries. */
   const before = [
     '/g/energia',
     '/g/energia?volver=%2Fclientes',

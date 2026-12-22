@@ -14,9 +14,6 @@ import { attachPlan, liftSuspension, movePlan, readGym, restoreSubscription, sus
 import { LiftDialog, PlanDialog, SuspendDialog } from './dialogs'
 import { CAUSE, PERIOD, STATUS } from './words'
 
-// `/gimnasios/:tenantId`: what Virtue needs to know of a gym and what it can do about it. Nothing of its
-// clients, staff, sales or payments (015 FR-035).
-
 export async function loader({ params }: LoaderFunctionArgs) {
   const [read, names] = await Promise.all([readGym(params.tenantId ?? ''), operatorNames()])
   return { ...read, names }
@@ -36,7 +33,6 @@ const MESSAGES: Messages = {
   fields: { reason: 'Escribe el motivo, entre 3 y 500 letras.' },
 }
 
-/** Does it and says what came of it. */
 async function perform(id: string, form: FormData): Promise<string> {
   const choice = { planId: text(form, 'planId'), period: text(form, 'period') as Period }
   const version = text(form, 'version')
@@ -77,7 +73,6 @@ function changed({ kind, fromPlan, toPlan, fromPeriod, toPeriod }: Change) {
   return { ACTIVATED: `Empezó con ${to}`, CHANGED: `Cambió de ${from} a ${to}`, CANCELLED: `Se canceló la suscripción (${from})`, RESTORED: `Se restauró la suscripción con ${to}` }[kind]
 }
 
-/** Virtue's suspensions and the subscription's changes in one line of time, newest first. */
 function historyOf(gym: GymDetail, changes: Change[], names: Record<string, string>): Entry[] {
   const suspensions = gym.suspensions
     .filter((one) => one.cause === 'OPERATOR')

@@ -11,9 +11,6 @@ import { Button } from '@/components/ui/button'
 import { Plans } from './Plans'
 import { SiteFrame } from './SiteFrame'
 
-// `/`: what Virtue does for a gym. Every statement and picture is of something that exists (FR-003):
-// the screens of `src/features` and `src/client`.
-
 const WORK: { icon: Icon; title: string; text: string }[] = [
   { icon: UsersIcon, title: 'Clientes', text: 'Una ficha para cada persona, con los datos que tu gimnasio necesite, y una búsqueda por nombre o documento.' },
   { icon: IdentificationCardIcon, title: 'Membresías', text: 'Planes con su duración, su precio y las sedes donde se venden, y promociones con fecha. Inscribes y renuevas en la recepción.' },

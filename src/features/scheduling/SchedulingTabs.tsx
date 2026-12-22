@@ -3,7 +3,6 @@ import { Tabs } from '@/components/Tabs'
 import { screenFor } from '@/routes'
 import { useCan } from '@/session/can'
 
-/** The timetable and the activities it is made of, each shown to whoever may open it. */
 export function SchedulingTabs() {
   const can = useCan()
   const { pathname } = useLocation()

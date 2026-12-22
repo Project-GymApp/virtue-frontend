@@ -1,8 +1,5 @@
 import { useSyncExternalStore } from 'react'
 
-// The installed client's worker: registered in the built client only. A new version
-// waits until the person accepts it, then the page reloads on it.
-
 const CHECK_EVERY_MS = 30 * 60_000
 
 let waiting: ServiceWorker | null = null
@@ -20,11 +17,9 @@ export function registerServiceWorker() {
     registration.addEventListener('updatefound', () => {
       const worker = registration.installing
       worker?.addEventListener('statechange', () => {
-        // The first install has no controller: nothing to replace, nothing to offer.
         if (worker.state === 'installed' && navigator.serviceWorker.controller) offer(worker)
       })
     })
-    // A long shift never navigates the whole page; ask now and then whether a version was published.
     setInterval(() => void registration.update(), CHECK_EVERY_MS)
   })
 }

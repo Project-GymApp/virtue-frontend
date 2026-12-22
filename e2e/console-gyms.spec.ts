@@ -4,9 +4,6 @@ import { CONSOLE, createOperator, createPlan, secondWindow, setUpAccess, someSou
 import { PASSWORD, forget, signIn } from './platform.ts'
 import { enterNewGym, throwawayGym } from './signup.ts'
 
-// 015 quickstart §5: Virtue looks after the gyms, against the running platform with the thousand of
-// platform/seed-gyms.mjs.
-
 const CLIENT = 'http://localhost:5173'
 test.use({ baseURL: CONSOLE, extraHTTPHeaders: someSource() })
 
@@ -17,7 +14,6 @@ const subscription = (page: Page) => page.getByRole('region', { name: 'Suscripci
 const history = (page: Page) => page.getByRole('region', { name: 'Historia con Virtue' })
 const said = (page: Page, text: string | RegExp) => expect(page.getByRole('status').filter({ hasText: text })).toBeVisible()
 
-/** Does something and waits for what it should bring, within the second SC-004 allows. */
 async function withinASecond(page: Page, act: () => Promise<unknown>, brings: () => Promise<unknown>) {
   const answers: number[] = []
   const timed = (response: { url(): string; request(): { timing(): { responseEnd: number } } }) => {
@@ -52,7 +48,6 @@ test('a gym is found among a thousand, and the filters stay in the address', asy
   await expect(gyms(page).getByText(/^Básico, /).locator('visible=true').first()).toBeVisible()
   await expect(gyms(page).getByText('Sin suscripción')).toHaveCount(0)
 
-  // Kept on coming back; the next page adds to this one.
   await page.reload()
   await expect(search(page)).toHaveValue('semilla')
   await expect(page.getByLabel('Estado')).toHaveValue('suspendidos')
@@ -67,7 +62,6 @@ test('a gym is found among a thousand, and the filters stay in the address', asy
   await expect(page).toHaveURL('/gimnasios')
   await expect(search(page)).toHaveValue('')
 
-  // Without Platform Subscription the gyms are still there, and a filter it answers says it cannot.
   await page.route('**/subscription/operator/v1/subscriptions?*', (route) => route.abort())
   await page.reload()
   await expect(gyms(page).getByText('Plan no disponible ahora').locator('visible=true').first()).toBeVisible()
@@ -97,14 +91,12 @@ test('a gym is suspended, opened, moved and restored, and only Virtue knows who 
   await expect(subscription(page)).toContainText('Activa')
   await expect(history(page)).toContainText('Empezó con')
 
-  // Suspend: the reason and the short code first.
   const dialog = page.getByRole('dialog')
   await page.getByRole('button', { name: 'Suspender' }).click()
   const suspend = dialog.getByRole('button', { name: 'Suspender' })
   await dialog.getByLabel('Motivo').fill('Incumplió los términos')
   await expect(suspend).toBeDisabled()
   await dialog.getByLabel(/para confirmar/).fill(gym.slug)
-  // The answer is lost on the way: the page says so and shows what really happened.
   await page.route('**/suspend', async (route) => {
     await route.fetch()
     await route.abort()
@@ -124,7 +116,6 @@ test('a gym is suspended, opened, moved and restored, and only Virtue knows who 
   await said(page, 'está abierto otra vez')
   await expect.poll(canEnter, { timeout: 30_000 }).toBe(true)
 
-  // Two windows on one gym: the second is told, and sees what it has now.
   const second = await secondWindow(page, address)
   await second.getByRole('button', { name: 'Cambiar de plan' }).click()
   await page.getByRole('button', { name: 'Cambiar de plan' }).click()
@@ -141,7 +132,6 @@ test('a gym is suspended, opened, moved and restored, and only Virtue knows who 
   await expect(other).toContainText(`Hoy tiene ${plan}, mensual.`)
   await second.close()
 
-  // The gym sees that Virtue did it, and neither who nor why.
   await forget(owner)
   await signIn(owner, gym.email, PASSWORD, gym.slug)
   await expect(owner).toHaveURL('/inicio')
@@ -152,7 +142,6 @@ test('a gym is suspended, opened, moved and restored, and only Virtue knows who 
   await expect(owner.getByRole('main')).not.toContainText(operator.name)
   await expect(owner.getByRole('main')).not.toContainText('Incumplió')
 
-  // The gym cancels and Virtue suspends it too: lifting one leaves the other.
   await owner.goto('/ajustes/suscripcion')
   await owner.getByRole('button', { name: 'Cancelar suscripción' }).click()
   await owner.getByRole('dialog').getByLabel('Entiendo que el gimnasio pierde el acceso a Virtue.').check()
@@ -181,7 +170,6 @@ test('a gym is suspended, opened, moved and restored, and only Virtue knows who 
   await expect(history(page)).toContainText('El gimnasio')
   await expect.poll(canEnter, { timeout: 60_000 }).toBe(true)
 
-  // One part down takes its own actions with it, and nothing else.
   await page.route('**/subscription/operator/v1/tenants/**', (route) => route.abort())
   await page.goto(address)
   await expect(subscription(page)).toContainText('tampoco se puede cambiar')

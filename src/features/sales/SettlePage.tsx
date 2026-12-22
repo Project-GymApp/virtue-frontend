@@ -15,9 +15,6 @@ import { LeaveUnsure, SaleProgress } from './SaleNotice'
 import type { Outcome } from './saleAttempt'
 import { useSaleAttempt } from './useSaleAttempt'
 
-// `/clientes/:clientId/cobrar`: the client's pending charges, the ones chosen paid at once, for
-// exactly their sum.
-
 export async function loader({ params }: LoaderFunctionArgs) {
   const clientId = params.clientId ?? ''
   const [{ data: client }, charges, methods] = await Promise.all([getClient(clientId), pendingCharges(clientId), paymentMethods()])
@@ -44,7 +41,6 @@ export function Component() {
   const sending = attempt.state.name === 'sending'
   const name = `${client.firstName} ${client.lastName}`
   const selected = charges.filter((charge) => chosen.includes(charge.chargeId))
-  // The sum of Billing's own amounts, in cents so no float drifts.
   const total = selected.reduce((sum, charge) => sum + Math.round(Number(charge.amount) * 100), 0) / 100
 
   async function finish(outcome: Outcome<Paid> | undefined) {

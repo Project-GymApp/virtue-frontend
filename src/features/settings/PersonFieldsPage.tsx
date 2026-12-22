@@ -10,10 +10,6 @@ import type { FieldType, PersonField } from '@/features/clients/api'
 import { outcome, text } from '@/lib/forms'
 import { allPersonFields, createPersonField, setPersonFieldActive, updatePersonField } from './api'
 
-// `/ajustes/campos`: what the gym records about each person beyond the standard data. A
-// field's internal name, type and options are fixed once created; a deactivated field keeps the
-// answers already recorded.
-
 const WRITE = { all: ['user_fields.write'] }
 
 const TYPES: Record<FieldType, string> = {

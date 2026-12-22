@@ -6,7 +6,6 @@ import { TermsPage } from './TermsPage'
 
 const PAGES = { '/': SitePage, '/registro': SignupPage, '/terminos': TermsPage, '/datos-personales': PrivacyPage }
 
-/** One of the site's pages, by its address. */
 export function SiteDocument({ path }: { path: SitePath }) {
   const Page = PAGES[path]
   return <Page />

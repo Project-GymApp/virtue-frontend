@@ -3,7 +3,6 @@ import { signupOptions, type SignupOptions } from './api'
 
 export type Options = { status: 'loading' } | { status: 'failed' } | ({ status: 'ready' } & SignupOptions)
 
-/** What is on offer now, read on each visit (FR-002). `read` asks again. */
 export function useOptions() {
   const [options, setOptions] = useState<Options>({ status: 'loading' })
   const read = useCallback(

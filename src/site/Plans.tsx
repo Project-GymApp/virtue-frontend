@@ -3,7 +3,6 @@ import { Button } from '@/components/ui/button'
 import { PlanCard } from './PlanCard'
 import { useOptions } from './useOptions'
 
-/** The plans on offer now. The page's HTML holds their place, never a price that could go stale (R-1113). */
 export function Plans() {
   const { options, read } = useOptions()
 

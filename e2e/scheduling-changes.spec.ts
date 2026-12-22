@@ -3,10 +3,6 @@ import { accessToken, signedInClient } from './client.ts'
 import { OWNER_EMAIL, mailsTo, signedIn } from './platform.ts'
 import { leader, sessionLedBy } from './scheduling-sessions.ts'
 
-// Quickstart §6 steps 1 and 3: the front desk changes one session, then cancels it; the client who had
-// a place gets the SESSION_CANCELLED email and sees it in the portal. Series splits are covered by
-// the service's integration test (session-changes.spec.ts).
-
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
 
 test('quickstart §6: change one session, cancel it, the client is told by email and in the portal', async ({ browser, page, request }) => {

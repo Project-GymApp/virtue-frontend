@@ -10,9 +10,6 @@ import { useMorePages } from '@/lib/useMorePages'
 import { useShellData, type Branch } from '@/shell/gymContext'
 import { findStaff, type Employee, type Status } from './api'
 
-// `/personal`: who works at the gym. As with clients, the search text may be a document or
-// an email, so it stays in this tab's sessionStorage, never in the address.
-
 const STATUS: Record<string, Status> = { activos: 'ACTIVE', inactivos: 'INACTIVE' }
 const SEARCH_DELAY_MS = 250
 

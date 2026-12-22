@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto'
 import type { APIRequestContext } from '@playwright/test'
 import { ownerApi } from './platform.ts'
 
-/** A FREE activity and a session at Sede Norte in two days, led by `leaderStaffId`, through the owner's API. */
 export async function sessionLedBy(request: APIRequestContext, leaderStaffId: string, startTime = '07:00') {
   const call = await ownerApi(request)
   const branches = (await call<{ items: { branchId: string; name: string }[] }>('GET', '/organization/api/v1/branches?status=ACTIVE&limit=50')).items
@@ -20,7 +19,6 @@ export async function sessionLedBy(request: APIRequestContext, leaderStaffId: st
   return { name, sessionId, call }
 }
 
-/** A leader on the staff list, no sign-in. */
 export async function leader(request: APIRequestContext, firstName: string) {
   const call = await ownerApi(request)
   const positions = await call<{ positionId: string; status: string }[]>('GET', '/people/api/v1/positions')

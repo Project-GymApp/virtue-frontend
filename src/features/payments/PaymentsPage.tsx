@@ -10,9 +10,6 @@ import { useMorePages } from '@/lib/useMorePages'
 import { getSession } from '@/session/session'
 import { loadGymContext } from '@/shell/gymContext'
 
-// `/pagos`: payments in a period, newest first; by client (`?cliente=` from the record),
-// method, and "only mine" for closing a shift. A row opens its receipt.
-
 async function filtersFrom(url: URL) {
   const { timezone } = await loadGymContext()
   const today = todayIn(timezone)

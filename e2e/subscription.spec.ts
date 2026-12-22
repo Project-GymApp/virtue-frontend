@@ -2,10 +2,6 @@ import { expect, test, type Page } from '@playwright/test'
 import { OWNER_EMAIL, PASSWORD, signIn } from './platform.ts'
 import { throwawayGym } from './signup.ts'
 
-// The gym's plan with Virtue. Reading runs on the shared gym; changing
-// plan and cancelling run on a gym made for the walk through the public sign-up, since
-// cancelling suspends the gym for good (only Virtue restores it).
-
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
 
 async function open(page: Page) {
@@ -25,7 +21,6 @@ test('US8-1: plan, payment period, state and start date, no renewal date', async
 })
 
 test('quickstart §5.4, US8-2: change plan, then cancel with a second confirmation (a gym made for the walk)', async ({ page, request, browserName }, info) => {
-  // One project: the sign-up allows ten an hour from one source, and the walk is the same on each.
   test.skip(info.project.name !== 'chromium' || browserName !== 'chromium', 'one throwaway gym per run')
   test.slow()
   const gym = await throwawayGym(request)
@@ -39,7 +34,6 @@ test('quickstart §5.4, US8-2: change plan, then cancel with a second confirmati
   await expect(page).not.toHaveURL(/\/g\//)
   await open(page)
 
-  // Change: yearly payment for the other plan; it applies at once.
   await page.getByRole('radio', { name: 'Anual' }).check({ force: true })
   await page.getByRole('button', { name: `Pasar a ${other} anual` }).click()
   await expect(page.getByText(`Listo: tu plan ya es ${other}, con pago anual.`)).toBeVisible()
@@ -47,7 +41,6 @@ test('quickstart §5.4, US8-2: change plan, then cancel with a second confirmati
   await expect(plan.getByText(other, { exact: true })).toBeVisible()
   await expect(plan.locator('dt', { hasText: 'Pago' }).locator('+ dd')).toHaveText('Anual')
 
-  // Cancel: the dialog's button waits for the second confirmation.
   await page.getByRole('button', { name: 'Cancelar suscripción' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog).toContainText('En máximo 10 minutos nadie del gimnasio')

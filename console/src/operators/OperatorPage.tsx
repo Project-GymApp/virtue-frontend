@@ -14,8 +14,6 @@ import { deactivateOperator, getOperator, restartOperator, type Operator, type O
 import { operatorNames } from './names'
 import { OperatorState } from './OperatorState'
 
-// `/operadores/:operatorId`: someone's access to the console. Never deleted, and never one's own.
-
 export async function loader({ params }: LoaderFunctionArgs) {
   const [operator, names] = await Promise.all([getOperator(params.operatorId ?? ''), operatorNames()])
   return { operator, names }
@@ -50,7 +48,6 @@ const KINDS: Record<OperatorDetail['actions'][number]['kind'], string> = {
   PASSWORD_CHANGED: 'Cambió su contraseña',
 }
 
-/** The same restart, said as what it means to someone in each state. */
 const RESTART: Record<Operator['state'], { label: string; effect: string }> = {
   ACTIVE: { label: 'Reiniciar acceso', effect: 'Sale de la consola en menos de un minuto. Su contraseña y su teléfono dejan de servir, y le llega un enlace nuevo para crearlos otra vez.' },
   INVITED: { label: 'Enviar otro enlace', effect: 'El enlace anterior deja de servir y le llega uno nuevo.' },

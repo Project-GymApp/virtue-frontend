@@ -13,7 +13,6 @@ export function DateText({ value }: { value: string }) {
   return <time dateTime={value}>{date(value, timezone)}</time>
 }
 
-/** One part of the page: loading, failed alone (never shown as nothing), or shown. */
 export function Part<T>({ title, what, data, children }: { title: string; what: string; data: Promise<T>; children: (value: T) => ReactNode }) {
   const id = useId()
   return (

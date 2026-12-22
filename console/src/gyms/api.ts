@@ -35,7 +35,6 @@ export interface Summary {
 export interface Subscription extends Omit<Summary, 'tenantId'> {
   price: { amount: string; currency: string }
   since: string
-  /** Whether the gym is closed for a cancelled subscription; `pending` while Organization is being told. */
   suspension: 'applied' | 'pending' | 'none'
   version: number
 }
@@ -57,12 +56,10 @@ export interface Filters {
   planId?: string
 }
 
-/** A gym with its subscription: null without one, undefined when that service did not answer. */
 export interface GymRow extends Gym {
   subscription?: Summary | null
 }
 
-/** `planGyms`: the gyms on the plan being filtered by, asked once for all the pages. */
 export interface GymPage extends Page<GymRow> {
   planGyms?: { tenantIds: string[]; truncated: boolean }
 }
@@ -70,7 +67,6 @@ export interface GymPage extends Page<GymRow> {
 const gymsOnPlan = async (planId: string, signal?: AbortSignal) =>
   (await api<{ tenantIds: string[]; truncated: boolean }>('subscription', `/plans/${planId}/tenants`, { signal })).data
 
-/** One page: Organization's gyms, with Platform Subscription's plan of each. Null when the filter by plan cannot be applied. */
 export async function findGyms({ text, status, planId }: Filters, more?: { cursor: string; planGyms?: GymPage['planGyms'] }, signal?: AbortSignal): Promise<GymPage | null> {
   const onPlan = more?.planGyms ?? (planId ? await gymsOnPlan(planId, signal).catch(() => null) : undefined)
   if (onPlan === null) return null
@@ -95,7 +91,6 @@ const unless404 = (error: unknown) => {
   return undefined
 }
 
-/** The gym, and what Platform Subscription says of it: `undefined` marks a part that did not answer. */
 export async function readGym(id: string) {
   const gym = (await api<GymDetail>('organization', `/tenants/${id}`)).data
   const [subscription, changes, plans] = await Promise.all([
@@ -110,7 +105,6 @@ export const suspendGym = (id: string, reason: string) => api<GymDetail>('organi
 export const liftSuspension = async (id: string) => (await api<GymDetail>('organization', `/tenants/${id}/reactivate`, { method: 'POST' })).data
 
 type Choice = { planId: string; period: Period }
-/** False when the gym already had a subscription, which stays as it was. */
 export const attachPlan = async (id: string, choice: Choice) => (await api('subscription', `/tenants/${id}/subscription`, { body: choice })).status === 201
 export const movePlan = (id: string, choice: Choice, ifMatch: string) => api('subscription', `/tenants/${id}/subscription/plan`, { method: 'PUT', body: choice, ifMatch })
 export const restoreSubscription = (id: string, choice: Choice, ifMatch: string) => api('subscription', `/tenants/${id}/subscription/restore`, { body: choice, ifMatch })

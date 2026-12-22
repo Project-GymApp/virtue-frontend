@@ -9,10 +9,6 @@ import { Refusal } from '@/lib/problem'
 import { call } from '@/site/api'
 import { CONTACT_EMAIL } from '@/site/contact'
 
-// `/signup/confirm?gym=…&c=…`: where the sign-up's email points (010); it must not move. As on
-// set-password, the token leaves the address at once and lives only in memory. Opening the page creates
-// nothing (mail scanners open links): the button does. An open session is left as it is.
-
 let link: { token: string; gym: string } | null = null
 
 type Status = 'PENDING' | 'SETTING_UP' | 'DONE' | 'FAILED'
@@ -43,7 +39,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
 const EVERY = 3_000
 const LATER = 15_000
 
-/** Follows the set-up: every 3 s for two minutes, then every 15. An answer that does not come is asked again. */
 function useSetUp(token: string, running: boolean, onState: (state: State) => void) {
   const [long, setLong] = useState(false)
   useEffect(() => {

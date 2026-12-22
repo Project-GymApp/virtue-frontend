@@ -1,8 +1,6 @@
 import { api } from '@/lib/api'
 import type { Page } from '@/lib/useMorePages'
 
-// Membership & Billing selling and collecting, as the sale screens use it.
-
 export type Kind = 'ENROLLMENT' | 'RENEWAL'
 
 export interface Plan {
@@ -18,7 +16,6 @@ export interface PaymentMethod {
   name: string
 }
 
-/** What was chosen: the preview and the quote both take it. */
 export interface Sale {
   kind: Kind
   clientId: string
@@ -27,7 +24,6 @@ export interface Sale {
   code?: string
 }
 
-/** Billing's figures; the screen shows these and never computes its own. */
 export interface Figures {
   basePrice: number
   discountAmount: number
@@ -50,7 +46,6 @@ export interface PaymentPart {
   notes?: string
 }
 
-/** What a payment leaves: its receipt. */
 export interface Paid {
   paymentId: string
   receiptNumber: number
@@ -94,13 +89,10 @@ export const pay = async (body: { clientId: string; chargeIds: string[] } & Paym
 
 export const receipt = async (paymentId: string) => (await api<Receipt>('billing', `/payments/${paymentId}/receipt`)).data
 
-/** The payment part of a sale from the form: method, reference and notes, empty ones left out. */
 export function paymentFrom(form: FormData) {
   const text = (name: string) => String(form.get(name) ?? '').trim() || undefined
   return { paymentMethodId: String(form.get('paymentMethodId') ?? ''), reference: text('reference'), notes: text('notes') }
 }
-
-// The work lists: payments, outstanding charges, memberships ending.
 
 export interface PaymentRow {
   paymentId: string

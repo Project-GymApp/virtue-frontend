@@ -11,10 +11,8 @@ import { homeOf, redirectIfSignedIn, safeReturn } from './guards'
 
 export const loader = redirectIfSignedIn
 
-/** Every refusal of the sign-in reads the same: no hint of which part was wrong. */
 const REFUSED = 'El correo o la contraseña no coinciden.'
 
-/** Asked only after the password matched, of a person who is both staff and client (013 R-905). */
 type Result = FormRefusal | { choose: true }
 
 export async function action({ request, params }: ActionFunctionArgs): Promise<Result> {
@@ -33,7 +31,6 @@ export async function action({ request, params }: ActionFunctionArgs): Promise<R
   throw redirect(homeOf() === '/mi' ? (volver?.startsWith('/mi') ? volver : '/mi') : safeReturn(volver))
 }
 
-/** `/g/:slug`: email and password for this gym. The code shown is the gym. */
 export function Component() {
   const { slug = '' } = useParams()
   const result = useActionData<Result>()
@@ -42,8 +39,6 @@ export function Component() {
   const busy = useNavigation().state !== 'idle'
   const firstChoice = useRef<HTMLButtonElement>(null)
 
-  // The choice appears after the password matched: focus moves to it, so a keyboard or a screen reader
-  // lands on the question instead of the field above it.
   useEffect(() => {
     if (choose) firstChoice.current?.focus()
   }, [choose])

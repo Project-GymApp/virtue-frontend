@@ -2,8 +2,6 @@ import { expect, test } from '@playwright/test'
 import { OWNER_EMAIL, PASSWORD, employeeWith, signedIn } from './platform.ts'
 import { leader, sessionLedBy } from './scheduling-sessions.ts'
 
-// Quickstart §5 step 1: with `sessions.read.own` only, Carlos sees the sessions he leads; Laura's, by id, is not found.
-
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
 
 test('quickstart §5: a .own holder sees only the sessions he leads', async ({ page, request }) => {

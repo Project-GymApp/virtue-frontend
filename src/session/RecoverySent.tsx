@@ -1,7 +1,6 @@
 import { Link } from 'react-router'
 import { AuthHeading } from '@/components/AuthLayout'
 
-/** The one confirmation of a recovery request, whether or not the email belongs to anyone. */
 export function RecoverySent({ email, slug }: { email: string; slug: string }) {
   return (
     <>

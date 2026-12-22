@@ -5,9 +5,6 @@ import { useMorePages } from '@/lib/useMorePages'
 import { SchedulingTabs } from './SchedulingTabs'
 import { dayLabel, leaderlessSessions, type Session } from './api'
 
-// `/horario/sin-instructor`: sessions ahead whose leader was deactivated. They keep their bookings;
-// each row opens the session, where another person is chosen.
-
 export const loader = () => leaderlessSessions()
 
 const columns: Column<Session>[] = [

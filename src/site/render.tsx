@@ -4,7 +4,6 @@ import { HEAD } from './head'
 import type { SitePath } from './pages'
 import { SiteDocument } from './SiteDocument'
 
-/** One page of the site as HTML, for `scripts/prerender.mjs`. `origin` is where the site is published. */
 export function render(path: SitePath, origin: string): { head: string; body: string } {
   const { title, description } = HEAD[path]
   const address = new URL(path, origin).href

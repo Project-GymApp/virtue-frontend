@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { SiteFrame } from './SiteFrame'
 import type { TERMS } from './texts'
 
-/** A text Virtue publishes, with its version and date, and a notice while the owner has not approved it. */
 export function PublishedText({ title, text, children }: { title: string; text: typeof TERMS; children: ReactNode }) {
   return (
     <SiteFrame>

@@ -9,8 +9,6 @@ import { CatalogTabs } from '../CatalogTabs'
 import { promotions, type Promotion, type PromotionState } from '../api'
 import { Discount } from './Discount'
 
-// `/catalogo/promociones`: promotions by state, running ones first.
-
 const STATES: Record<string, readonly [PromotionState, string, string]> = {
   vigentes: ['running', 'Vigentes', 'No hay promociones vigentes'],
   programadas: ['scheduled', 'Programadas', 'No hay promociones programadas'],

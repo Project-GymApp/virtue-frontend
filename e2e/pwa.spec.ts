@@ -1,12 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { GYM, OWNER_EMAIL, navigation, signIn } from './platform.ts'
 
-// The browser globals these checks read inside the page (the e2e build has no DOM types).
 declare const navigator: { serviceWorker: { ready: Promise<unknown>; controller: unknown } }
 declare const caches: { keys(): Promise<string[]>; open(name: string): Promise<{ keys(): Promise<{ url: string }[]> }> }
-
-// The built client (`pnpm preview`): installable, offline says so,
-// and the device keeps only the client's own files - never an answer of a service.
 
 test('the manifest names Virtue, opens in its own window and its icons load', async ({ request }) => {
   const manifest = await (await request.get('/manifest.webmanifest')).json()

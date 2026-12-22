@@ -9,9 +9,6 @@ import { EmptyState, PageHeader, StatusBadge } from '@/components/page'
 import { optional, outcome, text } from '@/lib/forms'
 import { createPosition, positions, setPositionActive, updatePosition, type Position } from './api'
 
-// `/ajustes/cargos`: the gym's job titles. A deactivated one cannot be given to anyone new;
-// those who hold it keep it.
-
 const WRITE = { all: ['positions.write'] }
 const MESSAGES = {
   rules: {

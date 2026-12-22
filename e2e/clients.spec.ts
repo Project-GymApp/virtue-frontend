@@ -2,9 +2,6 @@ import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import { OWNER_EMAIL, PASSWORD, employeeWith, ownerApi, signIn } from './platform.ts'
 
-// Registering, finding and editing clients, as a front-desk employee whose role holds client
-// permissions only. The gym has a required single-choice "Tipo de sangre".
-
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
 
 const FRONT_DESK = ['clients.read', 'clients.create', 'clients.update', 'user_fields.read']
@@ -17,7 +14,6 @@ interface Field {
   displayOrder: number
 }
 
-/** A name and a document no earlier run used; the name has no accents, so a search finds it. */
 function newPerson() {
   const tag = randomUUID().replace(/\D/g, '').slice(0, 6).padEnd(6, '7')
   return { firstName: 'Paula', lastName: `Prueba${tag}`, document: `7${tag}${Date.now() % 1000}` }
@@ -43,14 +39,12 @@ test('quickstart §4.1, US2-1 and US2-2: the gym fields in order, a missing requ
   const person = newPerson()
   await register(page, person)
 
-  // Every active field, in the gym's order, required ones marked.
   const gymFields = page.getByRole('group', { name: /^Campos de / })
   const labels = fields.map((field) => (field.required ? `${field.label} (obligatorio)` : field.label))
   for (const label of labels) await expect(gymFields.getByText(label, { exact: true })).toBeVisible()
   const shown = await gymFields.getByText(new RegExp(`^(${labels.map((l) => l.replace(/[()]/g, '\\$&')).join('|')})$`)).allInnerTexts()
   expect(shown).toEqual(labels)
 
-  // Without "Tipo de sangre": refused beside the field, nothing registered.
   const bloodType = page.getByLabel('Tipo de sangre (obligatorio)')
   await page.getByRole('button', { name: 'Registrar cliente' }).click()
   await expect(page).toHaveURL('/clientes/nuevo')
@@ -60,19 +54,17 @@ test('quickstart §4.1, US2-1 and US2-2: the gym fields in order, a missing requ
   await page.getByRole('button', { name: 'Registrar cliente' }).click()
   await expect(page.getByRole('heading', { level: 1, name: `${person.firstName} ${person.lastName}` })).toBeVisible()
 
-  // Found as they type, by part of the name and by the document, within a second.
   await page.getByRole('link', { name: 'Clientes', exact: true }).first().click()
   const main = page.getByRole('main')
   const search = main.getByRole('searchbox', { name: 'Buscar', exact: true })
   for (const text of [person.lastName.slice(0, 9).toLowerCase(), person.document]) {
     await search.fill(text)
-    // A table on a wide screen, a list on a narrow one.
     const row = main.getByRole('row').or(main.getByRole('listitem')).filter({ hasText: person.lastName })
     await expect(row).toBeVisible({ timeout: 1_000 })
     await expect(row).toContainText(person.document)
     await expect(row).toContainText('Activo')
   }
-  expect(page.url()).not.toContain(person.document) // the search text stays out of the address
+  expect(page.url()).not.toContain(person.document)
 })
 
 test('US2-3: a document already registered leads to that client instead of a second record', async ({ page, request }) => {
@@ -110,7 +102,7 @@ test('US2-4: the record shows the parts each person may see', async ({ browser, 
   await expect(details).toContainText('3004127781')
   await expect(details).toContainText('Tipo de sangre')
   for (const part of ['Membresía actual', 'Pendiente', 'Historial']) await expect(page.getByRole('heading', { name: part })).toBeHidden()
-  await expect(page.getByRole('link', { name: 'Cobrar' })).toBeHidden() // no sales.write
+  await expect(page.getByRole('link', { name: 'Cobrar' })).toBeHidden()
 
   const owner = await (await browser.newContext()).newPage()
   await signIn(owner)
@@ -137,7 +129,6 @@ test('US2-5: a save over someone else’s change to the same field stops and sho
   await signIn(owner)
   await expect(owner).toHaveURL('/inicio')
 
-  // Both open the edit form; the owner saves first.
   await page.goto(`${record}/editar`)
   await owner.goto(`${record}/editar`)
   await owner.getByLabel('Teléfono', { exact: true }).fill('3000000002')
@@ -145,23 +136,20 @@ test('US2-5: a save over someone else’s change to the same field stops and sho
   await owner.getByRole('button', { name: 'Guardar cambios' }).click()
   await expect(owner).toHaveURL(record)
 
-  // Same field: stopped, shown what was saved, nothing written.
   await page.getByLabel('Teléfono', { exact: true }).fill('3000000003')
   await page.getByRole('button', { name: 'Guardar cambios' }).click()
   const notice = page.getByRole('alert').filter({ hasText: 'Otra persona cambió esta ficha' })
   await expect(notice).toContainText('Teléfono: guardado 3000000002')
-  await expect(page.getByLabel('Teléfono', { exact: true })).toHaveValue('3000000003') // what was typed stays
+  await expect(page.getByLabel('Teléfono', { exact: true })).toHaveValue('3000000003')
   await owner.reload()
   await expect(owner.getByRole('region', { name: 'Datos del cliente' })).toContainText('3000000002')
 
-  // Choosing to keep their own and saving again: theirs wins, the owner's city is kept.
   await page.getByRole('button', { name: 'Guardar cambios' }).click()
   await expect(page).toHaveURL(record)
   const details = page.getByRole('region', { name: 'Datos del cliente' })
   await expect(details).toContainText('3000000003')
   await expect(details).toContainText('Envigado')
 
-  // A different field changed by someone else: saved without stopping, both changes kept.
   await page.goto(`${record}/editar`)
   await owner.goto(`${record}/editar`)
   await owner.getByLabel('Ciudad').fill('Sabaneta')

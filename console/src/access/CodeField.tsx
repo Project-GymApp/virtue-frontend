@@ -1,6 +1,5 @@
 import { TextField } from '@/components/fields'
 
-/** The six digits the phone shows. */
 export function CodeField({ error, hint }: { error?: string; hint?: string }) {
   return (
     <TextField

@@ -1,9 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { GYM, OWNER_EMAIL, PASSWORD, navigation, signIn } from './platform.ts'
 
-// Nothing of a session outlives sign-out, and no secret reaches the address, the
-// history, the console or a shown error.
-
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
 
 test('sign-out leaves only the gym slug, and no secret ever shows', async ({ page }) => {
@@ -21,7 +18,7 @@ test('sign-out leaves only the gym slug, and no secret ever shows', async ({ pag
   const search = (await navigation(page)).page().getByRole('searchbox', { name: 'Buscar cliente' }).locator('visible=true')
   await search.fill('1032456789')
   await search.press('Enter')
-  await expect(page).toHaveURL('/clientes') // the search text is not in the address
+  await expect(page).toHaveURL('/clientes')
 
   await navigation(page)
   await page.getByRole('button', { name: /^Tu cuenta/ }).locator('visible=true').click()
@@ -40,7 +37,7 @@ test('sign-out leaves only the gym slug, and no secret ever shows', async ({ pag
 })
 
 test('the set-password capability leaves the address and the history at once', async ({ page }) => {
-  await page.goto('/inicio') // something to go back to
+  await page.goto('/inicio')
   await page.goto(`/g/${GYM}/set-password?c=capacidad-de-prueba`)
   await expect(page).toHaveURL(`/g/${GYM}/set-password`)
   await expect(page.getByRole('heading', { name: 'Crea tu contraseña' })).toBeVisible()

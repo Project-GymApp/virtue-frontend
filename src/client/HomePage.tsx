@@ -5,8 +5,6 @@ import { myCharges, myMembership, type Charge, type MyMembership } from './api'
 import { useClientGym } from './gym'
 import { DateText, Money, Part } from './parts'
 
-// `/mi`: the active membership and what is owed (013 US2). Each part loads and fails on its own.
-
 export function loader() {
   return { membership: myMembership(), charges: myCharges() }
 }

@@ -26,7 +26,6 @@ const create = (
   </Button>
 )
 
-/** `/planes`: what Virtue sells to gyms. */
 export function Component() {
   const plans = useLoaderData<typeof loader>()
   if (plans.length === 0) {

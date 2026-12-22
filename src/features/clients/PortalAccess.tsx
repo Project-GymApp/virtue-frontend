@@ -15,11 +15,6 @@ const LABEL: Record<PortalState, { tone: 'positive' | 'warning' | 'neutral'; lab
   NONE: { tone: 'neutral', label: 'Sin acceso' },
 }
 
-/**
- * Whether the client can see their membership and payments from their phone (013 US1): given on
- * enrollment, or here by staff holding `client_access.write`. Loads on its own; Auth down leaves the
- * rest of the record usable.
- */
 export function PortalAccess({ access, email, active }: { access: Promise<PortalAccessState>; email: string | null; active: boolean }) {
   const id = useId()
   return (

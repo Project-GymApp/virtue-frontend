@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button'
 import { api } from '@/lib/api'
 import { signOut, useSession } from '@/session/session'
 
-/** Organization's `GET /api/v1/tenant/context`, which a client session may read (013). */
 export interface ClientGym {
   slug: string
   name: string
@@ -16,7 +15,6 @@ export async function loader(): Promise<ClientGym> {
   return (await api<ClientGym>('organization', '/tenant/context')).data
 }
 
-/** The client's frame: the gym's name always in view (FR-025), and sign-out. */
 export function Component() {
   const gym = useLoaderData<typeof loader>()
   const session = useSession()

@@ -14,16 +14,11 @@ import { GENDERS, getClient, givePortalAccess, personFields, portalAccess, withd
 import { clientMemberships, pendingCharges, recentPayments, type Charge, type ClientMemberships, type Payment } from './billing'
 import { PortalAccess } from './PortalAccess'
 
-// `/clientes/:clientId`: People's record first; each Billing part loads on its own,
-// only when the session may see it, and fails on its own.
-
 export async function loader({ params }: LoaderFunctionArgs) {
   const clientId = params.clientId ?? ''
   const perms = getSession().claims?.perms ?? []
   const allowed = (perm: string) => can({ all: [perm] }, perms)
   const optional = <T,>(perm: string, load: () => Promise<T>) => (allowed(perm) ? load() : null)
-  // Not awaited: the record shows while these come. Made here, once: a promise made while rendering
-  // would be a new one on every render.
   const memberships = optional('memberships.read', () => clientMemberships(clientId))
   const payments = optional('payments.read', () => recentPayments(clientId))
   return {
@@ -44,7 +39,6 @@ const PORTAL_MESSAGES = {
   },
 } as const
 
-/** Giving portal access, sending the link again (013 US1), or withdrawing it (US5). */
 export async function action({ params, request }: ActionFunctionArgs): Promise<Outcome> {
   const clientId = params.clientId ?? ''
   const withdraw = (await request.formData()).get('intent') === 'portal-withdraw'
@@ -68,7 +62,6 @@ function Panel({ title, action: aside, children }: { title: string; action?: Rea
   )
 }
 
-/** One Billing part: loading, failed alone, or shown. */
 function Part<T>({ title, what, data, children }: { title: string; what: string; data: Promise<T> | null; children: (value: T) => ReactNode }) {
   if (!data) return null
   return (
@@ -217,7 +210,6 @@ function Details({ client, fields }: { client: Client; fields: PersonField[] }) 
   )
 }
 
-/** Upcoming class places (014 US7); the session page books and cancels. */
 function Bookings({ items }: { items: ClientBooking[] }) {
   if (items.length === 0) return <p className="text-muted-ink">Sin clases reservadas.</p>
   return (

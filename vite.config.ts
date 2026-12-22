@@ -8,7 +8,6 @@ import { defineConfig, type Plugin, type Rolldown } from 'vite'
 import { contentSecurityPolicy, FRAMING } from './vite/policy.ts'
 import { pages } from './vite/pages.ts'
 
-/** Each service on its own port; the browser only ever calls this origin. */
 const SERVICES: Record<string, number> = {
   organization: 8081,
   people: 8082,
@@ -20,23 +19,19 @@ const SERVICES: Record<string, number> = {
   scheduling: 8090,
 }
 
-// The trailing slash keeps `/catalog/` from taking the client's own `/catalogo` screens.
 const proxy = Object.fromEntries(
   Object.entries(SERVICES).map(([prefix, port]) => [
     `/${prefix}/`,
     {
       target: `http://localhost:${port}`,
-      // The service counts by the visitor's address, not by this server's.
       xfwd: true,
       rewrite: (path: string) => path.slice(prefix.length + 1),
     },
   ]),
 )
 
-/** The client's own files a service worker keeps for an installed client. */
 const STATIC_FILES = ['/offline.html', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png']
 
-/** Everything the build wrote but what only the site loads: the public site is not part of the installed client. */
 function clientFiles(bundle: Rolldown.OutputBundle): string[] {
   const loadedBy = (page: string) => {
     const seen = new Set<string>()
@@ -57,10 +52,6 @@ function clientFiles(bundle: Rolldown.OutputBundle): string[] {
   return Object.keys(bundle).filter((file) => !file.endsWith('.html') && (client.has(file) || !site.has(file)))
 }
 
-/**
- * `sw.js` in the built client, its version and file list taken from the build: a new build is a new
- * worker, which the browser offers as an update.
- */
 function serviceWorker(): Plugin {
   return {
     name: 'virtue-service-worker',
@@ -71,7 +62,7 @@ function serviceWorker(): Plugin {
       const version = createHash('sha256').update(files.join('\n')).digest('hex').slice(0, 12)
       const source = readFileSync(fileURLToPath(new URL('./src/sw.js', import.meta.url)), 'utf8')
         .replace("'__VERSION__'", JSON.stringify(version))
-        .replace('[] // __PRECACHE__', JSON.stringify(files))
+        .replace("'__PRECACHE__'", JSON.stringify(files))
       this.emitFile({ type: 'asset', fileName: 'sw.js', source })
     },
   }
@@ -83,6 +74,5 @@ export default defineConfig({
   build: { rolldownOptions: { input: ['index.html', 'app.html'] } },
   server: { proxy },
   preview: { proxy, headers: FRAMING },
-  // Logic only: no DOM environment.
   test: { include: ['{src,vite,console/src}/**/*.test.ts'], passWithNoTests: true },
 })

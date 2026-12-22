@@ -9,7 +9,6 @@ export interface SignupOptions {
   countrySettings: { currency: string; timezone: string; label: string }[]
 }
 
-/** The sign-up surface: no session. A `429` carries `retryAfter`, in seconds. */
 export async function call<T>(path: string, { body, signal }: { body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
   const response = await exchange(`/subscription/public/v1${path}`, () => ({
     signal,
@@ -25,7 +24,6 @@ export async function call<T>(path: string, { body, signal }: { body?: unknown; 
 
 export const signupOptions = (signal?: AbortSignal) => call<SignupOptions>('/signup-options', { signal })
 
-/** When to try again after a `429`: "a las 3:40 p. m.". */
 export function nextTry(refusal: Refusal, now = Date.now()): string {
   const at = new Date(now + Number(refusal.extensions.retryAfter) * 1000)
   return `a las ${new Intl.DateTimeFormat('es-CO', { timeStyle: 'short' }).format(at)}`

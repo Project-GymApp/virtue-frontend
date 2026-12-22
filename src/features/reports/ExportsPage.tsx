@@ -8,9 +8,6 @@ import { Refusal } from '@/lib/problem'
 import { useMorePages } from '@/lib/useMorePages'
 import { exportFile, exportsList, type Export, type ReportKind } from './api'
 
-// `/exportaciones`: the gym's exports, newest first. While one is being made the list is read
-// again every 3 s; a ready one downloads under the name the service gives it.
-
 export const loader = async () => ({ page: await exportsList() })
 
 const REPORT: Record<ReportKind, [string, string]> = {

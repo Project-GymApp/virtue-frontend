@@ -1,9 +1,6 @@
 import { api } from '@/lib/api'
 import type { Page } from '@/lib/useMorePages'
 
-// Organization's branches and People's side of them: who has a branch as main branch, and the
-// move of those people elsewhere.
-
 export interface Branch {
   branchId: string
   name: string
@@ -31,7 +28,6 @@ export interface StaffMember {
   lastName: string
 }
 
-// ponytail: the first 200 active employees (People's page maximum); a bigger gym needs a searchable picker.
 export const activeStaff = async () =>
   (await api<{ items: StaffMember[] }>('people', '/staff?status=ACTIVE&limit=200')).data.items.toSorted((a, b) =>
     `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`, 'es'),
@@ -43,7 +39,6 @@ export interface Assignment {
   displayName: string
 }
 
-/** Everyone, active or not, whose main branch this is; People answers for a closed branch too. */
 export const assignedTo = async (branchId: string) => (await api<Assignment[]>('people', `/people?branchId=${branchId}`)).data
 
 export const movePeople = async (targetBranchId: string, clientIds: string[], staffIds: string[]) =>

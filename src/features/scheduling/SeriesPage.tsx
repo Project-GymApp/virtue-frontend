@@ -12,9 +12,6 @@ import { changed } from './changed'
 import { activeLeaders } from './leaders'
 import { Saved } from './Saved'
 
-// `/horario/series/:seriesId`: a series, changed "from a date" (it splits, R-1011) or ended.
-// ponytail: the repeat rule itself is changed through the API only; add its fields here when asked.
-
 export async function loader({ params }: LoaderFunctionArgs) {
   const allowed = can({ all: ['sessions.write', 'staff.read'] }, getSession().claims?.perms ?? [])
   const [{ data: series, etag }, leaders, gym] = await Promise.all([getSeries(params.seriesId ?? ''), allowed ? activeLeaders() : null, loadGymContext()])

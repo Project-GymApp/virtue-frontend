@@ -1,8 +1,6 @@
 import { api } from '@/lib/api'
 import type { Page } from '@/lib/useMorePages'
 
-// Auth: the permission catalog and the gym's roles.
-
 export interface CatalogPermission {
   code: string
   module: string
@@ -29,9 +27,7 @@ export async function roles(cursor?: string) {
   return (await api<Page<Role>>('auth', `/roles?${params}`)).data
 }
 
-/** Roles one can still be given, for a picker: every page, since a missing role could not be given. */
 export async function activeRoles() {
-  // ponytail: up to 1000 roles (5 pages of Auth's maximum); a gym with more needs a searchable picker.
   const all: Role[] = []
   let cursor: string | null = null
   for (let page = 0; page < 5; page++) {

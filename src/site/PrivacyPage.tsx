@@ -2,7 +2,6 @@ import { CONTACT_EMAIL } from './contact'
 import { PublishedText } from './PublishedText'
 import { PRIVACY } from './texts'
 
-/** `/datos-personales`: the policy Law 1581 of 2012 asks for. A draft: the owner replaces it with the approved text and raises its version. */
 export function PrivacyPage() {
   return (
     <PublishedText title="Tratamiento de datos personales" text={PRIVACY}>

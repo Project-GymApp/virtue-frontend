@@ -14,9 +14,6 @@ import { operatorNames } from '../operators/names'
 import { refused } from '../refusals'
 import { createPlan, editPlan, getPlan, gymsOn, planActions, setOffered, type Plan, type PlanAction, type Terms } from './api'
 
-// `/planes/nuevo` and `/planes/:planId`: a plan's terms beside how gyms see them. Every change carries
-// the version it was read at; a newer one is shown beside what was written, never overwritten unseen.
-
 export async function loader({ params }: LoaderFunctionArgs) {
   if (!params.planId) return { plan: undefined, etag: '', actions: null, names: {} }
   const id = params.planId
@@ -68,7 +65,6 @@ export async function action({ request, params }: ActionFunctionArgs): Promise<R
 
 const AMOUNT = /^\d{1,10}(\.\d{1,2})?$/
 
-/** What the preview shows while the terms are being written: a value not yet valid keeps the last one that was. */
 function previewOf(form: FormData, last: OfferedPlan): OfferedPlan {
   const terms = termsOf(form)
   const amount = (written: string, before: string) => (AMOUNT.test(written) ? written : before)
@@ -93,7 +89,6 @@ function shown(field: keyof Terms, terms: Partial<Terms>, currency: string) {
 
 const same = (field: keyof Terms, a: string, b: string) => (field === 'monthlyPrice' || field === 'yearlyPrice' ? Number(a) === Number(b) : a === b)
 
-/** Someone saved first: what they left, beside what was being written here. */
 function Changed({ plan, written, onDiscard }: { plan: Plan; written: Terms; onDiscard: () => void }) {
   const different = FIELDS.filter((field) => !same(field, plan[field], written[field]))
   return (

@@ -1,8 +1,6 @@
 import { api } from '@/lib/api'
 import type { Page } from '@/lib/useMorePages'
 
-// People clients and person fields, as the running service answers them.
-
 export type Status = 'ACTIVE' | 'INACTIVE'
 
 export interface ClientSummary {
@@ -32,7 +30,6 @@ export interface ClientData {
   emergencyContactName: string | null
   emergencyContactPhone: string | null
   notes: string | null
-  /** The gym's own fields by name; absent where People does not send them. */
   customFields?: Record<string, string>
 }
 
@@ -66,10 +63,6 @@ export const GENDERS = [
   ['O', 'Otro'],
 ] as const
 
-/**
- * What the search box holds, as People searches it: a document number exactly, an email exactly,
- * anything else as part of a name.
- */
 export function searchParams(text: string): URLSearchParams {
   const params = new URLSearchParams()
   const typed = text.trim()
@@ -99,7 +92,6 @@ export async function findClients({ text, status, branchId, cursor }: ClientFilt
 
 export const getClient = (clientId: string) => api<Client>('people', `/clients/${clientId}`)
 
-/** The gym's active fields that are shown, in its order. */
 export async function personFields(): Promise<PersonField[]> {
   const { data } = await api<PersonField[]>('people', '/person-fields?status=ACTIVE')
   return data.filter((field) => field.status === 'ACTIVE' && field.visible).sort((a, b) => a.displayOrder - b.displayOrder)
@@ -121,12 +113,7 @@ export const setMainBranch = (clientId: string, branchId: string, ifMatch?: stri
 export const setActive = (clientId: string, active: boolean, ifMatch?: string) =>
   api('people', `/clients/${clientId}/${active ? 'activate' : 'deactivate'}`, { method: 'POST', ifMatch })
 
-/**
- * A Billing list page with its clients' names, which it carries only as ids. Someone without
- * `clients.read`, or a client People cannot find, gets no name.
- */
 export async function withClientNames<T extends { clientId: string }>(page: Page<T>): Promise<Page<T & { clientName?: string }>> {
-  // ponytail: one read per client on the page (at most a page of them); a batch read in People if lists grow.
   const ids = [...new Set(page.items.map((row) => row.clientId))]
   const names = new Map(
     await Promise.all(ids.map((id) => getClient(id).then(({ data }) => [id, `${data.firstName} ${data.lastName}`] as const, () => [id, undefined] as const))),
@@ -134,7 +121,6 @@ export async function withClientNames<T extends { clientId: string }>(page: Page
   return { ...page, items: page.items.map((row) => ({ ...row, clientName: names.get(row.clientId) })) }
 }
 
-/** Auth's view of a client's portal access (013 contracts/staff-access.md). */
 export type PortalState = 'NONE' | 'PENDING' | 'ACTIVE'
 export interface PortalAccessState {
   state: PortalState
@@ -143,7 +129,5 @@ export interface PortalAccessState {
 }
 
 export const portalAccess = (clientId: string) => api<PortalAccessState>('auth', `/clients/${clientId}/portal-access`).then(({ data }) => data)
-/** Gives access, or sends the link again: the earlier one stops working. */
 export const givePortalAccess = (clientId: string) => api('auth', `/clients/${clientId}/portal-access`, { method: 'POST' })
-/** Ends it: their sessions stop renewing, and a new access needs a new link and password (013 US5). */
 export const withdrawPortalAccess = (clientId: string) => api('auth', `/clients/${clientId}/portal-access`, { method: 'DELETE' })

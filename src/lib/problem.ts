@@ -1,4 +1,3 @@
-/** A field a service named in its refusal. */
 export interface FieldProblem {
   field: string
   message?: string
@@ -14,23 +13,13 @@ interface RefusalInit {
   extensions?: Record<string, unknown>
 }
 
-/**
- * What a service (or the network) answered instead of the data: RFC 9457 problem details plus
- * `correlationId` and `errors[]` (001 contracts README, "Error shape").
- *
- * Status 0 is the client's own: `type` `unreachable` (a read that got no answer), `no-answer` (a write
- * that got none: it may or may not have been saved) or `reauth-needed` (the session could not be renewed).
- */
 export class Refusal extends Error {
   readonly status: number
-  /** The last segment of the problem `type` URL: `plan-archived`, `invalid-code`. */
   readonly type?: string
   readonly title?: string
-  /** The service's own words, in English: matched, never shown. */
   readonly detail?: string
   readonly errors: FieldProblem[]
   readonly correlationId?: string
-  /** The problem's other members, as the service sent them: `endsAt` of `membership-still-active`. */
   readonly extensions: Record<string, unknown>
 
   constructor(init: RefusalInit) {
@@ -48,7 +37,6 @@ export class Refusal extends Error {
 
 const text = (value: unknown) => (typeof value === 'string' && value !== '' ? value : undefined)
 
-/** Services shape a field error as `{ field, message? }` (Nest), `"field: message"` (Spring) or a bare name (Catalog's `fields`). */
 function fieldProblem(item: unknown): FieldProblem | null {
   if (typeof item === 'string') {
     const at = item.indexOf(':')
@@ -61,7 +49,6 @@ function fieldProblem(item: unknown): FieldProblem | null {
   return null
 }
 
-/** Any body becomes a `Refusal`; one that is not a problem keeps only the status. */
 export function parseProblem(status: number, body: unknown): Refusal {
   if (!body || typeof body !== 'object') return new Refusal({ status })
   const problem = body as Record<string, unknown>

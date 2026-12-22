@@ -3,9 +3,6 @@ import { WRITE_MESSAGES as WRITE_MESSAGES_BASE } from './messages'
 import { addDays } from '@/lib/format'
 import type { Page } from '@/lib/useMorePages'
 
-// Scheduling: activities, sessions and series. Times are the gym's local time and are
-// shown from the local fields as they come. Each record is versioned; its ETag is the If-Match of the next write.
-
 export type ActivityKind = 'FREE' | 'INCLUDED'
 
 export const KINDS: Record<ActivityKind, string> = { FREE: 'Libre', INCLUDED: 'Incluida en planes' }
@@ -90,7 +87,6 @@ export const setActivityArchived = (id: string, archived: boolean, ifMatch: stri
 
 export const sessions = async (filters: { from: string; to: string; branchId?: string; activityId?: string; leaderStaffId?: string; cursor?: string }) =>
   (await api<Page<Session>>('scheduling', `/sessions${query({ ...filters, limit: '500' })}`)).data
-/** Sessions ahead whose leader was deactivated: soonest first. */
 export const leaderlessSessions = async (cursor?: string) =>
   (await api<Page<Session>>('scheduling', `/sessions${query({ leaderInactive: 'true', cursor, limit: '100' })}`)).data
 export const schedulingSettings = () => api<{ bookingHorizonDays: number }>('scheduling', '/scheduling/settings')
@@ -100,7 +96,6 @@ export const scheduleSession = async (body: SessionFields) => (await api<Session
 export const createSeries = async (body: SeriesFields) =>
   (await api<{ series: { seriesId: string }; generated: number; warnings: Warning[] }>('scheduling', '/series', { body })).data
 
-/** The Monday of `date`'s week. */
 export function mondayOf(date: string): string {
   const day = new Date(`${date}T00:00:00Z`).getUTCDay()
   return addDays(date, -((day + 6) % 7))
@@ -138,7 +133,6 @@ export const cancelForClient = (bookingId: string) => api('scheduling', `/bookin
 export const clientBookings = async (clientId: string, scope: 'upcoming' | 'past') =>
   (await api<{ items: ClientBooking[] }>('scheduling', `/clients/${clientId}/bookings?scope=${scope}`)).data.items
 
-/** The booking refusals (contracts/client-api.md), as the front desk reads them. */
 export const BOOKING_MESSAGES = {
   types: {
     'client-inactive': 'El cliente está inactivo.',
@@ -180,7 +174,6 @@ export const changeSeries = async (id: string, body: SeriesChange, ifMatch: stri
   (await api<{ series: SeriesRecord; updated: number; cancelled: number; generated: number; warnings: Warning[] }>('scheduling', `/series/${id}/change`, { body, ifMatch })).data
 export const endSeries = (id: string, lastDate: string, ifMatch: string) => api('scheduling', `/series/${id}/end`, { body: { lastDate }, ifMatch })
 
-/** Change and cancel refusals (contracts/staff-api.md, US5). */
 export const CHANGE_MESSAGES = {
   ...WRITE_MESSAGES_BASE,
   types: {

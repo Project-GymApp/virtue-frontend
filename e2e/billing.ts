@@ -2,9 +2,6 @@ import { randomUUID } from 'node:crypto'
 import { expect, type APIRequestContext } from '@playwright/test'
 import { ownerApi } from './platform.ts'
 
-// What a sales walk sets up through the owner's API. The gym needs "Sede Norte"
-// selling "Mensual", an enrollment fee, ENERO10 running and "Efectivo" active.
-
 type Call = Awaited<ReturnType<typeof ownerApi>>
 
 export async function billing(request: APIRequestContext) {
@@ -25,7 +22,6 @@ function helpers(call: Call, norte: string, cash: string) {
   const key = () => ({ 'Idempotency-Key': randomUUID() })
 
   return {
-    /** A client no earlier run registered, with the gym's required field. */
     async newClient() {
       const tag = randomUUID().replace(/\D/g, '').slice(0, 7).padEnd(7, '3')
       const document = `5${tag}${Date.now() % 100}`
@@ -51,7 +47,6 @@ function helpers(call: Call, norte: string, cash: string) {
       const { etag } = await call<{ etag: string }>('GET', `/billing/api/v1/memberships/${membershipId}`)
       await call('POST', `/billing/api/v1/memberships/${membershipId}/end`, { reason: 'e2e' }, { 'If-Match': etag })
     },
-    /** Every payment recorded for the client: what "exactly one" counts. */
     async paymentsOf(clientId: string) {
       return (await call<{ items: { paymentId: string; amount: number; receiptNumber: number }[] }>('GET', `/billing/api/v1/payments?clientId=${clientId}`)).items
     },

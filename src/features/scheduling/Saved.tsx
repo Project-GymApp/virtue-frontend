@@ -1,7 +1,6 @@
 import { Link } from 'react-router'
 import { dayLabel, type Warning } from './api'
 
-/** What was saved, and the leader's other sessions at the same time (FR-006a): nothing was refused. */
 export function Saved({ title, week, warnings }: { title: string; week: string; warnings: Warning[] }) {
   const overlaps = warnings.flatMap((w) => w.sessions)
   return (

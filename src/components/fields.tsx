@@ -7,7 +7,6 @@ interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string
   hint?: string
   error?: string
-  /** Beside the label, on its right: a link such as "¿La olvidaste?". */
   aside?: ReactNode
 }
 
@@ -39,7 +38,6 @@ function Frame({ fieldId, label, hint, error, aside, children }: { fieldId: stri
   )
 }
 
-/** A labelled input; a refusal naming it shows under it and the input points at it. */
 export function TextField({ label, hint, error, aside, id, className, ...input }: FieldProps) {
   const { fieldId, describedBy } = useIds(input.name, id, hint, error)
   return (
@@ -49,7 +47,6 @@ export function TextField({ label, hint, error, aside, id, className, ...input }
   )
 }
 
-/** A password with a "Mostrar" switch, so a long one can be checked before sending. */
 export function PasswordField({ label, hint, error, aside, id, className, ...input }: Omit<FieldProps, 'type'>) {
   const { fieldId, describedBy } = useIds(input.name, id, hint, error)
   const [shown, setShown] = useState(false)
@@ -83,7 +80,6 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   label: string
   hint?: string
   error?: string
-  /** [value, label] pairs; the first may be an empty value meaning "none". */
   options: readonly (readonly [string, string])[]
 }
 
@@ -125,7 +121,6 @@ export function TextAreaField({ label, hint, error, id, className, ...area }: Te
   )
 }
 
-/** A yes/no choice, its label beside the box. */
 export function CheckboxField({ label, hint, id, ...input }: Omit<FieldProps, 'type' | 'error' | 'aside'>) {
   const fieldId = id ?? `campo-${input.name}`
   return (
@@ -145,7 +140,6 @@ export function CheckboxField({ label, hint, id, ...input }: Omit<FieldProps, 't
   )
 }
 
-/** A refusal about the whole form, above its button. */
 export function FormMessage({ message }: { message?: string }) {
   if (!message) return null
   return (

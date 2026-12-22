@@ -1,20 +1,16 @@
 import { api } from '@/lib/api'
 
-// Reporting: the dashboard, four reports and their exports.
-
 export interface Amount {
   currency: string
   total: number
 }
 
 type Scope = 'branch' | 'gym'
-/** A card the session may see: `available: false` carries no value - never shown as 0. */
 type Card<T> = ({ available: true } & T & { scope: Scope }) | { available: false; scope: Scope }
 
 export interface Dashboard {
   period: { from: string; to: string; timezone: string }
   branchId: string | null
-  /** A card the session may not see is absent. */
   cards: Partial<{
     activeClients: Card<{ value: number }>
     endingSoon: Card<{ items: { clientId: string; clientName: string | null; membershipId: string; endsAt: string }[] }>
@@ -81,7 +77,6 @@ export interface BranchLine {
 export interface Report<Row> {
   rows: Row[]
   nextCursor?: string | null
-  /** False when People could not answer: identifiers stand in for names. */
   namesAvailable?: boolean
   period: { from: string; to: string; timezone: string } | null
   totals?: { all: Amount[]; byMethod?: (Amount & { key: string })[] }

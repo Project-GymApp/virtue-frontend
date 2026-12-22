@@ -1,6 +1,5 @@
 import type { SitePath } from './pages'
 
-/** What a search engine and a shared link show of each page (FR-006). */
 export const HEAD: Record<SitePath, { title: string; description: string }> = {
   '/': {
     title: 'Virtue: el sistema para llevar tu gimnasio',

@@ -10,9 +10,6 @@ import { When } from '../values'
 import { findGyms, type Filters, type GymPage, type GymRow, type GymStatus } from './api'
 import { CAUSE, PERIOD, STATUS } from './words'
 
-// `/gimnasios`: every gym, newest first. The search and the filters live in the address, so a list can be
-// kept or shared; a gym's name is public.
-
 const BY_STATUS: Record<string, GymStatus> = { activos: 'ACTIVE', suspendidos: 'SUSPENDED', preparacion: 'PROVISIONING' }
 const SEARCH_DELAY_MS = 250
 
@@ -71,7 +68,6 @@ export function Component() {
   const { rows, loadMore, loading } = useMorePages(page ?? NONE, async (cursor) => (await findGyms(filters, { cursor, planGyms: page?.planGyms })) ?? NONE)
   const filtered = Boolean(filters.text || filters.status || filters.planId)
 
-  // An empty field is no filter: nothing in the address.
   const apply = () => {
     if (!form.current) return
     const chosen = new FormData(form.current)
@@ -127,7 +123,6 @@ export function Component() {
             Plan
             <select name="plan" defaultValue={params.get('plan') ?? ''} onChange={apply} className={`${select} max-w-64`}>
               <option value="">Todos</option>
-              {/* The list of plans did not come: the one filtered by keeps its place. */}
               {!plans && filters.planId && <option value={filters.planId}>El plan elegido</option>}
               {plans?.map(({ id, name }) => (
                 <option key={id} value={id}>

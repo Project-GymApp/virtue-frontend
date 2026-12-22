@@ -3,9 +3,6 @@ import { resolve } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
-// The walk runs against the running platform: a gym signed up and confirmed,
-// its owner's ACTIVATION email in the mail catcher's file.
-
 export const GYM = process.env.E2E_GYM ?? 'norte'
 export const OWNER_EMAIL = process.env.E2E_EMAIL ?? ''
 export const PASSWORD = process.env.E2E_PASSWORD ?? 'una frase larga de prueba'
@@ -30,7 +27,6 @@ const recipients = (mail: Mail) => (Array.isArray(mail.to) ? mail.to : [mail.to]
 
 export const mailsTo = (email: string) => mails().filter((mail) => recipients(mail).includes(email))
 
-/** The newest set-password link sent to this address, as a path of the client. */
 export function latestSetPasswordLink(email: string): string | undefined {
   for (const mail of mailsTo(email).reverse()) {
     const match = /https?:\/\/[^\s"'<>]+\/set-password\?c=[^\s"'<>&]+/.exec(`${mail.html ?? ''} ${mail.text ?? ''}`)
@@ -39,7 +35,6 @@ export function latestSetPasswordLink(email: string): string | undefined {
   return undefined
 }
 
-/** Leaves the browser as if nobody had signed in: choosing a password goes in by itself (015), and the walks sign in on their own. */
 export async function forget(page: Page) {
   await expect(page.getByRole('main')).toBeVisible()
   await page.evaluate(() => [window.sessionStorage, window.localStorage].forEach((storage) => storage.clear()))
@@ -52,17 +47,15 @@ export async function signIn(page: Page, email = OWNER_EMAIL, password = PASSWOR
   await page.getByRole('button', { name: 'Entrar' }).click()
 }
 
-/** Signed in and in the shell: a page opened before that would cut the sign-in off. */
 export async function signedIn(page: Page, email = OWNER_EMAIL, password = PASSWORD) {
   await signIn(page, email, password)
   await expect(page).not.toHaveURL(/\/g\//)
 }
 
-/** The side bar, or under 768 px the menu it lives in, opened. */
 export async function navigation(page: Page) {
   const menuButton = page.getByRole('button', { name: 'Abrir menú' })
   const nav = page.getByRole('navigation', { name: 'Principal' }).locator('visible=true')
-  await expect(menuButton.or(nav).first()).toBeVisible() // the shell is on screen, one way or the other
+  await expect(menuButton.or(nav).first()).toBeVisible()
   if (await menuButton.isVisible()) await menuButton.click()
   await expect(nav).toBeVisible()
   return nav
@@ -74,7 +67,6 @@ export async function refusalText(page: Page) {
   return alert.innerText()
 }
 
-/** The owner's calls to the platform through the dev server's proxy, for what a walk needs set up. */
 export async function ownerApi(request: APIRequestContext) {
   const session = await request.post('/auth/api/v1/auth/sign-in', { data: { tenantSlug: GYM, email: OWNER_EMAIL, password: PASSWORD } })
   expect(session.ok(), await session.text()).toBe(true)
@@ -84,17 +76,12 @@ export async function ownerApi(request: APIRequestContext) {
     expect(response.ok(), `${method} ${path}: ${response.status()} ${await response.text()}`).toBe(true)
     if (response.status() === 204 || response.status() === 202) return undefined as T
     const body = await response.json()
-    // A versioned record's ETag rides along, for the If-Match of its next write.
     return (response.headers().etag ? { ...body, etag: response.headers().etag } : body) as T
   }
 }
 
-/**
- * A new employee of the gym with a new role holding `permissions`, password chosen through the
- * activation email like a person would. Returns what the walk needs to sign in and change the role.
- */
 export async function employeeWith(request: APIRequestContext, page: Page, permissions: string[]) {
-  test.slow() // the activation email and a password set through it, before the walk itself
+  test.slow()
   const call = await ownerApi(request)
   const tag = randomUUID().slice(0, 8)
   const email = `e2e-${tag}@example.test`

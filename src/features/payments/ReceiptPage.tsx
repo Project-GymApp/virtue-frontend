@@ -4,9 +4,6 @@ import { Button } from '@/components/ui/button'
 import { DateText, Money } from '@/components/values'
 import { receipt } from '@/features/sales/api'
 
-// `/pagos/:paymentId/recibo`: the receipt as Billing keeps it - the same figures every
-// time it is opened or reprinted. On paper only the ticket prints, as an 80 mm column.
-
 export async function loader({ params }: LoaderFunctionArgs) {
   return { receipt: await receipt(params.paymentId ?? '') }
 }
@@ -45,7 +42,6 @@ export function Component() {
         </dl>
         <dl className="flex flex-col gap-1.5 border-t border-dashed border-line pt-3">
           {r.lines.map((line, index) => (
-            // Lines have no id of their own; their order is the receipt's.
             // eslint-disable-next-line react/no-array-index-key
             <Row key={index} label={line.description}>
               <Money amount={line.amount} currency={r.currency} />

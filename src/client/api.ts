@@ -1,8 +1,6 @@
 import { api } from '@/lib/api'
 import type { Page } from '@/lib/useMorePages'
 
-// The client's own data (013 contracts/client-api.md): every route takes the client from the session.
-
 export interface Membership {
   membershipId: string
   origin: 'ENROLLMENT' | 'RENEWAL'
@@ -54,8 +52,6 @@ export const myMemberships = async () => (await api<{ items: Membership[] }>('bi
 export const myPayments = async (cursor?: string) =>
   (await api<Page<Payment>>('billing', `/me/payments${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`)).data
 export const myProfile = async () => (await api<Profile>('people', '/me/profile')).data
-
-// Scheduling (014): the timetable within the booking horizon, booking and cancelling a place.
 
 export interface Notice {
   type: 'membership-ends-before-session'

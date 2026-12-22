@@ -9,7 +9,6 @@ export interface Entry {
   when: string
 }
 
-/** What happened to something, newest first. */
 export function History({ entries }: { entries: Entry[] }) {
   if (entries.length === 0) return <p className="text-muted-ink">Todavía no hay cambios.</p>
   return (

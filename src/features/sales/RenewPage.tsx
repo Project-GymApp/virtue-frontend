@@ -3,8 +3,6 @@ import { PageHeader } from '@/components/page'
 import { SaleForm } from './SaleForm'
 import { saleLoader } from './saleLoader'
 
-// `/clientes/:clientId/renovar`.
-
 export const loader = saleLoader
 
 export function Component() {
@@ -16,7 +14,6 @@ export function Component() {
         <Link to={`/clientes/${client.clientId}`}>{name}</Link> / Renovar membresía
       </nav>
       <PageHeader title="Renovar membresía" />
-      {/* A new branch is a new sale: nothing chosen at the last one carries over. */}
       <SaleForm key={branchId} kind="RENEWAL" client={client} branchId={branchId} plans={plans} methods={methods} />
     </>
   )

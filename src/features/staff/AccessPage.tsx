@@ -11,10 +11,6 @@ import { getSession } from '@/session/session'
 import { assignRole, authorization, getEmployee, giveAccess, grantPermission, type Access } from './api'
 import { EmployeeHeader } from './EmployeeHeader'
 
-// `/personal/:staffId/acceso`: what an employee may do and where each
-// permission comes from, their roles and direct permissions, and whether they can sign in yet — only
-// as far as Auth reports it. Changes reach a signed-in employee at their next renewal (≤ 10 minutes).
-
 export async function loader({ params }: LoaderFunctionArgs) {
   const id = params.staffId ?? ''
   const mayReadRoles = can({ all: ['roles.read'] }, getSession().claims?.perms ?? [])
@@ -41,7 +37,6 @@ export async function action({ request, params }: ActionFunctionArgs): Promise<O
     switch (intent) {
       case 'access': {
         const employee = await getEmployee(id)
-        // Auth sends the email to the address People holds, and greets them by People's name (contract).
         return giveAccess(id, employee.email ?? '', `${employee.firstName} ${employee.lastName}`)
       }
       case 'addRole':

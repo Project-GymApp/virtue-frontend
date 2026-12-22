@@ -2,9 +2,6 @@ import { expect, test, type Page } from '@playwright/test'
 import { billing } from './billing.ts'
 import { OWNER_EMAIL, signIn } from './platform.ts'
 
-// The dashboard's cards, a card whose source is down, and a report
-// exported and downloaded.
-
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
 
 async function open(page: Page, path: string) {
@@ -15,7 +12,6 @@ async function open(page: Page, path: string) {
 
 const card = (page: Page, name: string) => page.getByRole('region', { name })
 
-/** The dashboard as Reporting answers it, changed by `edit` (a source down, no cards). */
 async function dashboardAs(page: Page, edit: (cards: Record<string, unknown>) => Record<string, unknown>) {
   await page.route('**/reporting/api/v1/dashboard**', async (route) => {
     const response = await route.fetch()
@@ -75,7 +71,7 @@ test('quickstart §5.3, US5-3: a report exported to Excel is made in the backgro
   const newest = page.getByRole('row').nth(1).or(page.getByRole('list', { name: 'Exportaciones' }).getByRole('listitem').first())
   await expect(newest).toContainText('Pagos · Excel')
   await expect(newest).toContainText(/Pendiente|Generando/)
-  await expect(newest).toContainText('Lista', { timeout: 30_000 }) // read again every 3 s, by itself
+  await expect(newest).toContainText('Lista', { timeout: 30_000 })
 
   const download = page.waitForEvent('download')
   await newest.getByRole('button', { name: 'Descargar' }).click()

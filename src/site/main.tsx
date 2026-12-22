@@ -16,6 +16,5 @@ const app = (
   </StrictMode>
 )
 
-// The built pages already hold their text; the dev server's one is empty.
 if (root.firstElementChild) hydrateRoot(root, app)
 else createRoot(root).render(app)

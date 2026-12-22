@@ -8,7 +8,6 @@ export const STATE: Record<State, readonly ['positive' | 'warning' | 'refusal' |
   LAPSED: ['neutral', 'Venció sin confirmar'],
 }
 
-/** What there is to do, in order, by the step already finished. */
 export const STEPS: readonly (readonly [Step, string])[] = [
   ['NONE', 'Crear el gimnasio'],
   ['TENANT_CREATED', 'Crear a su dueño'],
@@ -24,7 +23,6 @@ export const REASON: Record<Reason, string> = {
   REFUSED: 'El servicio de este paso lo rechazó. El motivo exacto está en sus registros técnicos.',
 }
 
-/** Why it stopped, or null while it goes on. */
 export function why({ failureReason, stuck }: Pick<Signup, 'failureReason' | 'stuck'>): string | null {
   if (failureReason) return REASON[failureReason]
   return stuck ? 'Lleva mucho tiempo sin avanzar: el servicio de este paso no responde. Virtue sigue intentando por su cuenta.' : null

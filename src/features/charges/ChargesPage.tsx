@@ -13,9 +13,6 @@ import { formRefusal } from '@/lib/forms'
 import { Refusal } from '@/lib/problem'
 import { useMorePages } from '@/lib/useMorePages'
 
-// `/cobros`: outstanding charges, overdue first; each one collected from the client's
-// "Cobrar" or voided with a reason.
-
 export async function loader({ request }: LoaderFunctionArgs) {
   const overdueOnly = new URL(request.url).searchParams.get('vencidos') === 'si'
   return { overdueOnly, page: await charges({ overdueOnly }).then(withClientNames) }

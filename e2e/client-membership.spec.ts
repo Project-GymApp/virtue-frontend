@@ -2,9 +2,6 @@ import { expect, test } from '@playwright/test'
 import { signedInClient } from './client.ts'
 import { OWNER_EMAIL } from './platform.ts'
 
-// 013 US2, quickstart §3: what the client sees is what the staff record says; a Billing outage is
-// shown as unavailable, never as nothing.
-
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
 
 interface Memberships {

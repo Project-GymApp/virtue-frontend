@@ -3,9 +3,6 @@ import { enrolledClient } from './client.ts'
 import { OWNER_EMAIL, signedIn } from './platform.ts'
 import { leader, sessionLedBy } from './scheduling-sessions.ts'
 
-// US7: the front desk finds a client, books them a place, sees it on the session and on the client record,
-// and gives it back.
-
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
 
 test('US7: book a client from the session page, see it on the record, cancel it', async ({ page, request }) => {

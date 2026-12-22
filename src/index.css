@@ -1,7 +1,6 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/schibsted-grotesk';
 
-/* Palette "pino y menta" and the rules around it: DESIGN.md. */
 :root {
   --pine: #1e5b4b;
   --pine-hover: #174a3d;
@@ -9,7 +8,6 @@
   --mint-light: #a7e9c9;
   --on-pine: #c3dbd1;
   --progress: #34b27d;
-  /* Shades of the pine side bar: hover, active entry, borders and the sunken search field. */
   --pine-hover-surface: #245f50;
   --pine-raised: #2b6e5b;
   --pine-line: #2f6f5d;
@@ -31,7 +29,6 @@
   --skeleton: #e3ece7;
   --skeleton-shine: #f2f7f4;
 
-  /* The names shadcn components read. */
   --background: var(--ground);
   --foreground: var(--ink);
   --card: var(--surface);
@@ -103,7 +100,6 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* 13 / 14 / 15 / 17 / 20 / 26 / 32 px. */
   --text-xs: 0.8125rem;
   --text-sm: 0.875rem;
   --text-base: 0.9375rem;
@@ -144,7 +140,6 @@
   a:hover {
     color: var(--ink);
   }
-  /* A link inside text is told apart by more than its colour (WCAG 1.4.1). */
   :where(p, nav[aria-label='Ruta']) > a {
     text-decoration: underline;
     text-underline-offset: 0.2em;
@@ -153,13 +148,11 @@
     outline: 2px solid var(--pine);
     outline-offset: 2px;
   }
-  /* On pine, the ring is mint: pine on pine would not show. */
   .on-pine :focus-visible {
     outline-color: var(--mint);
   }
 }
 
-/* Native <dialog>: no script-injected styles, so the strict CSP holds. */
 dialog::backdrop {
   background: rgb(14 28 23 / 0.45);
 }
@@ -168,7 +161,6 @@ dialog::backdrop {
   font-variant-numeric: tabular-nums;
 }
 
-/* The mark is the loader: its leaves open and close. */
 @keyframes sway-left {
   0%,
   100% {

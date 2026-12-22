@@ -1,7 +1,6 @@
 import { TextAreaField, TextField } from '@/components/fields'
 import type { PaymentMethod } from './api'
 
-/** How it is paid: the gym's active methods, a reference and notes. The amount is never typed. */
 export function PaymentFields({ methods, error }: { methods: PaymentMethod[]; error?: string }) {
   return (
     <>

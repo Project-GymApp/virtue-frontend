@@ -7,13 +7,10 @@ import { findClients, personFields, registerClient, type ClientSummary } from '.
 import { ClientForm } from './ClientForm'
 import { fieldRefusal, formValues, newClientBody } from './form'
 
-// `/clientes/nuevo`.
-
 export const loader = async () => ({ fields: await personFields() })
 
 type Result = FormRefusal & { existing?: Pick<ClientSummary, 'clientId' | 'displayName'> }
 
-/** The client People says is already registered: by the document typed, else by the email. */
 async function existingClient(document: string, email: string) {
   for (const text of [document, email].filter(Boolean)) {
     const found = (await findClients({ text }).catch(() => null))?.items[0]
@@ -36,7 +33,6 @@ export async function action({ request }: ActionFunctionArgs): Promise<Result | 
         : { fields: { documentNumber: 'Ya hay un cliente con este documento o este correo.' } }
     }
     if (error instanceof Refusal && error.status === 422) {
-      // A gym field may have been switched off meanwhile: the list reloads, what was typed stays.
       return fieldRefusal(error.detail, fields) ?? { fields: {}, form: 'Los campos del gimnasio cambiaron mientras registrabas. Revisa el formulario y vuelve a guardar.' }
     }
     return refusedOr(error, { fields: { email: 'Escribe un correo válido.' } })

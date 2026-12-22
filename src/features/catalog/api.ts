@@ -1,8 +1,6 @@
 import { api } from '@/lib/api'
 import type { Page } from '@/lib/useMorePages'
 
-// Catalog: plans and promotions. Each record is versioned; its ETag is the If-Match of the next write.
-
 export type DurationUnit = 'DAY' | 'WEEK' | 'MONTH' | 'YEAR'
 
 export const UNITS: Record<DurationUnit, readonly [string, string]> = { DAY: ['día', 'días'], WEEK: ['semana', 'semanas'], MONTH: ['mes', 'meses'], YEAR: ['año', 'años'] }
@@ -18,12 +16,10 @@ export interface Plan {
   basePrice: number
   status: 'ACTIVE' | 'ARCHIVED'
   branchIds: string[]
-  /** Activities of Scheduling the plan includes. */
   includedActivityIds: string[]
 }
 
 export type PlanFields = Pick<Plan, 'name' | 'description' | 'durationValue' | 'durationUnit' | 'basePrice' | 'branchIds'> & {
-  /** Left out when the list could not be shown, so a save never changes it unseen. */
   includedActivityIds?: string[]
 }
 

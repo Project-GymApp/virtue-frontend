@@ -1,6 +1,5 @@
 import { encode } from 'uqr'
 
-/** One path of squares: no markup from a string and no inline style, as the content policy asks. */
 export function QrCode({ text, label }: { text: string; label: string }) {
   const { data, size } = encode(text, { border: 4 })
   const path = data.flatMap((row, y) => row.flatMap((dark, x) => (dark ? [`M${x} ${y}h1v1h-1z`] : []))).join('')

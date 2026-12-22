@@ -6,9 +6,6 @@ import { loadGymContext, useShellData } from '@/shell/gymContext'
 import { SchedulingTabs } from './SchedulingTabs'
 import { activities, addDays, dayLabel, mondayOf, sessions, todayIn, type Session } from './api'
 
-// `/horario`: one week of sessions, Monday to Sunday, by day. Filters by branch, activity and leader;
-// booked and free places; a leader's overlapping sessions and a deactivated leader are marked.
-
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url)
   const today = todayIn((await loadGymContext()).timezone)

@@ -4,7 +4,6 @@ import { Action } from '@/components/Action'
 import { refusalOf, type Outcome } from '@/lib/forms'
 import type { Needs } from '@/session/can'
 
-/** One operation on one row (deactivate, reactivate), posted to the screen's action; a refusal shows beside it. */
 export function RowOperation({ values, needs, children }: { values: Record<string, string>; needs?: Needs; children: ReactNode }) {
   const fetcher = useFetcher<Outcome>()
   const busy = fetcher.state !== 'idle'

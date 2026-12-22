@@ -9,9 +9,6 @@ import { book, myTimetable, type ClassSession, type Notice, type Reason } from '
 import { dayLabel } from '@/lib/format'
 import { RenewalNotice } from './ClassParts'
 
-// `/mi/horario`: the classes the client may book, from now to the gym's booking horizon, at the
-// branches the membership authorizes. Booking is two taps: "Reservar", then "Confirmar".
-
 export async function loader({ request }: LoaderFunctionArgs) {
   const branchId = new URL(request.url).searchParams.get('sede') ?? undefined
   return { branchId, timetable: await myTimetable(branchId) }

@@ -2,9 +2,6 @@ import { expect, test, type Page } from '@playwright/test'
 import { billing } from './billing.ts'
 import { OWNER_EMAIL, signIn } from './platform.ts'
 
-// Each service down in turn. The part that reads it says it is unavailable - never a 0 or an
-// empty list - and the rest of the client keeps working.
-
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
 
 const down = (page: Page, service: string) => page.route(`**/${service}/api/v1/**`, (route) => route.abort('connectionrefused'))

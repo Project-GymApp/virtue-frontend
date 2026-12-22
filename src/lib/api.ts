@@ -7,21 +7,12 @@ export type Service = 'organization' | 'people' | 'auth' | 'catalog' | 'billing'
 export interface ApiInit {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
-  /** Sale attempts only: one key per attempt. */
   idempotencyKey?: string
-  /** The `ETag` the screen's loader read. */
   ifMatch?: string
   signal?: AbortSignal
-  /** False for Auth's sign-in family, which precedes a session. */
   session?: boolean
-  /**
-   * False where a `401` answers the request itself, not the session: changing one's own password
-   * with a wrong current one. The token is fresh anyway: it is renewed a minute before it expires.
-   */
   renew?: boolean
-  /** A file, not JSON: `data` is its Blob and `filename` the name `Content-Disposition` gives. */
   file?: boolean
-  /** `no-cache`: past the browser's copy, when this client knows the answer changed. */
   cache?: RequestCache
 }
 
@@ -31,10 +22,6 @@ export interface ApiResult<T> {
   filename?: string
 }
 
-/**
- * Calls `/{service}/api/v1{path}` on this origin. A `401` renews the session
- * once and repeats the call once; still refused, it waits for re-authentication. Anything but 2xx throws a `Refusal`.
- */
 export async function api<T = unknown>(service: Service, path: string, init: ApiInit = {}): Promise<ApiResult<T>> {
   const method = init.method ?? (init.body === undefined ? 'GET' : 'POST')
   const withSession = init.session ?? true
@@ -53,7 +40,6 @@ export async function api<T = unknown>(service: Service, path: string, init: Api
 
   let response = await reach()
   if (response.status === 401 && withSession && init.renew !== false) {
-    // Another call may have renewed while this one was out: then just repeat it.
     const renewed = getSession().accessToken !== sentToken || (await renew())
     if (renewed) response = await reach()
     if (response.status === 401) {

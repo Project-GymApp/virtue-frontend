@@ -5,7 +5,6 @@ import { useCan } from '@/session/can'
 import { useShellData } from '@/shell/gymContext'
 import type { Employee } from './api'
 
-/** The top of an employee's two views: who they are, and links between their data and their access. */
 export function EmployeeHeader({ employee, current }: { employee: Employee; current: string }) {
   const { branches } = useShellData()
   const allowed = useCan()

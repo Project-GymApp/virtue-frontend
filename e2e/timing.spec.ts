@@ -2,10 +2,6 @@ import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import { GYM, OWNER_EMAIL, PASSWORD, signIn } from './platform.ts'
 
-// Timings on the built client (`built` project): registering and enrolling, searching, and the first
-// screen after sign-in. Run on demand with E2E_TIMING=1; each prints its figure. The search needs a gym
-// of 10 000 clients; the sign-in throttles the CPU 4× and the network to slow 4G (150 ms, 1.6 Mbit/s down).
-
 test.skip(!OWNER_EMAIL || !process.env.E2E_TIMING, 'E2E_TIMING=1 and E2E_EMAIL measure')
 test.beforeEach(({ browserName }, info) => test.skip(info.project.name !== 'built' || browserName !== 'chromium', 'the built client, on Chromium'))
 
@@ -74,7 +70,6 @@ test('SC-001: register a client and enroll them with a payment (a machine walk)'
   await page.getByLabel('Tipo de sangre (obligatorio)').selectOption('O+')
   await page.getByRole('button', { name: 'Registrar cliente' }).click()
   await page.getByRole('link', { name: 'Inscribir' }).click()
-  // A branch reloads the plans it sells, then shows itself chosen.
   await page.getByRole('radio', { name: 'Sede Norte' }).click()
   await expect(page.getByRole('radio', { name: 'Sede Norte' })).toBeChecked()
   await page.getByRole('radio', { name: /^Mensual/ }).check()

@@ -14,8 +14,6 @@ import { SiteFrame } from './SiteFrame'
 import { PRIVACY, TERMS } from './texts'
 import { useOptions } from './useOptions'
 
-// `/registro`: 010's sign-up form. A refusal shows beside what caused it and nothing written is lost (FR-010).
-
 type Errors = Record<string, string>
 type Availability = 'none' | 'malformed' | 'checking' | 'free' | 'taken' | 'unknown'
 
@@ -31,7 +29,6 @@ const REQUIRED: Record<string, string> = {
 const CODE_RULE = 'Usa entre 3 y 40 letras, números o guiones; sin espacios ni tildes.'
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-/** Whether the code can be used, asked 400 ms after the last key. "No pudimos comprobarlo" is never "disponible". */
 function useAvailability(slug: string): Availability {
   const [answer, setAnswer] = useState<{ slug: string; is: Availability }>({ slug: '', is: 'none' })
   const askable = SHORT_CODE.test(slug)
@@ -105,7 +102,6 @@ function PlanChoice({ plans, chosen, period, error, onPlan, onPeriod }: { plans:
   )
 }
 
-/** A text to accept: an explicit act, never ticked beforehand (FR-008). */
 function Accept({ name, href, label, ticked, error, onTick }: { name: string; href: string; label: string; ticked: boolean; error?: string; onTick: (ticked: boolean) => void }) {
   return (
     <div className="flex flex-col gap-1.5">
@@ -136,7 +132,6 @@ function SignupForm({ options, draft, readAgain, onSent }: { options: SignupOpti
   const [slug, setSlug] = useState(draft.slug ?? '')
   const written = useRef(Boolean(draft.slug))
   const availability = useAvailability(slug)
-  // The only plan needs no choosing; one withdrawn since is no longer chosen.
   const chosen = options.plans.length === 1 ? options.plans[0].id : options.plans.some((plan) => plan.id === planId) ? planId : ''
 
   const slugError = availability === 'taken' ? 'Ese código no está disponible. Prueba otro.' : (errors.slug || (availability === 'malformed' ? CODE_RULE : undefined))
@@ -220,7 +215,6 @@ function SignupForm({ options, draft, readAgain, onSent }: { options: SignupOpti
     }
   }
 
-  /** The page again with the texts published now, and everything written still in it. */
   function reloadTexts() {
     const data = new FormData(form.current ?? undefined)
     keepDraft({ ...Object.fromEntries([...data].map(([name, value]) => [name, String(value)])), slug, planId: chosen, period })
@@ -335,7 +329,6 @@ function SignupForm({ options, draft, readAgain, onSent }: { options: SignupOpti
   )
 }
 
-/** The plan and period a card of the site chose: `?plan=…&periodo=YEARLY`. */
 function chosenInAddress(): Draft {
   const query = new URLSearchParams(location.search)
   return { planId: query.get('plan') ?? '', period: query.get('periodo') === 'YEARLY' ? 'YEARLY' : 'MONTHLY' }
@@ -344,7 +337,6 @@ function chosenInAddress(): Draft {
 function Form({ onSent }: { onSent: (sent: Sent) => void }) {
   const { options, read } = useOptions()
   const [draft] = useState(() => takeDraft() ?? chosenInAddress())
-  // While the plans are read again the form stays, with what is written in it.
   const [last, setLast] = useState<SignupOptions>()
   if (options.status === 'ready' && options !== last) setLast(options)
 
@@ -398,7 +390,6 @@ function Signup() {
 const never = () => () => {}
 
 export function SignupPage() {
-  // The built page is written without a browser: what this tab holds is known only once it runs.
   const inBrowser = useSyncExternalStore(never, () => true, () => false)
   return (
     <SiteFrame>

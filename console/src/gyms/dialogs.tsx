@@ -6,9 +6,6 @@ import type { Plan } from '../plans/api'
 import type { GymDetail, Period, Subscription } from './api'
 import { PERIOD } from './words'
 
-// Each says what will happen before it happens; suspending also asks for the gym's short code (015 FR-030).
-
-/** With what was done, when it was. */
 type Close = (said?: string) => void
 
 export function SuspendDialog({ gym, onClose }: { gym: GymDetail; onClose: Close }) {
@@ -73,9 +70,7 @@ interface PlanDialogProps {
   onClose: Close
 }
 
-/** Attaching, moving and restoring choose the same two things: a plan and how often it is paid. */
 export function PlanDialog({ intent, gym, subscription, plans, onClose }: PlanDialogProps) {
-  // A withdrawn plan is kept by who has it, and offered to nobody else.
   const choices = plans.filter((plan) => plan.status === 'OFFERED' || plan.id === subscription?.plan.id)
   const [planId, setPlanId] = useState(subscription?.plan.id ?? choices[0]?.id ?? '')
   const [period, setPeriod] = useState<Period>(subscription?.period ?? 'MONTHLY')

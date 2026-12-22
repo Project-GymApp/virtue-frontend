@@ -1,8 +1,6 @@
 import { api } from '@/lib/api'
 import type { Page } from './api'
 
-// Membership & Billing as the client's record reads it.
-
 export interface Membership {
   membershipId: string
   origin: 'ENROLLMENT' | 'RENEWAL'

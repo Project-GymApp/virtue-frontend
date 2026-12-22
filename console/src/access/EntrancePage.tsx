@@ -5,7 +5,6 @@ import { redirectIfIn, safeReturn } from './entrance'
 
 export const loader = redirectIfIn
 
-/** `/entrar`. */
 export function Component() {
   const navigate = useNavigate()
   const [search] = useSearchParams()

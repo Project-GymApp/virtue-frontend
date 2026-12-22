@@ -11,9 +11,6 @@ import { CodeField } from './CodeField'
 import { CODE, CODE_SHAPE, endOpenSession, messages, typedCode } from './entrance'
 import { QrCode } from './QrCode'
 
-// `/acceso?c=…`, where the invitation points: choose a password and link the phone, once. The link
-// leaves the address on arrival and lives only in memory.
-
 interface Enrolment {
   name: string
   email: string
@@ -40,7 +37,6 @@ export async function loader({ request }: LoaderFunctionArgs): Promise<{ enrolme
   }
 }
 
-/** A refused password or code keeps the same key on screen: asking for it again would only spend the limit. */
 export const shouldRevalidate = ({ formMethod }: ShouldRevalidateFunctionArgs) => formMethod === undefined
 
 export async function action({ request }: ActionFunctionArgs): Promise<{ gone: true } | FormRefusal> {

@@ -4,9 +4,6 @@ import { billing } from './billing.ts'
 import { OWNER_EMAIL, signedIn } from './platform.ts'
 import { leader } from './scheduling-sessions.ts'
 
-// Quickstart §2: a plan includes Yoga; who bought it can book Yoga, and still can after the plan drops
-// it; a later sale of the plan cannot.
-
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
 
 test('quickstart §2: include an activity in a plan, sell it, drop it; the sold membership keeps it', async ({ page, request }) => {

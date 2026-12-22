@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { price } from './price'
 
-/** What the site and the sign-up show of a plan of Virtue's. */
 export interface OfferedPlan {
   name: string
   description: string
@@ -10,7 +9,6 @@ export interface OfferedPlan {
   currency: string
 }
 
-/** A plan as gyms see it, on the site and in the console's preview (015 FR-025). */
 export function PlanCard({ plan, children }: { plan: OfferedPlan; children?: ReactNode }) {
   const { monthlyPrice, yearlyPrice, currency } = plan
   const free = Number(monthlyPrice) === 0 && Number(yearlyPrice) === 0

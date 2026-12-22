@@ -6,7 +6,6 @@ export interface Plan extends OfferedPlan {
   id: string
   status: 'OFFERED' | 'WITHDRAWN'
   version: number
-  /** Gyms whose active subscription is on it. */
   gyms: number
   updatedAt: string
 }

@@ -12,11 +12,6 @@ import { useCan } from '@/session/can'
 import { useGym } from '@/shell/gymContext'
 import { cancelSubscription, changeSubscriptionPlan, getSubscription, type OfferedPlan, type Period, type Subscription } from './api'
 
-// `/ajustes/suscripcion`: the gym's plan with Virtue as the service reports it,
-// changing plan or period (at once), and cancelling with a second confirmation. No renewal date while
-// Virtue does not bill gyms. Cancelling suspends the gym; only Virtue restores it.
-
-/** `null`: the gym has no subscription yet (a gym set up by hand, waiting for Virtue). */
 export async function loader() {
   try {
     return (await getSubscription()).data

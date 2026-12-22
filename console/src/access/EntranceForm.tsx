@@ -13,12 +13,10 @@ import { CODE, CODE_SHAPE, entranceRefusal, typedCode } from './entrance'
 interface Props {
   email?: string
   onEntered: (operatorId: string) => void
-  /** Another way out, before the button. */
   children?: ReactNode
   recovery?: boolean
 }
 
-/** Email, password and code, all at once: no answer says which was wrong (015 FR-017). */
 export function EntranceForm({ email, onEntered, children, recovery }: Props) {
   const [busy, setBusy] = useState(false)
   const [refusal, setRefusal] = useState<FormRefusal>()

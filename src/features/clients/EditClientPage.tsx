@@ -11,18 +11,11 @@ import { getClient, personFields, setActive, setMainBranch, updateClient } from 
 import { ClientForm } from './ClientForm'
 import { CLIENT_FORM, LABELS, changedBody, changedSince, fieldRefusal, flat, formValues, snapshot, unflat } from './form'
 
-// `/clientes/:clientId/editar`: edit, main branch, deactivate and reactivate. Nothing is
-// written over a change someone else saved while this form was open. The form carries the version
-// it was loaded with (People's ETag), sent as `If-Match`, and the values it was loaded with: only what
-// this person changed against those is sent. On 412, someone else's changes to other fields are kept
-// and the save goes through; only a field both changed stops it, marked, for this person to decide.
-
 export async function loader({ params }: LoaderFunctionArgs) {
   const [{ data: client, etag }, fields] = await Promise.all([getClient(params.clientId ?? ''), personFields()])
   return { client, etag, fields }
 }
 
-/** `antes`: the values first loaded, kept across a refused save so the next one still diffs against them. */
 type Result = FormRefusal & { stale?: Record<string, string>; antes?: string }
 
 const SOMEONE_CHANGED = 'Otra persona lo cambió mientras editabas.'
@@ -79,7 +72,6 @@ export async function action({ request, params }: ActionFunctionArgs): Promise<R
   }
 }
 
-/** "Usar el guardado": the stored value into the form, in place of what was typed. */
 function putStored(name: string, value: string) {
   const input = document.forms.namedItem(CLIENT_FORM)?.elements.namedItem(name)
   if (input instanceof HTMLInputElement || input instanceof HTMLSelectElement || input instanceof HTMLTextAreaElement) {
@@ -138,7 +130,6 @@ export function Component() {
         refusal={result}
         submitLabel="Guardar cambios"
         cancelTo={record}
-        // What the form was first loaded with, and the version it now answers to.
         hidden={
           <>
             <input type="hidden" name="antes" value={result?.antes ?? JSON.stringify(flat(snapshot(client, fields)))} />

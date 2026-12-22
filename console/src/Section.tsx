@@ -1,6 +1,5 @@
 import { useId, type ReactNode } from 'react'
 
-/** One part of a record's page, named by its heading. */
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   const id = useId()
   return (
@@ -26,5 +25,4 @@ export function Fact({ label, children }: { label: string; children: ReactNode }
   )
 }
 
-/** What an action just did, said out loud. */
 export const Said = ({ children }: { children: ReactNode }) => (children ? <output className="block rounded-xl bg-tint px-5 py-4 font-medium text-tint-ink">{children}</output> : null)

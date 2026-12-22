@@ -5,8 +5,6 @@ import { PageHeader } from '@/components/page'
 import { Button } from '@/components/ui/button'
 import { Refusal } from '@/lib/problem'
 
-// The screens a refusal becomes, worded as the gym's owner approved them.
-
 const home = (
   <Button asChild>
     <Link to="/inicio" className="text-white no-underline hover:text-white">
@@ -37,7 +35,6 @@ export function NotFound() {
   )
 }
 
-/** Any address outside the route table; shown with or without a session. */
 export function PageNotFound() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-page flex-col px-6 py-8">
@@ -49,12 +46,10 @@ export function PageNotFound() {
   )
 }
 
-/** A screen's `ErrorBoundary`: the refusal shown inside the shell. */
 export function RouteError() {
   const error = useRouteError()
   if (isRouteErrorResponse(error) && error.status === 404) return <PageNotFound />
   if (error instanceof Refusal) {
-    // The re-authentication dialog is over the screen; nothing to say here.
     if (error.type === 'reauth-needed') return null
     if (error.status === 403) return <NoAccess />
     if (error.status === 404) return <NotFound />
@@ -64,7 +59,6 @@ export function RouteError() {
   return <Unexpected home={home} />
 }
 
-/** The shell itself could not load (no gym context): the same messages on a bare page. */
 export function ShellError() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-page flex-col px-6 py-8">
@@ -74,7 +68,6 @@ export function ShellError() {
   )
 }
 
-/** Routes whose screen comes with a later story: its title, so navigation can be walked. */
 export function Pending() {
   const matches = useMatches()
   const title = (matches.at(-1)?.handle as { title?: string } | undefined)?.title ?? ''

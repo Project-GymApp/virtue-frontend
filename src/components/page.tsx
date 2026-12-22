@@ -15,7 +15,6 @@ export function PageHeader({ title, description, actions }: { title: string; des
   )
 }
 
-/** The mark's leaves opening and closing, beside the word for what is happening. */
 export function Loader({ label, size = 20, tone = 'light' }: { label: string; size?: number; tone?: 'light' | 'button' }) {
   return (
     <output className="inline-flex items-center gap-2">
@@ -25,7 +24,6 @@ export function Loader({ label, size = 20, tone = 'light' }: { label: string; si
   )
 }
 
-/** A list or table loading: rows with a slow shimmer, not a spinner. */
 export function Skeleton({ rows = 5, label = 'Cargando' }: { rows?: number; label?: string }) {
   return (
     <output aria-label={label} className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5">
@@ -58,7 +56,6 @@ function Sprouts() {
   )
 }
 
-/** Nothing here yet: a small drawing, one sentence, one action. */
 export function EmptyState({ title, text, action }: { title: string; text?: string; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-start gap-3 rounded-xl border border-line bg-surface p-8">
@@ -70,7 +67,6 @@ export function EmptyState({ title, text, action }: { title: string; text?: stri
   )
 }
 
-/** A part whose service did not answer: said plainly, never shown as a zero or an empty list. */
 export function Unavailable({ what, detail, className }: { what: string; detail?: string; className?: string }) {
   return (
     <output className={cn('flex gap-3 rounded-xl border border-line bg-warning p-4 text-warning-ink', className)}>
@@ -83,7 +79,6 @@ export function Unavailable({ what, detail, className }: { what: string; detail?
   )
 }
 
-/** A refusal beside the field it names. The control points at it with `aria-describedby`. */
 export function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null
   return (
@@ -101,7 +96,6 @@ const TONES = {
   neutral: 'bg-table-head text-muted-ink border border-line',
 } as const
 
-/** A state as a word on a chip; colour is never the only signal. */
 export function StatusBadge({ tone, children }: { tone: keyof typeof TONES; children: ReactNode }) {
   return (
     <span className={cn('inline-flex h-6 items-center rounded-chip px-2.5 text-xs font-medium whitespace-nowrap', TONES[tone])}>

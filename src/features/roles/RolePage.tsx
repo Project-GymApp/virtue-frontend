@@ -9,10 +9,6 @@ import { useCan } from '@/session/can'
 import { createRole, getRole, permissionCatalog, recomposeRole, renameRole, setRoleActive, type CatalogPermission, type Role } from './api'
 import { byArea } from './permissionLabels'
 
-// `/roles/nuevo` and `/roles/:roleId`: a role's name and the permissions it gives,
-// from the catalog grouped by area. The owner role is protected: always every permission, never
-// deactivated, so nothing here offers either.
-
 export async function loader({ params }: LoaderFunctionArgs) {
   const [catalog, role] = await Promise.all([permissionCatalog(), params.roleId ? getRole(params.roleId) : undefined])
   return { catalog, role }
@@ -136,7 +132,6 @@ export function Component() {
         </p>
       )}
 
-      {/* Keyed by what is stored: a save starts the form over from it, a refusal keeps what was typed. */}
       <Form
         key={role ? `${role.name}:${role.description}:${role.permissions.join()}` : 'nuevo'}
         method="post"

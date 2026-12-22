@@ -58,6 +58,19 @@ are drafts, and say so, until the owner approves them.
 It also sends `X-Robots-Tag: noindex`. The gyms' origin must never forward to those ports. `pnpm build` fails
 if anything of the console reaches the gyms' build. Where each is published is open decision 12.
 
+## Reasons the code does not show
+
+The code carries no comments (constitution, Principle X). What a change here could break without noticing:
+
+- **Links in emails point to fixed addresses:** `/g/:slug/set-password`, `/g/:slug/confirm-email` and `/signup/confirm`. They must not move.
+- **The token in those links leaves the address at once** with a replace and lives only in memory, so neither the history nor a `Referer` keeps it. Opening `/signup/confirm` creates nothing, because mail scanners open links: the button does.
+- **One session renewal runs at a time** and concurrent callers share it. A missing answer from Auth is an error, not a sign-out.
+- **A sale whose answer is lost is sent again with the same key** before the person is asked.
+- **Editing screens send the version they read.** A newer one is shown beside what was written, never overwritten.
+- **The console's entrance never says which of email, password or code was wrong.**
+- **`public/entrada.js` runs before the page** so that whoever has a session goes to their own area without seeing the site first; its storage keys are those of `src/session/session.ts`.
+- **Known limits:** pickers load the first 200 employees and up to 1000 roles; the clients list makes one extra read per client on the page; a series' repeat rule changes only through the API.
+
 ## Checks
 
 ```bash

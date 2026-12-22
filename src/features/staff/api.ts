@@ -3,8 +3,6 @@ import { Refusal } from '@/lib/problem'
 import type { Page } from '@/lib/useMorePages'
 import { searchParams } from '@/features/clients/api'
 
-// People employees and Auth access: who works at the gym, and what they may do in Virtue.
-
 export type Status = 'ACTIVE' | 'INACTIVE'
 
 export interface Employee {
@@ -66,7 +64,6 @@ export interface Authorization {
   effective: string[]
 }
 
-/** C12. Auth answers 404 for an employee it holds nothing about: no access, no roles (contract). */
 export async function authorization(staffId: string): Promise<Authorization> {
   try {
     return (await api<Authorization>('auth', `/staff/${staffId}/authorization`)).data

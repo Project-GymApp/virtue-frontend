@@ -6,8 +6,6 @@ import { When } from '../values'
 import { findSignups, type Signup, type State } from './api'
 import { STATE, doing } from './words'
 
-// `/registros`: gyms joining. Those that need someone come first: they are what the page opens on.
-
 const SHOW: Record<string, State | 'ALL'> = { todos: 'ALL', 'por-confirmar': 'PENDING', creandose: 'SETTING_UP', fallidos: 'FAILED', listos: 'DONE', vencidos: 'LAPSED' }
 const stateOf = (params: URLSearchParams) => SHOW[params.get('ver') ?? '']
 

@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button'
 import { EntranceForm } from '../access/EntranceForm'
 import { signOut, useSession } from '../session'
 
-/** The entrance over the current screen: the same person goes on where they were; another starts at home. */
 export function ReentryDialog() {
   const { status, operator } = useSession()
   const navigate = useNavigate()

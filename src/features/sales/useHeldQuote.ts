@@ -5,7 +5,6 @@ import { quote, type Quote, type Sale } from './api'
 export interface Held {
   sale: Sale
   quote: Quote
-  /** The total shown before Billing quoted again with a different one: pointed out before charging. */
   changedFrom: number | null
 }
 
@@ -14,10 +13,6 @@ async function quoteAgain(held: Held): Promise<Held> {
   return { sale: held.sale, quote: fresh, changedFrom: fresh.total === held.quote.total ? held.changedFrom : held.quote.total }
 }
 
-/**
- * "Ir a cobrar": one quote, whose figures hold until `expiresAt`. Then it is quoted again by itself;
- * nothing is shown unless the total changed.
- */
 export function useHeldQuote(onRefused: (refusal: Refusal) => void) {
   const [held, setHeld] = useState<Held | null>(null)
 
@@ -38,7 +33,6 @@ export function useHeldQuote(onRefused: (refusal: Refusal) => void) {
   return {
     held,
     take: async (sale: Sale) => setHeld({ sale, quote: await quote(sale), changedFrom: null }),
-    /** After `409 quote-expired`. */
     again: () => (held ? again(held) : Promise.resolve()),
     drop: () => setHeld(null),
   }

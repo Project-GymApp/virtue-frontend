@@ -1,10 +1,8 @@
 import { Refusal } from './problem'
 
-/** What a form shows after its action was refused: messages beside fields and one above the form. */
 export interface FormRefusal {
   fields: Record<string, string>
   form?: string
-  /** Set on `412`: when it was refused, so the form can start over from the stored values. */
   reloadedAt?: number
 }
 
@@ -24,18 +22,11 @@ const BY_TYPE: Record<string, string> = {
 const FIELD_FALLBACK = 'Revisa este dato.'
 
 export interface Messages {
-  /** By problem `type`: shown above the form. */
   types?: Record<string, string>
-  /** By field a refusal names. */
   fields?: Record<string, string>
-  /** A rule the service names by `type` that concerns one field: `[field, message]`, shown beside it. */
   rules?: Record<string, readonly [string, string]>
 }
 
-/**
- * Maps a refusal to the form. `messages` gives each screen's Spanish text by problem
- * `type` and by field; services write their own messages in English, so those are never shown.
- */
 export function formRefusal(refusal: Refusal, messages: Messages = {}): FormRefusal {
   const rule = refusal.type ? messages.rules?.[refusal.type] : undefined
   if (rule) return { fields: { [rule[0]]: rule[1] } }
@@ -53,13 +44,11 @@ export function formRefusal(refusal: Refusal, messages: Messages = {}): FormRefu
   return { fields, form }
 }
 
-/** For React Router actions: a refusal becomes data for the form; anything else is rethrown. */
 export function refusedOr(error: unknown, messages?: Messages): FormRefusal {
   if (error instanceof Refusal) return formRefusal(error, messages)
   throw error
 }
 
-/** What an action that stays on its screen answers: done, with what to say of it, or the refusal for its form. */
 export type Outcome = { ok: true; said?: string } | FormRefusal
 
 export const refusalOf = (data: Outcome | undefined) => (data && !('ok' in data) ? data : undefined)
@@ -73,6 +62,5 @@ export async function outcome(work: () => Promise<unknown>, messages?: Messages)
   }
 }
 
-/** A form's text, trimmed; `null` when left empty, for a service's optional field. */
 export const text = (form: FormData, name: string) => String(form.get(name) ?? '').trim()
 export const optional = (form: FormData, name: string) => text(form, name) || null

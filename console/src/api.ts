@@ -5,16 +5,12 @@ import { tokenFor } from './session'
 interface ApiInit {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH'
   body?: unknown
-  /** The `ETag` the screen's loader read. */
   ifMatch?: string
   signal?: AbortSignal
-  /** A POST that only asks: with no answer it is tried again, and nothing may have been saved. */
   reads?: boolean
-  /** False for the entrance and the emailed links, which precede a session. */
   session?: boolean
 }
 
-/** Calls `/{service}/operator/v1{path}` on this origin (015 R-1110). Anything but 2xx throws a `Refusal`. */
 export async function api<T = undefined>(service: 'auth' | 'organization' | 'subscription', path: string, init: ApiInit = {}): Promise<{ data: T; etag: string | null; status: number }> {
   const send = (token?: string) =>
     exchange(
@@ -36,7 +32,6 @@ export async function api<T = undefined>(service: 'auth' | 'organization' | 'sub
     response = await send(token)
     if (response.status === 401) {
       const refusal = await refusalFrom(response)
-      // A wrong password on one's own account answers the request, not the session.
       if (refusal.type === 'invalid-credentials') throw refusal
       response = await send(await tokenFor(token))
     }

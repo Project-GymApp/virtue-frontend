@@ -3,18 +3,12 @@ import { expect, test, type Page } from '@playwright/test'
 import { billing } from './billing.ts'
 import { OWNER_EMAIL, signIn } from './platform.ts'
 
-// The owner sets the gym up. Rule refusals show beside their field, a
-// started promotion can only be ended, an archived plan stays listed, closing a branch
-// says who still has it and offers to move them, and nothing anywhere offers "Eliminar".
-// Every run's records carry a tag and are deactivated, archived or ended by the run: the gym is shared.
-
 test.skip(!OWNER_EMAIL, 'E2E_EMAIL (the gym owner) is required')
 
 const tag = () => randomUUID().slice(0, 6).toUpperCase()
 
 async function open(page: Page, path: string) {
   await page.goto(path)
-  // A full load: the dev server may still be compiling a screen's module the first time.
   await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible({ timeout: 15_000 })
   await expect(page.getByRole('button', { name: /eliminar|borrar/i }).or(page.getByRole('link', { name: /eliminar|borrar/i }))).toHaveCount(0)
 }
@@ -58,7 +52,6 @@ test('quickstart §2: branch, plan and running promotion; a taken name and a tak
   await page.getByLabel('Código').fill(`E2E${t}`)
   await page.getByRole('button', { name: 'Crear promoción' }).click()
 
-  // Started (it begins today at 00:00): nothing to edit, only to end.
   await expect(page.getByText('Vigente', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Guardar cambios' })).toHaveCount(0)
   await expect(page.getByLabel('Código')).toBeDisabled()
@@ -67,7 +60,6 @@ test('quickstart §2: branch, plan and running promotion; a taken name and a tak
   await expect(page.getByText('Terminada', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Terminar promoción' })).toHaveCount(0)
 
-  // Archived: off the active list, still in the catalog, marked.
   await open(page, planUrl.replace(/^https?:\/\/[^/]+/, ''))
   await page.getByRole('button', { name: 'Archivar plan' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Archivar' }).click()
@@ -75,7 +67,6 @@ test('quickstart §2: branch, plan and running promotion; a taken name and a tak
   await open(page, '/catalogo/planes')
   await expect(page.getByRole('link', { name: `E2E Plan ${t}` }).locator('visible=true')).toHaveCount(0)
   await open(page, '/catalogo/planes?estado=archivados')
-  // Archived plans pile up run after run (nothing is deleted): page on until this one shows.
   const archived = page.getByRole('link', { name: `E2E Plan ${t}` }).locator('visible=true')
   const more = page.getByRole('button', { name: 'Cargar más' })
   for (let i = 0; i < 20 && !(await archived.isVisible()) && (await more.isVisible()); i++) {
@@ -84,7 +75,6 @@ test('quickstart §2: branch, plan and running promotion; a taken name and a tak
   }
   await expect(archived).toBeVisible()
 
-  // The run's branch closes again, so open branches do not pile up.
   await open(page, branchUrl.replace(/^https?:\/\/[^/]+/, ''))
   await page.getByRole('button', { name: 'Cerrar sede' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Cerrar sede' }).click()
@@ -146,7 +136,6 @@ test('payment methods, job titles and person fields: created, refused by name, d
   await row.getByRole('button', { name: 'Desactivar' }).click()
   await expect(row).toContainText('Inactivo')
 
-  // Not required: a required field would stop the other walks' clients from registering meanwhile.
   await open(page, '/ajustes/campos')
   await page.getByRole('button', { name: 'Nuevo campo' }).click()
   dialog = page.getByRole('dialog', { name: 'Nuevo campo' })

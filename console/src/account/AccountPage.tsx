@@ -28,7 +28,6 @@ export async function action({ request }: ActionFunctionArgs) {
 
 const card = 'flex flex-col gap-4 rounded-xl border border-line bg-surface p-6'
 
-/** `/cuenta`: who is in, until when, and the own-password change. */
 export function Component() {
   const me = useLoaderData<typeof loader>()
   const result = useActionData<typeof action>()

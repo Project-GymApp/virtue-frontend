@@ -6,7 +6,6 @@ import { attention } from './signups/words'
 
 export const loader = ({ request }: LoaderFunctionArgs) => needAttention(request.signal).catch(() => null)
 
-/** `/`: what waits for someone at Virtue, without looking for it (015 US7). */
 export function Component() {
   const waiting = useLoaderData<typeof loader>()
   return (

@@ -17,10 +17,6 @@ import type { Outcome } from './saleAttempt'
 import { useHeldQuote } from './useHeldQuote'
 import { useSaleAttempt } from './useSaleAttempt'
 
-// Enroll and renew: branch → plans offered there → optional code, each change a
-// preview that records nothing → "Ir a cobrar", one quote → how it is paid → confirm with the quote's
-// total. Every figure on screen is Billing's.
-
 const REFUSED: Record<string, string> = {
   'already-enrolled': 'Ya está inscrito en el gimnasio: renueva su membresía.',
   'not-enrolled': 'Aún no está inscrito: inscríbelo primero.',
@@ -83,7 +79,6 @@ export function SaleForm({ kind, client, branchId, plans, methods }: Props) {
   const [activeUntil, setActiveUntil] = useState<string>()
   const [quoting, setQuoting] = useState(false)
   const looking = useRef<AbortController>(null)
-  // A new branch remounts this form (its key); the person who chose it keeps their place on it.
   const branchChoices = useRef<HTMLDivElement>(null)
   const choseBranch = (useLocation().state as { choseBranch?: boolean } | null)?.choseBranch
   useEffect(() => {

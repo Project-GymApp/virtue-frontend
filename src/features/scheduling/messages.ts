@@ -1,4 +1,3 @@
-/** The refusals a session or series write names, beside the field they concern. */
 export const WRITE_MESSAGES = {
   rules: {
     'branch-not-active': ['branchId', 'Esa sede está cerrada.'],
