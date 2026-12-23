@@ -4,7 +4,8 @@ import { expect, type Page } from '@playwright/test'
 import { mailsTo } from './platform.ts'
 import { codeAt, stepAt } from './totp.ts'
 
-export const CONSOLE = 'http://localhost:5174'
+export const CONSOLE = process.env.E2E_CONSOLE_URL ?? 'http://localhost:5174'
+const CREATE = process.env.E2E_CREATE_OPERATOR ?? '. ./env.sh auth && cd ../services/auth-service && pnpm -s operator:create'
 export const SECRET = 'una frase larga de operador'
 
 export interface TestOperator {
@@ -20,7 +21,7 @@ export const someSource = () => ({ 'X-Forwarded-For': `10.${randomInt(256)}.${ra
 export function createOperator(): { name: string; email: string; output: string } {
   const tag = randomUUID().slice(0, 8)
   const [name, email] = [`Julián ${tag}`, `operador-${tag}@example.test`]
-  const output = execFileSync('bash', ['-c', '. ./env.sh auth && cd ../services/auth-service && pnpm -s operator:create --name "$1" --email "$2"', 'create', name, email], {
+  const output = execFileSync('bash', ['-c', `${CREATE} --name "$1" --email "$2"`, 'create', name, email], {
     cwd: '../platform',
     encoding: 'utf8',
   })
