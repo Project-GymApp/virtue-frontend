@@ -48,6 +48,7 @@ export interface PaymentLine {
   currency: string
   paymentMethodName: string
   branchName: string | null
+  receivedByStaffId: string | null
   staffName: string | null
 }
 export interface PlanLine {

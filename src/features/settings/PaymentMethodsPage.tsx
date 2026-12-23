@@ -85,23 +85,26 @@ function columnsFor(edit: (id: string) => void): Column<PaymentMethod>[] {
     {
       header: 'Acciones',
       action: true,
-      cell: (m) => (
-        <span className="flex flex-wrap gap-2">
-          <Action variant="outline" needs={WRITE} onClick={() => edit(m.paymentMethodId)}>
-            Editar
-          </Action>
-          <RowOperation
-            needs={WRITE}
-            values={{
-              intent: m.status === 'ACTIVE' ? 'deactivate' : 'activate',
-              id: m.paymentMethodId,
-              version: String(m.version),
-            }}
-          >
-            {m.status === 'ACTIVE' ? 'Desactivar' : 'Reactivar'}
-          </RowOperation>
-        </span>
-      ),
+      cell: (m) =>
+        m.kind === 'ONLINE' ? (
+          <span className="text-sm text-muted-ink">La usan los pagos hechos en la web. No se cambia ni se ofrece en la recepción.</span>
+        ) : (
+          <span className="flex flex-wrap gap-2">
+            <Action variant="outline" needs={WRITE} onClick={() => edit(m.paymentMethodId)}>
+              Editar
+            </Action>
+            <RowOperation
+              needs={WRITE}
+              values={{
+                intent: m.status === 'ACTIVE' ? 'deactivate' : 'activate',
+                id: m.paymentMethodId,
+                version: String(m.version),
+              }}
+            >
+              {m.status === 'ACTIVE' ? 'Desactivar' : 'Reactivar'}
+            </RowOperation>
+          </span>
+        ),
     },
   ]
 }

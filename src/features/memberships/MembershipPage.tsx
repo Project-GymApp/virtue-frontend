@@ -77,11 +77,12 @@ export function Component() {
           )
         }
       />
-      <dl className="grid gap-4 rounded-xl border border-line bg-surface p-5 sm:grid-cols-4">
+      <dl className="grid gap-4 rounded-xl border border-line bg-surface p-5 sm:grid-cols-3 lg:grid-cols-5">
         {[
           ['Empieza', <DateText key="s" value={m.startsAt} />],
           ['Vence', <DateText key="e" value={m.endsAt} />],
           ['Valor pagado', <Money key="v" amount={m.finalPrice} currency={m.currency} />],
+          ['Venta', m.online ? 'En línea, por el cliente' : 'En la recepción'],
           ['Cliente', <Link key="c" to={`/clientes/${m.clientId}`}>{m.clientName ?? 'Ver ficha'}</Link>],
         ].map(([term, value]) => (
           <div key={String(term)} className="flex flex-col gap-1">

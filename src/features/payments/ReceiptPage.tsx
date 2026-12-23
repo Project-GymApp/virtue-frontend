@@ -38,7 +38,7 @@ export function Component() {
         </header>
         <dl className="flex flex-col gap-1.5 border-t border-dashed border-line pt-3">
           <Row label="Cliente">{r.clientName}</Row>
-          <Row label="Atendió">{r.staffName}</Row>
+          {r.staffName && <Row label="Atendió">{r.staffName}</Row>}
         </dl>
         <dl className="flex flex-col gap-1.5 border-t border-dashed border-line pt-3">
           {r.lines.map((line, index) => (
@@ -55,7 +55,7 @@ export function Component() {
               <Money amount={r.total} currency={r.currency} />
             </dd>
           </div>
-          <Row label="Forma de pago">{r.method}</Row>
+          <Row label="Forma de pago">{r.online && r.means ? `${r.method} con ${r.means}` : r.method}</Row>
           {r.reference && <Row label="Referencia">{r.reference}</Row>}
         </dl>
         <p className="text-center text-xs text-muted-ink print:text-black">Reimpresiones muestran los mismos valores.</p>

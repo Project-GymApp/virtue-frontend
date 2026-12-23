@@ -1,10 +1,10 @@
-import { Form, useLoaderData, useNavigation, useSearchParams, useSubmit, type LoaderFunctionArgs } from 'react-router'
+import { Form, Link, useLoaderData, useNavigation, useSearchParams, useSubmit, type LoaderFunctionArgs } from 'react-router'
 import { DataList, type Column } from '@/components/DataList'
 import { EmptyState, PageHeader } from '@/components/page'
 import { Button } from '@/components/ui/button'
 import { DateText, Money } from '@/components/values'
 import { withClientNames } from '@/features/clients/api'
-import { payments, paymentMethods, type PaymentRow } from '@/features/sales/api'
+import { payments, paymentMethods, unsoldPayments, type PaymentRow } from '@/features/sales/api'
 import { addDays, dayStart, todayIn } from '@/lib/format'
 import { useMorePages } from '@/lib/useMorePages'
 import { getSession } from '@/session/session'
@@ -29,8 +29,15 @@ async function filtersFrom(url: URL) {
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { shown, query } = await filtersFrom(new URL(request.url))
-  const [page, methods] = await Promise.all([payments(query).then(withClientNames), paymentMethods()])
-  return { shown, query, page, methods }
+  const [page, methods, unsold] = await Promise.all([
+    payments(query).then(withClientNames),
+    paymentMethods(),
+    unsoldPayments({ resolved: false, limit: 1 }).then(
+      ({ total }) => total,
+      () => 0,
+    ),
+  ])
+  return { shown, query, page, methods, unsold }
 }
 
 type Row = PaymentRow & { clientName?: string }
@@ -39,12 +46,12 @@ const COLUMNS: Column<Row>[] = [
   { header: 'Cliente', cell: (p) => p.clientName ?? 'Cliente' },
   { header: 'Fecha', cell: (p) => <DateText value={p.paidAt} withTime /> },
   { header: 'Recibo', cell: (p) => `R-${String(p.receiptNumber).padStart(6, '0')}`, figures: true },
-  { header: 'Forma de pago', cell: (p) => p.paymentMethodName },
+  { header: 'Forma de pago', cell: (p) => (p.online && p.means ? `${p.paymentMethodName} con ${p.means}` : p.paymentMethodName) },
   { header: 'Valor', cell: (p) => <Money amount={p.amount} currency={p.currency} />, figures: true },
 ]
 
 export function Component() {
-  const { shown, query, page, methods } = useLoaderData<typeof loader>()
+  const { shown, query, page, methods, unsold } = useLoaderData<typeof loader>()
   const [params] = useSearchParams()
   const submit = useSubmit()
   const navigation = useNavigation()
@@ -54,6 +61,18 @@ export function Component() {
   return (
     <>
       <PageHeader title="Pagos" description={page.nextCursor ? undefined : <>Total del periodo: <Money amount={total} /></>} />
+      {unsold > 0 ? (
+        <p className="rounded-xl bg-warning px-5 py-4 text-warning-ink">
+          {unsold === 1 ? 'Hay 1 pago en línea sin venta.' : `Hay ${unsold} pagos en línea sin venta.`}{' '}
+          <Link to="/pagos/sin-venta" className="font-semibold text-warning-ink">
+            Revisarlos
+          </Link>
+        </p>
+      ) : (
+        <Link to="/pagos/sin-venta" className="self-start text-sm">
+          Pagos en línea sin venta
+        </Link>
+      )}
       <Form
         className="flex flex-wrap items-end gap-3"
         onChange={(event) => {

@@ -8,7 +8,7 @@ export interface ClientSummary {
   clientId: string
   userId: string
   displayName: string
-  documentNumber: string
+  documentNumber: string | null
   email: string | null
   phone: string | null
   status: Status
@@ -18,8 +18,8 @@ export interface ClientSummary {
 export type { Page }
 
 export interface ClientData {
-  documentType: string
-  documentNumber: string
+  documentType: string | null
+  documentNumber: string | null
   firstName: string
   lastName: string
   birthDate: string | null
@@ -41,6 +41,27 @@ export interface Client extends ClientData {
   status: Status
   mainBranchId: string | null
   registrationDate: string
+  registeredBy: 'STAFF' | 'SELF'
+  registeredAt: string
+  documentCheckedAt: string | null
+  documentMatch: DocumentMatch | null
+}
+
+export interface DocumentMatch {
+  userId: string
+  clientId: string | null
+  staffId: string | null
+  displayName: string
+}
+
+export interface OnlineRegistrant {
+  clientId: string
+  displayName: string
+  email: string | null
+  phone: string | null
+  registeredAt: string
+  documentChecked: boolean
+  documentMatch: DocumentMatch | null
 }
 
 export type FieldType = AnswerType
@@ -107,6 +128,19 @@ export const registerClient = (client: NewClient) =>
 
 export const updateClient = (clientId: string, changes: Partial<ClientData>, ifMatch?: string) =>
   api<Client>('people', `/clients/${clientId}`, { method: 'PATCH', body: changes, ifMatch })
+
+export const documentOf = (client: Pick<ClientData, 'documentType' | 'documentNumber'>) =>
+  client.documentNumber ? [client.documentType, client.documentNumber].filter(Boolean).join(' ') : 'Sin documento'
+
+export const checkDocument = (clientId: string, ifMatch?: string) => api('people', `/clients/${clientId}/document-check`, { method: 'POST', ifMatch })
+
+export const awaitingEnrollment = async (params: { limit: number; cursor?: string }) =>
+  (
+    await api<Page<OnlineRegistrant> & { total: number }>(
+      'people',
+      `/clients/awaiting-enrollment?${new URLSearchParams({ limit: String(params.limit), ...(params.cursor && { cursor: params.cursor }) })}`,
+    )
+  ).data
 
 export const setMainBranch = (clientId: string, branchId: string, ifMatch?: string) =>
   api('people', `/clients/${clientId}/main-branch`, { method: 'PUT', body: { branchId }, ifMatch })

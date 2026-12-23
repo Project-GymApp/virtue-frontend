@@ -6,7 +6,7 @@ import { saleLoader } from './saleLoader'
 export const loader = saleLoader
 
 export function Component() {
-  const { client, branchId, plans, methods } = useLoaderData<typeof loader>()
+  const { client, branchId, plans, methods, order } = useLoaderData<typeof loader>()
   const name = `${client.firstName} ${client.lastName}`
   return (
     <>
@@ -14,7 +14,7 @@ export function Component() {
         <Link to={`/clientes/${client.clientId}`}>{name}</Link> / Renovar membresía
       </nav>
       <PageHeader title="Renovar membresía" />
-      <SaleForm key={branchId} kind="RENEWAL" client={client} branchId={branchId} plans={plans} methods={methods} />
+      <SaleForm key={branchId} kind="RENEWAL" client={client} branchId={branchId} plans={plans} methods={methods} order={order} />
     </>
   )
 }

@@ -1,14 +1,17 @@
 import type { LoaderFunctionArgs } from 'react-router'
 import { getClient } from '@/features/clients/api'
 import { workingBranch } from '@/shell/gymContext'
-import { branchPlans, paymentMethods } from './api'
+import { branchPlans, deskPaymentMethods, openOrders } from './api'
 
 export async function saleLoader({ params, request }: LoaderFunctionArgs) {
-  const branchId = new URL(request.url).searchParams.get('sede') ?? workingBranch.get()
+  const query = new URL(request.url).searchParams
+  const clientId = params.clientId ?? ''
+  const order = query.get('pedido') === 'no' ? undefined : (await openOrders([clientId]).catch(() => [])).at(0)
+  const branchId = order?.branchId ?? query.get('sede') ?? workingBranch.get()
   const [{ data: client }, plans, methods] = await Promise.all([
-    getClient(params.clientId ?? ''),
+    getClient(clientId),
     branchId ? branchPlans(branchId) : Promise.resolve([]),
-    paymentMethods(),
+    deskPaymentMethods(),
   ])
-  return { client, branchId, plans, methods }
+  return { client, branchId, plans, methods, order }
 }

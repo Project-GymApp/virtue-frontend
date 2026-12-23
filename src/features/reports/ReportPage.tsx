@@ -51,7 +51,7 @@ const PAYMENTS: Column<PaymentLine>[] = [
   { header: 'Recibo', cell: (r) => `R-${String(r.receiptNumber).padStart(6, '0')}`, figures: true },
   { header: 'Forma de pago', cell: (r) => r.paymentMethodName },
   { header: 'Sede', cell: (r) => r.branchName ?? '—' },
-  { header: 'Atendió', cell: (r) => r.staffName ?? '—' },
+  { header: 'Atendió', cell: (r) => r.staffName ?? (r.receivedByStaffId ? '—' : 'En línea') },
   { header: 'Valor', cell: (r) => <Money amount={r.amount} currency={r.currency} />, figures: true },
 ]
 const PLANS: Column<PlanLine>[] = [

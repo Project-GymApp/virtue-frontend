@@ -6,7 +6,9 @@ import { DateText, Money } from '@/components/values'
 import { api } from '@/lib/api'
 import { addDays, todayIn } from '@/lib/format'
 import { Refusal } from '@/lib/problem'
+import { awaitingEnrollment } from '@/features/clients/api'
 import { dashboard, type Dashboard } from '@/features/reports/api'
+import { deskPaymentMethods } from '@/features/sales/api'
 import { entryTarget, navigation } from '@/routes'
 import { getSession, useSession } from '@/session/session'
 import { loadGymContext, useShellData } from '@/shell/gymContext'
@@ -36,7 +38,7 @@ const SETUP = [
     needs: 'payment_methods.write',
     to: '/ajustes/metodos-de-pago',
     text: 'Activa una forma de pago',
-    missing: () => api<{ items: unknown[] }>('billing', '/payment-methods?status=ACTIVE'),
+    missing: () => deskPaymentMethods().then((items) => ({ data: { items } })),
   },
 ]
 
@@ -56,14 +58,21 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url)
   const { timezone } = await loadGymContext()
   const branchId = url.searchParams.get('sede') || undefined
-  const [board, steps] = await Promise.all([
+  const perms = getSession().claims?.perms ?? []
+  const [board, steps, awaiting] = await Promise.all([
     dashboard({ ...period(url, timezone), branchId }).catch((error: unknown) => {
       if (!(error instanceof Refusal)) throw error
       return error.status === 403 ? ({ cards: {} } as Pick<Dashboard, 'cards'>) : null
     }),
-    setupSteps(getSession().claims?.perms ?? []),
+    setupSteps(perms),
+    perms.includes('clients.read')
+      ? awaitingEnrollment({ limit: 1 }).then(
+          ({ total }) => total,
+          () => 0,
+        )
+      : 0,
   ])
-  return { board, steps }
+  return { board, steps, awaiting }
 }
 
 function Card({ title, card, filtered, children, wide }: { title: string; card: { available: boolean; scope: string } | undefined; filtered: boolean; children: ReactNode; wide?: boolean }) {
@@ -188,7 +197,7 @@ function Welcome() {
 }
 
 export function Component() {
-  const { board, steps } = useLoaderData<typeof loader>()
+  const { board, steps, awaiting } = useLoaderData<typeof loader>()
   const { branches, gym } = useShellData()
   const [params] = useSearchParams()
   const filtered = !!params.get('sede')
@@ -223,6 +232,14 @@ export function Component() {
             ))}
           </ol>
         </section>
+      )}
+
+      {awaiting > 0 && (
+        <p className="rounded-xl border border-line bg-tint px-5 py-4 text-tint-ink">
+          <Link to="/clientes/en-linea" className="font-semibold">
+            {awaiting === 1 ? '1 persona registrada en línea por inscribir' : `${awaiting} personas registradas en línea por inscribir`}
+          </Link>
+        </p>
       )}
 
       <Filters />

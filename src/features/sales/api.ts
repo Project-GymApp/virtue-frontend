@@ -14,14 +14,29 @@ export interface Plan {
 export interface PaymentMethod {
   paymentMethodId: string
   name: string
+  kind: 'STAFF' | 'ONLINE'
 }
 
-export interface Sale {
+export interface PlanSale {
   kind: Kind
   clientId: string
   branchId: string
   planId: string
   code?: string
+}
+
+export type Sale = PlanSale | { kind: Kind; clientId: string; orderId: string }
+
+export interface StaffOrder {
+  orderId: string
+  clientId: string
+  planId: string
+  planName: string
+  branchId: string
+  total: number
+  currency: string
+  holdsUntil: string
+  status: 'OPEN' | 'PAYING' | 'COMPLETING'
 }
 
 export interface Figures {
@@ -58,7 +73,9 @@ export interface Receipt {
   clientName: string
   paidAt: string
   method: string
-  staffName: string
+  staffName: string | null
+  online: boolean
+  means: string | null
   reference: string | null
   lines: { description: string; amount: number }[]
   total: number
@@ -71,7 +88,11 @@ export const branchPlans = async (branchId: string) =>
 export const paymentMethods = async () =>
   (await api<{ items: PaymentMethod[] }>('billing', '/payment-methods?status=ACTIVE')).data.items
 
-export const preview = async (sale: Sale, signal?: AbortSignal) =>
+export const deskPaymentMethods = async () => (await paymentMethods()).filter((method) => method.kind !== 'ONLINE')
+
+export const openOrders = async (clientIds: string[]) => (await api<{ items: StaffOrder[] }>('billing', `/orders?clientIds=${clientIds.join(',')}`)).data.items
+
+export const preview = async (sale: PlanSale, signal?: AbortSignal) =>
   (await api<Figures>('billing', '/quotes/preview', { body: sale, signal })).data
 
 export const quote = async (sale: Sale) => (await api<Quote>('billing', '/quotes', { body: sale })).data
@@ -98,7 +119,9 @@ export interface PaymentRow {
   paymentId: string
   clientId: string
   paymentMethodName: string
-  receivedByStaffId: string
+  receivedByStaffId: string | null
+  online: boolean
+  means: string | null
   amount: number
   currency: string
   paidAt: string
@@ -124,6 +147,7 @@ export interface MembershipRow {
   status: 'ACTIVE' | 'EXPIRED' | 'ENDED'
   finalPrice: number
   currency: string
+  online: boolean
   authorizedBranchIds: string[]
 }
 
@@ -135,6 +159,32 @@ const query = (params: Record<string, string | undefined>) => {
 
 export const payments = async (params: { from?: string; to?: string; clientId?: string; paymentMethodId?: string; staffId?: string; cursor?: string }) =>
   (await api<Page<PaymentRow>>('billing', `/payments?${query({ ...params, limit: '50' })}`)).data
+
+export type UnsoldReason = 'amount-mismatch' | 'already-sold' | 'sold-at-desk' | 'renewal-pending' | 'client-inactive' | 'order-closed'
+
+export interface UnsoldPayment {
+  onlinePaymentId: string
+  clientId: string
+  planName: string
+  amount: number
+  currency: string
+  means: string | null
+  reference: string
+  approvedAt: string
+  reason: UnsoldReason
+  resolvedAt: string | null
+  resolution: string | null
+}
+
+export const unsoldPayments = async (params: { resolved: boolean; limit: number; cursor?: string }) =>
+  (
+    await api<Page<UnsoldPayment> & { total: number }>(
+      'billing',
+      `/online-payments?${query({ resolved: String(params.resolved), limit: String(params.limit), cursor: params.cursor })}`,
+    )
+  ).data
+
+export const resolveUnsold = (onlinePaymentId: string, resolution: string) => api('billing', `/online-payments/${onlinePaymentId}/resolve`, { body: { resolution } })
 
 export const charges = async (params: { overdueOnly?: boolean; cursor?: string }) =>
   (await api<Page<ChargeRow>>('billing', `/charges?${query({ status: 'PENDING', overdueOnly: params.overdueOnly ? 'true' : undefined, cursor: params.cursor, limit: '50' })}`))

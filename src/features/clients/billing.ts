@@ -5,7 +5,8 @@ export interface Membership {
   membershipId: string
   origin: 'ENROLLMENT' | 'RENEWAL'
   soldAtBranchId: string
-  soldByStaffId: string
+  soldByStaffId: string | null
+  online: boolean
   plan: { planId: string; name: string }
   finalPrice: number | string
   currency: string
@@ -38,6 +39,8 @@ export interface Payment {
   currency: string
   paidAt: string
   receiptNumber: string
+  online: boolean
+  means: string | null
 }
 
 export const clientMemberships = async (clientId: string) =>

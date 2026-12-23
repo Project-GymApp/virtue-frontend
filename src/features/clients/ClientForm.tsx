@@ -50,7 +50,7 @@ export function ClientForm({ fields, client, defaultBranch, refusal, documentNot
       <Section title="Identificación">
         <SelectField {...text('documentType')} label={required('documentType')} required options={DOCUMENT_TYPES} defaultValue={client?.documentType ?? 'CC'} />
         <div className="flex flex-col gap-1.5">
-          <TextField {...text('documentNumber')} label={required('documentNumber')} required autoComplete="off" />
+          <TextField {...text('documentNumber')} label={client && !client.documentNumber ? LABELS.documentNumber : required('documentNumber')} required={!client || !!client.documentNumber} autoComplete="off" />
           {documentNote}
         </div>
         <TextField {...text('firstName')} label={required('firstName')} required autoComplete="off" />

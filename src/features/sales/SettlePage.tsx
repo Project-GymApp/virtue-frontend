@@ -4,12 +4,12 @@ import { FormMessage } from '@/components/fields'
 import { EmptyState, Loader, PageHeader, StatusBadge } from '@/components/page'
 import { Button } from '@/components/ui/button'
 import { DateText, Money } from '@/components/values'
-import { getClient } from '@/features/clients/api'
+import { documentOf, getClient } from '@/features/clients/api'
 import { money } from '@/lib/format'
 import { formRefusal } from '@/lib/forms'
 import { useGym } from '@/shell/gymContext'
 import { pendingCharges } from '@/features/clients/billing'
-import { pay, paymentFrom, paymentMethods, type Paid } from './api'
+import { deskPaymentMethods, pay, paymentFrom, type Paid } from './api'
 import { PaymentFields } from './PaymentFields'
 import { LeaveUnsure, SaleProgress } from './SaleNotice'
 import type { Outcome } from './saleAttempt'
@@ -17,7 +17,7 @@ import { useSaleAttempt } from './useSaleAttempt'
 
 export async function loader({ params }: LoaderFunctionArgs) {
   const clientId = params.clientId ?? ''
-  const [{ data: client }, charges, methods] = await Promise.all([getClient(clientId), pendingCharges(clientId), paymentMethods()])
+  const [{ data: client }, charges, methods] = await Promise.all([getClient(clientId), pendingCharges(clientId), deskPaymentMethods()])
   return { client, charges, methods }
 }
 
@@ -121,7 +121,7 @@ export function Component() {
             <p className="flex flex-col">
               <span className="font-semibold">{name}</span>
               <span className="figures text-sm text-muted-ink">
-                {client.documentType} {client.documentNumber}
+                {documentOf(client)}
               </span>
             </p>
             <dl className="flex flex-col gap-2">

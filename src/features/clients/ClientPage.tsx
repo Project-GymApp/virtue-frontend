@@ -1,16 +1,16 @@
 import { Suspense, useId, type ReactNode } from 'react'
 import { Await, Link, useLoaderData, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
 import { Action } from '@/components/Action'
+import { RowOperation } from '@/components/RowOperation'
 import { PageHeader, Skeleton, StatusBadge, Unavailable } from '@/components/page'
 import { DateText, Money } from '@/components/values'
 import { clientBookings, dayLabel, type ClientBooking } from '@/features/scheduling/api'
 import { todayIn } from '@/lib/format'
-import { outcome, type Outcome } from '@/lib/forms'
+import { outcome, text, type Outcome } from '@/lib/forms'
 import { can } from '@/session/can'
 import { getSession } from '@/session/session'
 import { useGym, useShellData } from '@/shell/gymContext'
-import { DOCUMENT_TYPES } from '@/lib/documents'
-import { GENDERS, getClient, givePortalAccess, personFields, portalAccess, withdrawPortalAccess, type Client, type PersonField } from './api'
+import { GENDERS, checkDocument, documentOf, getClient, givePortalAccess, personFields, portalAccess, withdrawPortalAccess, type Client, type DocumentMatch, type PersonField } from './api'
 import { clientMemberships, pendingCharges, recentPayments, type Charge, type ClientMemberships, type Payment } from './billing'
 import { PortalAccess } from './PortalAccess'
 
@@ -28,12 +28,13 @@ export async function loader({ params }: LoaderFunctionArgs) {
     bookings: optional('bookings.write', () => clientBookings(clientId, 'upcoming')),
     fields: optional('user_fields.read', () => personFields().catch(() => [])) ?? Promise.resolve([]),
     access: portalAccess(clientId),
-    client: (await getClient(clientId)).data,
+    ...(await getClient(clientId).then(({ data, etag }) => ({ client: data, etag }))),
   }
 }
 
-const PORTAL_MESSAGES = {
+const MESSAGES = {
   types: {
+    'no-document': 'No tiene documento. Escríbelo en Editar.',
     'client-has-no-email': 'Su ficha no tiene correo. Agrégalo en Editar y vuelve a intentarlo.',
     'access-already-active': 'Ya creó su contraseña. Si la olvidó, la recupera desde la pantalla de entrada con «¿La olvidaste?».',
   },
@@ -41,11 +42,18 @@ const PORTAL_MESSAGES = {
 
 export async function action({ params, request }: ActionFunctionArgs): Promise<Outcome> {
   const clientId = params.clientId ?? ''
-  const withdraw = (await request.formData()).get('intent') === 'portal-withdraw'
-  return outcome(() => (withdraw ? withdrawPortalAccess(clientId) : givePortalAccess(clientId)), PORTAL_MESSAGES)
+  const form = await request.formData()
+  return outcome(() => {
+    switch (form.get('intent')) {
+      case 'document-check':
+        return checkDocument(clientId, text(form, 'version') || undefined)
+      case 'portal-withdraw':
+        return withdrawPortalAccess(clientId)
+      default:
+        return givePortalAccess(clientId)
+    }
+  }, MESSAGES)
 }
-
-const documentLabel = (type: string) => DOCUMENT_TYPES.find(([code]) => code === type)?.[0] ?? type
 
 function Panel({ title, action: aside, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   const id = useId()
@@ -151,6 +159,7 @@ function History({ memberships, payments }: { memberships?: ClientMemberships; p
             <li key={m.membershipId} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <span>
                 {m.origin === 'RENEWAL' ? 'Renovación' : 'Inscripción'} · {m.plan.name}
+                {m.online && ' · en línea'}
               </span>
               <span className="text-sm text-muted-ink">
                 <DateText value={m.startsAt} /> – <DateText value={m.endsAt} />
@@ -165,7 +174,7 @@ function History({ memberships, payments }: { memberships?: ClientMemberships; p
             <li key={p.paymentId} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <span className="flex flex-col">
                 <DateText value={p.paidAt} />
-                <span className="text-sm text-muted-ink">{p.paymentMethodName}</span>
+                <span className="text-sm text-muted-ink">{p.online && p.means ? `${p.paymentMethodName} con ${p.means}` : p.paymentMethodName}</span>
               </span>
               <span className="flex items-center gap-3">
                 <Link to={`/pagos/${p.paymentId}/recibo`} className="figures text-sm">
@@ -227,13 +236,69 @@ function Bookings({ items }: { items: ClientBooking[] }) {
   )
 }
 
+function SameDocument({ match, editTo, children }: { match: DocumentMatch; editTo: string; children: ReactNode }) {
+  return (
+    <section aria-label="Documento repetido" className="flex flex-col gap-3 rounded-xl bg-warning px-5 py-4 text-warning-ink">
+      <p className="font-semibold">El documento que escribió al registrarse ya es de {match.displayName}.</p>
+      <p className="text-sm">
+        No lo guardamos en esta ficha. Si es la misma persona, atiéndela en la otra ficha y desactiva esta desde Editar. Si no, corrige el documento.
+      </p>
+      <div className="flex flex-wrap items-start gap-2">
+        {match.clientId ? (
+          <Action variant="outline" to={`/clientes/${match.clientId}`}>
+            Ver la ficha de {match.displayName}
+          </Action>
+        ) : (
+          match.staffId && (
+            <Action variant="outline" to={`/personal/${match.staffId}`}>
+              Ver a {match.displayName} en Personal
+            </Action>
+          )
+        )}
+        <Action variant="outline" to={editTo}>
+          Corregir el documento
+        </Action>
+        {children}
+      </div>
+    </section>
+  )
+}
+
+function OnlineRegistration({ client, children }: { client: Client; children: ReactNode }) {
+  return (
+    <Panel title="Registro en línea">
+      <p>
+        Se registró por su cuenta el <DateText value={client.registeredAt} />.
+      </p>
+      {client.documentCheckedAt ? (
+        <p className="text-muted-ink">
+          Documento revisado el <DateText value={client.documentCheckedAt} />.
+        </p>
+      ) : (
+        <>
+          <p>
+            <StatusBadge tone="warning">Documento sin revisar</StatusBadge>
+          </p>
+          <p className="text-sm text-muted-ink">Compáralo con el original cuando venga. No impide inscribir.</p>
+          {children}
+        </>
+      )}
+    </Panel>
+  )
+}
+
 export function Component() {
-  const { client, memberships, history, charges, bookings, fields, access } = useLoaderData<typeof loader>()
+  const { client, etag, memberships, history, charges, bookings, fields, access } = useLoaderData<typeof loader>()
   const { branches } = useShellData()
   const name = `${client.firstName} ${client.lastName}`
   const branch = branches.find((b) => b.branchId === client.mainBranchId)?.name
   const active = client.status === 'ACTIVE'
   const base = `/clientes/${client.clientId}`
+  const checked = (
+    <RowOperation needs={{ all: ['clients.update'] }} values={{ intent: 'document-check', version: etag ?? '' }}>
+      Marcar como revisado
+    </RowOperation>
+  )
 
   return (
     <>
@@ -249,7 +314,7 @@ export function Component() {
         title={name}
         description={
           <span className="figures">
-            {documentLabel(client.documentType)} {client.documentNumber} · Cliente desde <DateText value={client.registrationDate} />
+            {documentOf(client)} · Cliente desde <DateText value={client.registrationDate} />
             {branch && ` · ${branch}`}
           </span>
         }
@@ -271,6 +336,12 @@ export function Component() {
         }
       />
 
+      {client.documentMatch && (
+        <SameDocument match={client.documentMatch} editTo={`${base}/editar`}>
+          {checked}
+        </SameDocument>
+      )}
+
       <div className="grid gap-5 lg:grid-cols-[2fr_1fr]">
         <div className="flex flex-col gap-5">
           <Part title="Membresía actual" what="Membresía" data={memberships}>
@@ -281,6 +352,7 @@ export function Component() {
           </Part>
         </div>
         <div className="flex flex-col gap-5">
+          {client.registeredBy === 'SELF' && <OnlineRegistration client={client}>{!client.documentMatch && client.documentNumber && checked}</OnlineRegistration>}
           <Part title="Pendiente" what="Cobros pendientes" data={charges}>
             {(data) => <Pending charges={data} />}
           </Part>

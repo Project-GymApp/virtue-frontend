@@ -9,8 +9,8 @@ import { money } from '@/lib/format'
 import { formRefusal } from '@/lib/forms'
 import { Refusal } from '@/lib/problem'
 import { useShellData } from '@/shell/gymContext'
-import type { Client } from '@/features/clients/api'
-import { enroll, paymentFrom, preview, renew, type Figures, type Kind, type Paid, type PaymentMethod, type Plan, type RenewBody, type Sale } from './api'
+import { documentOf, type Client } from '@/features/clients/api'
+import { enroll, paymentFrom, preview, renew, type Figures, type Kind, type Paid, type PaymentMethod, type Plan, type PlanSale, type RenewBody, type StaffOrder } from './api'
 import { PaymentFields } from './PaymentFields'
 import { QuotePanel } from './QuotePanel'
 import { LeaveUnsure, SaleProgress } from './SaleNotice'
@@ -28,6 +28,8 @@ const REFUSED: Record<string, string> = {
   'plan-not-offered': 'Ese plan ya no se vende en esta sede.',
   'plan-archived': 'Ese plan ya no se vende.',
   'client-not-active': 'El cliente está inactivo: reactívalo para venderle.',
+  'order-not-open': 'Su pedido de la web ya no está abierto. Elige el plan y sigue con la venta.',
+  'quote-mismatch': 'Su pedido de la web no sirve para esta venta. Elige el plan y sigue sin él.',
 }
 
 type Result = Partial<Paid> & { chargeId?: string }
@@ -55,15 +57,41 @@ function Choice({ name, value, checked, onChange, children }: { name: string; va
   )
 }
 
+function WebOrder({ order, branchName, locked, onDecline }: { order: StaffOrder; branchName?: string; locked: boolean; onDecline: () => void }) {
+  return (
+    <section aria-labelledby="pedido" className="flex flex-col gap-3 rounded-xl border border-line bg-tint p-5 text-tint-ink">
+      <h2 id="pedido" className="text-lg">
+        Pedido hecho en la web
+      </h2>
+      <p>
+        <strong>{order.planName}</strong>
+        {branchName && ` en ${branchName}`}, <span className="figures">{money(order.total, order.currency)}</span>
+      </p>
+      <p className="text-sm">
+        La venta usa el plan, la sede y el precio del pedido. Se lo guardamos hasta el <DateText value={order.holdsUntil} withTime />.
+      </p>
+      {order.status !== 'OPEN' && (
+        <p role="alert" className="rounded-lg bg-warning px-4 py-3 text-sm text-warning-ink">
+          Hay un pago en línea de este pedido en camino. Si lo cobras aquí también, tendrás que devolver uno de los dos.
+        </p>
+      )}
+      <Button type="button" variant="outline" className="self-start" disabled={locked} onClick={onDecline}>
+        Vender otra cosa
+      </Button>
+    </section>
+  )
+}
+
 interface Props {
   kind: Kind
   client: Client
   branchId: string | null
   plans: Plan[]
   methods: PaymentMethod[]
+  order?: StaffOrder
 }
 
-export function SaleForm({ kind, client, branchId, plans, methods }: Props) {
+export function SaleForm({ kind, client, branchId, plans, methods, order }: Props) {
   const { branches, gym } = useShellData()
   const [, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
@@ -83,7 +111,13 @@ export function SaleForm({ kind, client, branchId, plans, methods }: Props) {
     if (choseBranch) branchChoices.current?.querySelector<HTMLInputElement>('input:checked')?.focus()
   }, [choseBranch])
 
-  const refused = (refusal: Refusal) => setMessage(formRefusal(refusal, { types: REFUSED }).form)
+  const withoutOrder = () => {
+    if (order) setSearchParams({ pedido: 'no', sede: order.branchId }, { replace: true })
+  }
+  const refused = (refusal: Refusal) => {
+    setMessage(formRefusal(refusal, { types: REFUSED }).form)
+    if (refusal.type === 'order-not-open' || refusal.type === 'quote-mismatch') withoutOrder()
+  }
   const quote = useHeldQuote(refused)
   const attempt = useSaleAttempt<Body, Result>(`${kind === 'ENROLLMENT' ? 'inscribir' : 'renovar'}:${client.clientId}`, (body, key) =>
     'payNow' in body || 'onAccount' in body ? renew(body, key) : enroll(body, key),
@@ -98,7 +132,7 @@ export function SaleForm({ kind, client, branchId, plans, methods }: Props) {
     looking.current = controller
     setMessage(undefined)
     if (!branchId || !next.planId) return
-    const sale: Sale = { kind, clientId: client.clientId, branchId, planId: next.planId, code: next.code || undefined }
+    const sale: PlanSale = { kind, clientId: client.clientId, branchId, planId: next.planId, code: next.code || undefined }
     try {
       setFigures(await preview(sale, controller.signal))
     } catch (error) {
@@ -115,11 +149,13 @@ export function SaleForm({ kind, client, branchId, plans, methods }: Props) {
   }
 
   async function goCharge() {
-    if (!branchId || !planId) return
+    if (!order && (!branchId || !planId)) return
     setQuoting(true)
     setMessage(undefined)
     try {
-      await quote.take({ kind, clientId: client.clientId, branchId, planId, code: code || undefined })
+      await quote.take(
+        order ? { kind, clientId: client.clientId, orderId: order.orderId } : { kind, clientId: client.clientId, branchId: String(branchId), planId, code: code || undefined },
+      )
     } catch (error) {
       if (error instanceof Refusal) refused(error)
       else throw error
@@ -160,72 +196,78 @@ export function SaleForm({ kind, client, branchId, plans, methods }: Props) {
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[1fr_22rem]">
       <div className="flex flex-col gap-5">
+        {order && <WebOrder order={order} branchName={branchName} locked={!!held || sending} onDecline={withoutOrder} />}
         <fieldset disabled={!!held || sending} className="flex flex-col gap-5">
-          <Section title="Sede">
-            <div ref={branchChoices} className="grid gap-2 sm:grid-cols-2">
-              {branches.map((branch) => (
-                <Choice
-                  key={branch.branchId}
-                  name="sede"
-                  value={branch.branchId}
-                  checked={branch.branchId === branchId}
-                  onChange={() => setSearchParams({ sede: branch.branchId }, { replace: true, state: { choseBranch: true } })}
-                >
-                  {branch.name}
-                </Choice>
-              ))}
-            </div>
-          </Section>
+          {!order && (
+            <>
+              <Section title="Sede">
+                <div ref={branchChoices} className="grid gap-2 sm:grid-cols-2">
+                  {branches.map((branch) => (
+                    <Choice
+                      key={branch.branchId}
+                      name="sede"
+                      value={branch.branchId}
+                      checked={branch.branchId === branchId}
+                      onChange={() => setSearchParams((now) => ({ ...Object.fromEntries(now), sede: branch.branchId }), { replace: true, state: { choseBranch: true } })}
+                    >
+                      {branch.name}
+                    </Choice>
+                  ))}
+                </div>
+              </Section>
 
-          <Section title="Plan" hint={branchName ? `Solo los que se venden en ${branchName}.` : 'Elige primero la sede.'}>
-            {branchId && plans.length === 0 && <p className="text-muted-ink">Ningún plan se vende en esta sede.</p>}
-            <div className="flex flex-col gap-2">
-              {plans.map((option) => (
-                <Choice
-                  key={option.planId}
-                  name="plan"
-                  value={option.planId}
-                  checked={option.planId === planId}
-                  onChange={() => {
-                    setPlanId(option.planId)
-                    void look({ planId: option.planId, code })
-                  }}
-                >
-                  <span className="font-medium">{option.name}</span>
-                  <span className="flex gap-3 text-sm text-muted-ink">
-                    <span className="figures">{money(option.basePrice, gym.currency)}</span>
-                    <span>{duration(option.durationValue, option.durationUnit)}</span>
-                  </span>
-                </Choice>
-              ))}
-            </div>
-          </Section>
+              <Section title="Plan" hint={branchName ? `Solo los que se venden en ${branchName}.` : 'Elige primero la sede.'}>
+                {branchId && plans.length === 0 && <p className="text-muted-ink">Ningún plan se vende en esta sede.</p>}
+                <div className="flex flex-col gap-2">
+                  {plans.map((option) => (
+                    <Choice
+                      key={option.planId}
+                      name="plan"
+                      value={option.planId}
+                      checked={option.planId === planId}
+                      onChange={() => {
+                        setPlanId(option.planId)
+                        void look({ planId: option.planId, code })
+                      }}
+                    >
+                      <span className="font-medium">{option.name}</span>
+                      <span className="flex gap-3 text-sm text-muted-ink">
+                        <span className="figures">{money(option.basePrice, gym.currency)}</span>
+                        <span>{duration(option.durationValue, option.durationUnit)}</span>
+                      </span>
+                    </Choice>
+                  ))}
+                </div>
+              </Section>
 
-          <Section title="Código de promoción">
-            <div className="flex items-end gap-2">
-              <TextField
-                name="codigo"
-                label="Código"
-                className="flex-1"
-                value={codeDraft}
-                autoComplete="off"
-                onChange={(event) => setCodeDraft(event.target.value.toUpperCase())}
-                error={codeError}
-              />
-              <Button
-                type="button"
-                variant="outline"
-                disabled={!planId || codeDraft.trim() === ''}
-                onClick={() => {
-                  setCodeError(undefined)
-                  setCode(codeDraft.trim())
-                  void look({ planId, code: codeDraft.trim() })
-                }}
-              >
-                Aplicar
-              </Button>
-            </div>
-          </Section>
+              <Section title="Código de promoción">
+                <div className="flex items-end gap-2">
+                  <TextField
+                    name="codigo"
+                    label="Código"
+                    className="flex-1"
+                    value={codeDraft}
+                    autoComplete="off"
+                    onChange={(event) => setCodeDraft(event.target.value.toUpperCase())}
+                    error={codeError}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={!planId || codeDraft.trim() === ''}
+                    onClick={() => {
+                      setCodeError(undefined)
+                      setCode(codeDraft.trim())
+                      void look({ planId, code: codeDraft.trim() })
+                    }}
+                  >
+                    Aplicar
+                  </Button>
+                </div>
+              </Section>
+
+            </>
+          )}
 
           {kind === 'RENEWAL' && (
             <Section title="Cuándo se paga">
@@ -251,7 +293,7 @@ export function SaleForm({ kind, client, branchId, plans, methods }: Props) {
         {held && onAccount && <form id="venta" onSubmit={confirm} hidden />}
       </div>
 
-      <QuotePanel clientName={`${client.firstName} ${client.lastName}`} document={`${client.documentType} ${client.documentNumber}`} planName={plan?.name} figures={shown}>
+      <QuotePanel clientName={`${client.firstName} ${client.lastName}`} document={documentOf(client)} planName={order?.planName ?? plan?.name} figures={shown}>
         <FormMessage message={message} />
         {activeUntil && (
           <div role="alert" className="flex flex-col gap-1 rounded-lg bg-warning px-4 py-3 text-warning-ink">
@@ -279,7 +321,7 @@ export function SaleForm({ kind, client, branchId, plans, methods }: Props) {
               </Button>
             </div>
           ) : (
-            <Button type="button" disabled={!figures || quoting} onClick={() => void goCharge()}>
+            <Button type="button" disabled={(!order && !figures) || quoting} onClick={() => void goCharge()}>
               {quoting ? <Loader label="Cotizando" tone="button" /> : 'Ir a cobrar'}
             </Button>
           ))}

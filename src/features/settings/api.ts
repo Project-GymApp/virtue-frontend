@@ -39,6 +39,7 @@ export interface PaymentMethod {
   displayOrder: number
   status: Status
   version: number
+  kind: 'STAFF' | 'ONLINE'
 }
 
 export async function allPaymentMethods() {
@@ -48,7 +49,7 @@ export async function allPaymentMethods() {
 
 const version = (value: string) => `"${value}"`
 
-export const createPaymentMethod = (body: Omit<PaymentMethod, 'paymentMethodId' | 'status' | 'version'>) => api('billing', '/payment-methods', { body })
+export const createPaymentMethod = (body: Omit<PaymentMethod, 'paymentMethodId' | 'status' | 'version' | 'kind'>) => api('billing', '/payment-methods', { body })
 export const updatePaymentMethod = (id: string, changes: Partial<PaymentMethod>, ifMatch: string) =>
   api('billing', `/payment-methods/${id}`, {
     method: 'PATCH',

@@ -31,7 +31,7 @@ function clientColumns(branches: Branch[]): Column<ClientSummary>[] {
       cell: (client) => (
         <span className="flex flex-col">
           <span>{client.displayName}</span>
-          <span className="figures text-xs font-normal text-muted-ink">{client.documentNumber}</span>
+          <span className="figures text-xs font-normal text-muted-ink">{client.documentNumber ?? 'Sin documento'}</span>
         </span>
       ),
     },
@@ -89,7 +89,17 @@ export function Component() {
 
   return (
     <>
-      <PageHeader title="Clientes" actions={register} />
+      <PageHeader
+        title="Clientes"
+        actions={
+          <>
+            <Action variant="outline" to="/clientes/en-linea">
+              Registrados en línea
+            </Action>
+            {register}
+          </>
+        }
+      />
 
       <div className="flex flex-wrap items-end gap-3">
         <search className="min-w-64 flex-1">

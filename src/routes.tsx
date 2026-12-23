@@ -36,6 +36,7 @@ export const screens: Screen[] = [
   { path: '/inicio', title: 'Inicio', lazy: () => import('@/features/dashboard/DashboardPage') },
   { path: '/clientes', title: 'Clientes', needs: { all: ['clients.read'] }, lazy: () => import('@/features/clients/ClientsPage') },
   { path: '/clientes/nuevo', title: 'Registrar cliente', needs: { all: ['clients.create', 'user_fields.read'] }, lazy: () => import('@/features/clients/NewClientPage') },
+  { path: '/clientes/en-linea', title: 'Registrados en línea', needs: { all: ['clients.read'] }, lazy: () => import('@/features/clients/OnlineRegistrationsPage') },
   { path: '/clientes/:clientId', title: 'Cliente', needs: { all: ['clients.read'] }, lazy: () => import('@/features/clients/ClientPage') },
   { path: '/clientes/:clientId/editar', title: 'Editar cliente', needs: { all: ['clients.update', 'user_fields.read'] }, lazy: () => import('@/features/clients/EditClientPage') },
   {
@@ -50,6 +51,7 @@ export const screens: Screen[] = [
   { path: '/membresias/:membershipId', title: 'Membresía', needs: { all: ['memberships.read'] }, lazy: () => import('@/features/memberships/MembershipPage') },
   { path: '/cobros', title: 'Cobros', needs: { all: ['payments.read'] }, lazy: () => import('@/features/charges/ChargesPage') },
   { path: '/pagos', title: 'Pagos', needs: { all: ['payments.read'] }, lazy: () => import('@/features/payments/PaymentsPage') },
+  { path: '/pagos/sin-venta', title: 'Pagos sin venta', needs: { all: ['payments.read'] }, lazy: () => import('@/features/payments/UnsoldPaymentsPage') },
   { path: '/pagos/:paymentId/recibo', title: 'Recibo', needs: { all: ['payments.read'] }, lazy: () => import('@/features/payments/ReceiptPage') },
   { path: '/reportes/pagos', title: 'Reporte de pagos', needs: { all: ['payments.read', 'clients.read'] }, lazy: () => import('@/features/reports/ReportPage') },
   { path: '/reportes/membresias', title: 'Reporte de membresías', needs: { all: ['memberships.read'] }, lazy: () => import('@/features/reports/ReportPage') },
