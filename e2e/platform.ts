@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
+export const CLIENT = process.env.E2E_CLIENT_URL ?? 'http://localhost:5173'
 export const GYM = process.env.E2E_GYM ?? 'norte'
 export const OWNER_EMAIL = process.env.E2E_EMAIL ?? ''
 export const PASSWORD = process.env.E2E_PASSWORD ?? 'una frase larga de prueba'

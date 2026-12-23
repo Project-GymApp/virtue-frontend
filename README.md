@@ -95,7 +95,7 @@ pnpm e2e        # Playwright + axe against the running platform
 
 The walks of the console make their operators with Auth's command, so they need its repository beside this one.
 The tests of paying online use the launcher's simulated payments (`E2E_PAYMENTS_URL`, `http://localhost:5175` by default).
-The site, the console and the way to create an operator can be elsewhere: `E2E_SITE_URL`, `E2E_CONSOLE_URL`,
+The site, the console and the way to create an operator can be elsewhere: `E2E_CLIENT_URL`, `E2E_SITE_URL`, `E2E_CONSOLE_URL`,
 `E2E_CONSOLE_BUILT_URL` and `E2E_CREATE_OPERATOR`.
 `pnpm e2e` needs the platform running and, once, `pnpm exec playwright install chromium webkit`.
 

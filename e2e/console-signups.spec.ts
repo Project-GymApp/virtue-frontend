@@ -1,12 +1,12 @@
 import { execFileSync } from 'node:child_process'
 import { expect, test, type Page } from '@playwright/test'
 import { CONSOLE, createOperator, setUpAccess, someSource } from './operators.ts'
+import { CLIENT } from './platform.ts'
 import { confirmationLinks, fillSignup, newGym, send } from './signup.ts'
 import { SITE } from './site.ts'
 
 test.use({ baseURL: CONSOLE, extraHTTPHeaders: someSource() })
 
-const CLIENT = 'http://localhost:5173'
 const compose = (...args: string[]) => execFileSync('docker', ['compose', ...args], { cwd: '../platform', encoding: 'utf8' })
 const sql = (text: string) => compose('exec', '-T', 'subscription-db', 'psql', '-qtAX', '-U', 'subscription_owner', 'subscription', '-c', 'SET row_security = off', '-c', text).trim()
 

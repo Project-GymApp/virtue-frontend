@@ -1,6 +1,6 @@
 import { expect, test, type Browser } from '@playwright/test'
 import { CONSOLE, SECRET, consoleLink, createOperator, enterConsole, fillEntrance, freshCode, setUpAccess, someSource, type TestOperator } from './operators.ts'
-import { mailsTo, navigation, refusalText } from './platform.ts'
+import { CLIENT, mailsTo, navigation, refusalText } from './platform.ts'
 import { codeAt } from './totp.ts'
 
 test.describe.configure({ mode: 'serial' })
@@ -131,6 +131,6 @@ test('§8. neither the console nor a gym page opens a way around the door', asyn
     const response = await request.fetch(CONSOLE + path, { method: path.endsWith('search') ? 'POST' : 'GET', headers: credential, data: path.endsWith('search') ? {} : undefined })
     expect(response.status(), path).toBe(401)
   }
-  const fromGyms = await request.get('http://localhost:5173/auth/operator/v1/me', { headers: credential })
+  const fromGyms = await request.get(`${CLIENT}/auth/operator/v1/me`, { headers: credential })
   expect(fromGyms.status()).toBe(404)
 })

@@ -1,10 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import { CONSOLE, createOperator, createPlan, secondWindow, setUpAccess, someSource, withdrawPlan } from './operators.ts'
-import { PASSWORD, forget, signIn } from './platform.ts'
+import { CLIENT, PASSWORD, forget, signIn } from './platform.ts'
 import { enterNewGym, throwawayGym } from './signup.ts'
 
-const CLIENT = 'http://localhost:5173'
 test.use({ baseURL: CONSOLE, extraHTTPHeaders: someSource() })
 
 const gyms = (page: Page) => page.getByRole('main')

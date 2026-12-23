@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import { CONSOLE, createOperator, createPlan, secondWindow, setUpAccess, someSource, withdrawPlan } from './operators.ts'
+import { CLIENT } from './platform.ts'
 
 test.use({ baseURL: CONSOLE, extraHTTPHeaders: someSource() })
 
 const offeredNames = async (page: Page) =>
-  ((await (await page.request.get('http://localhost:5173/subscription/public/v1/signup-options')).json()) as { plans: { name: string }[] }).plans.map((plan) => plan.name)
+  ((await (await page.request.get(`${CLIENT}/subscription/public/v1/signup-options`)).json()) as { plans: { name: string }[] }).plans.map((plan) => plan.name)
 
 const heading = (page: Page, name: string) => page.getByRole('heading', { name, level: 1 })
 
