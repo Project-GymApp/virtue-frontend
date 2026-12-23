@@ -1,4 +1,5 @@
 import type { PersonField } from '@/features/clients/api'
+import type { GymOnPage } from '@/gym/api'
 import { api } from '@/lib/api'
 
 export type Status = 'ACTIVE' | 'INACTIVE'
@@ -19,6 +20,17 @@ export const tenant = async () => (await api<Tenant>('organization', '/tenant'))
 export const updateTenant = (changes: Partial<Tenant>) => api('organization', '/tenant', { method: 'PATCH', body: changes })
 export const configuration = async () => (await api<Configuration>('organization', '/configuration')).data
 export const updateConfiguration = (changes: Partial<Configuration>) => api('organization', '/configuration', { method: 'PATCH', body: changes })
+
+export interface GymPageSettings {
+  published: boolean
+  description: string | null
+  whatsapp: string | null
+  address: string
+  preview: GymOnPage
+}
+
+export const gymPageSettings = async () => (await api<GymPageSettings>('organization', '/tenant/page')).data
+export const updateGymPage = (body: Pick<GymPageSettings, 'published' | 'description' | 'whatsapp'>) => api('organization', '/tenant/page', { method: 'PUT', body })
 
 export interface PaymentMethod {
   paymentMethodId: string

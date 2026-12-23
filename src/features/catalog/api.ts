@@ -12,9 +12,10 @@ export interface Plan {
   status: 'ACTIVE' | 'ARCHIVED'
   branchIds: string[]
   includedActivityIds: string[]
+  shownOnPage: boolean
 }
 
-export type PlanFields = Pick<Plan, 'name' | 'description' | 'durationValue' | 'durationUnit' | 'basePrice' | 'branchIds'> & {
+export type PlanFields = Pick<Plan, 'name' | 'description' | 'durationValue' | 'durationUnit' | 'basePrice' | 'branchIds' | 'shownOnPage'> & {
   includedActivityIds?: string[]
 }
 
@@ -27,7 +28,7 @@ export const plans = async (filters: { status?: string; branchId?: string; limit
   (await api<Page<Plan>>('catalog', `/plans${query({ ...filters, limit: String(filters.limit ?? 50) })}`)).data
 export const getPlan = (id: string) => api<Plan>('catalog', `/plans/${id}`)
 export const createPlan = async (body: PlanFields) => (await api<Plan>('catalog', '/plans', { body })).data
-export const updatePlan = (id: string, body: PlanFields, ifMatch: string) => api('catalog', `/plans/${id}`, { method: 'PATCH', body, ifMatch })
+export const updatePlan = (id: string, body: Partial<PlanFields>, ifMatch: string) => api('catalog', `/plans/${id}`, { method: 'PATCH', body, ifMatch })
 export const setPlanArchived = (id: string, archived: boolean, ifMatch: string) =>
   api('catalog', `/plans/${id}/${archived ? 'archive' : 'reactivate'}`, { method: 'POST', ifMatch })
 

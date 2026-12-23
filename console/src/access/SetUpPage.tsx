@@ -3,13 +3,13 @@ import { AuthHeading, AuthLayout } from '@/components/AuthLayout'
 import { FormMessage, PasswordField } from '@/components/fields'
 import { Loader } from '@/components/page'
 import { Button } from '@/components/ui/button'
+import { QrCode } from '@/components/QrCode'
 import { refusedOr, type FormRefusal } from '@/lib/forms'
 import { Refusal } from '@/lib/problem'
 import { api } from '../api'
 import { start, type Entered } from '../session'
 import { CodeField } from './CodeField'
 import { CODE, CODE_SHAPE, endOpenSession, messages, typedCode } from './entrance'
-import { QrCode } from './QrCode'
 
 interface Enrolment {
   name: string

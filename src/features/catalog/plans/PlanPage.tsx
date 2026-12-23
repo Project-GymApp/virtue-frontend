@@ -55,6 +55,7 @@ function fieldsOf(form: FormData): PlanFields {
     durationUnit: text(form, 'durationUnit') as DurationUnit,
     basePrice: Number(text(form, 'basePrice')),
     branchIds: form.getAll('branchIds').map(String),
+    shownOnPage: form.has('shownOnPage'),
     ...(form.has('activitiesShown') ? { includedActivityIds: form.getAll('includedActivityIds').map(String) } : {}),
   }
 }
@@ -139,6 +140,12 @@ function PlanForm({ plan, etag, offered, refusal, busy }: { plan?: Plan; etag?: 
           )}
         </fieldset>
         <IncludedActivities plan={plan} offered={offered} error={refusal?.fields.includedActivityIds} />
+        <CheckboxField
+          name="shownOnPage"
+          label="Mostrar en la página del gimnasio"
+          hint="Quien visite la página lo verá con su precio y podrá pedirlo en línea. Si no, solo se vende en el gimnasio."
+          defaultChecked={plan?.shownOnPage ?? true}
+        />
       </fieldset>
       <FormMessage message={refusal?.form} />
       <div className="flex gap-2">

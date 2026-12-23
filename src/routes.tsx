@@ -93,6 +93,7 @@ export const screens: Screen[] = [
   { path: '/roles/nuevo', title: 'Nuevo rol', needs: { all: ['roles.write'] }, lazy: () => import('@/features/roles/RolePage') },
   { path: '/roles/:roleId', title: 'Rol', needs: { all: ['roles.read'] }, lazy: () => import('@/features/roles/RolePage') },
   { path: '/ajustes/gimnasio', title: 'Gimnasio', needs: { any: ['tenant.read', 'configuration.read'] }, lazy: () => import('@/features/settings/GymSettingsPage') },
+  { path: '/ajustes/pagina', title: 'Página del gimnasio', needs: { all: ['tenant.read'] }, lazy: () => import('@/features/settings/GymPageSettingsPage') },
   {
     path: '/ajustes/metodos-de-pago',
     title: 'Formas de pago',
@@ -139,7 +140,7 @@ export const navigation: { label?: string; entries: NavEntry[] }[] = [
       {
         label: 'Ajustes',
         icon: SlidersHorizontalIcon,
-        to: ['/ajustes/gimnasio', '/ajustes/metodos-de-pago', '/ajustes/cargos', '/ajustes/campos', '/ajustes/suscripcion'],
+        to: ['/ajustes/gimnasio', '/ajustes/pagina', '/ajustes/metodos-de-pago', '/ajustes/cargos', '/ajustes/campos', '/ajustes/suscripcion'],
       },
     ],
   },
@@ -179,6 +180,7 @@ export const routes: RouteObject[] = [
   { path: '/g/:slug/set-password', lazy: () => import('@/session/SetPasswordPage'), ErrorBoundary: ShellError, HydrateFallback: FirstLoad },
   { path: '/signup/confirm', lazy: () => import('@/session/SignupConfirmPage'), ErrorBoundary: ShellError, HydrateFallback: FirstLoad },
   { path: '/g/:slug/confirm-email', lazy: () => import('@/session/ConfirmEmailPage'), ErrorBoundary: ShellError, HydrateFallback: FirstLoad },
+  { path: '/g/:slug/confirm-registration', lazy: () => import('@/session/ConfirmRegistrationPage'), ErrorBoundary: ShellError, HydrateFallback: FirstLoad },
   {
     id: 'shell',
     middleware: [requireSession],
