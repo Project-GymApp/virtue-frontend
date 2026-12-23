@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react'
-import { CheckboxField, FormMessage, SelectField, TextField } from '@/components/fields'
+import { Accept } from '@/components/Accept'
+import { FormMessage, SelectField, TextField } from '@/components/fields'
 import { FieldError, Loader, Skeleton, Unavailable } from '@/components/page'
 import { Button } from '@/components/ui/button'
 import { DOCUMENT_TYPES } from '@/lib/documents'
 import { formRefusal, text } from '@/lib/forms'
 import { Refusal } from '@/lib/problem'
-import { call, nextTry, type Period, type SignupOptions } from './api'
+import { nextTry } from '@/lib/publicCall'
+import { call, type Period, type SignupOptions } from './api'
 import { price } from './price'
 import { keepDraft, keepSent, sentHere, takeDraft, type Draft, type Sent } from './sent'
 import { SentPage } from './SentPage'
@@ -102,24 +104,11 @@ function PlanChoice({ plans, chosen, period, error, onPlan, onPeriod }: { plans:
   )
 }
 
-function Accept({ name, href, label, ticked, error, onTick }: { name: string; href: string; label: string; ticked: boolean; error?: string; onTick: (ticked: boolean) => void }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <CheckboxField
-        name={name}
-        checked={ticked}
-        onChange={(event) => onTick(event.target.checked)}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `campo-${name}-error` : undefined}
-        label={label}
-      />
-      <a href={href} target="_blank" rel="noreferrer" className="ml-8 inline-flex min-h-6 items-center self-start text-sm">
-        Leer el texto (se abre en otra pestaña)
-      </a>
-      <FieldError id={`campo-${name}-error`} message={error} />
-    </div>
-  )
-}
+const FullText = ({ href }: { href: string }) => (
+  <a href={href} target="_blank" rel="noreferrer" className="ml-8 inline-flex min-h-6 items-center self-start text-sm">
+    Leer el texto (se abre en otra pestaña)
+  </a>
+)
 
 function SignupForm({ options, draft, readAgain, onSent }: { options: SignupOptions; draft: Draft; readAgain: () => void; onSent: (sent: Sent) => void }) {
   const form = useRef<HTMLFormElement>(null)
@@ -297,20 +286,22 @@ function SignupForm({ options, draft, readAgain, onSent }: { options: SignupOpti
       <Section title="Antes de enviar">
         <Accept
           name="terms"
-          href="/terminos"
           label="Acepto los términos del servicio"
           ticked={ticked.terms}
           error={errors.terms}
           onTick={(terms) => setTicked((now) => ({ ...now, terms }))}
-        />
+        >
+          <FullText href="/terminos" />
+        </Accept>
         <Accept
           name="privacy"
-          href="/datos-personales"
           label="Autorizo el tratamiento de mis datos personales"
           ticked={ticked.privacy}
           error={errors.privacy}
           onTick={(privacy) => setTicked((now) => ({ ...now, privacy }))}
-        />
+        >
+          <FullText href="/datos-personales" />
+        </Accept>
         {failed.stale && (
           <Button type="button" variant="outline" className="self-start" onClick={reloadTexts}>
             Cargar los textos actuales

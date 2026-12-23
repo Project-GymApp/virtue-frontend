@@ -89,6 +89,13 @@ describe('addresses people already have (015 SC-009)', () => {
     expect(pageFor(path, ['auth', 'catalog'], true)).toBe('/app.html')
   })
 
+  it("the gym's page is not a screen of the client", () => {
+    for (const address of ['/gimnasio/energia', '/gimnasio/energia/registro']) {
+      expect(matchRoutes(routes, address)?.at(-1)?.route.path).toBe('*')
+      expect(pageFor(address, ['auth', 'catalog'], true)).toBe('/gym.html')
+    }
+  })
+
   it('the short-code page is at /entrar, and / is the site', () => {
     expect(matchRoutes(routes, '/entrar')?.at(-1)?.route.path).toBe('/entrar')
     expect(matchRoutes(routes, '/')?.at(-1)?.route.path).toBe('*')

@@ -69,6 +69,7 @@
     {
       "files": [
         "src/site/**",
+        "src/gym/**",
         "console/**"
       ],
       "rules": {
@@ -89,7 +90,7 @@
                   "@/components/RowOperation",
                   "@/components/values"
                 ],
-                "message": "The site and the console hold no gym session and import nothing that does (015 R-1110, R-1111)."
+                "message": "The site, a gym's page and the console hold no gym session and import nothing that does (015 R-1110, R-1111; 017 R-1305)."
               }
             ]
           }

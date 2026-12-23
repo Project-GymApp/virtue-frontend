@@ -32,6 +32,8 @@ const proxy = Object.fromEntries(
 
 const STATIC_FILES = ['/offline.html', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png']
 
+const PRIVATE = /\/src\/(?:client|features|session|shell)\/|\/src\/(?:routes\.tsx|lib\/api\.ts)$/
+
 function clientFiles(bundle: Rolldown.OutputBundle): string[] {
   const loadedBy = (page: string) => {
     const seen = new Set<string>()
@@ -48,8 +50,13 @@ function clientFiles(bundle: Rolldown.OutputBundle): string[] {
     return seen
   }
   const client = loadedBy('/app.html')
-  const site = loadedBy('/index.html')
-  return Object.keys(bundle).filter((file) => !file.endsWith('.html') && (client.has(file) || !site.has(file)))
+  const open = new Set([...loadedBy('/index.html'), ...loadedBy('/gym.html')])
+  for (const file of open) {
+    const item = bundle[file]
+    const held = item.type === 'chunk' ? item.moduleIds.find((id) => PRIVATE.test(id)) : undefined
+    if (held) throw new Error(`a page without a session loads ${held}`)
+  }
+  return Object.keys(bundle).filter((file) => !file.endsWith('.html') && (client.has(file) || !open.has(file)))
 }
 
 function serviceWorker(): Plugin {
@@ -71,7 +78,7 @@ function serviceWorker(): Plugin {
 export default defineConfig({
   plugins: [react(), tailwindcss(), pages(Object.keys(SERVICES)), contentSecurityPolicy(), serviceWorker()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  build: { rolldownOptions: { input: ['index.html', 'app.html'] } },
+  build: { rolldownOptions: { input: ['index.html', 'app.html', 'gym.html'] } },
   server: { proxy },
   preview: { proxy, headers: FRAMING },
   test: { include: ['{src,vite,console/src}/**/*.test.ts'], passWithNoTests: true },

@@ -34,7 +34,7 @@ if (process.argv[2] === 'console') {
 } else {
   const dist = folder('dist')
   const client = budget(dist, 'app.html', 200)
-  const site = budget(dist, 'index.html', 120)
+  const open = [...budget(dist, 'index.html', 120), ...budget(dist, 'gym.html', 120)]
 
   const texts = readdirSync(dist, { recursive: true }).filter((file) => /\.(js|html|css)$/.test(file))
   const leaking = texts.filter((file) => readFileSync(join(dist, file), 'utf8').includes('operator/v1'))
@@ -42,5 +42,5 @@ if (process.argv[2] === 'console') {
 
   const holding = (files) => files.filter((file) => readFileSync(join(dist, file), 'utf8').includes('/refresh`'))
   if (holding(client).length === 0) fail('the mark of the client is not in its own files: this check sees nothing')
-  if (holding(site).length > 0) fail(`the client's session in the site's files: ${holding(site).join(', ')}`)
+  if (holding(open).length > 0) fail(`the client's session in the files of a page without one: ${holding(open).join(', ')}`)
 }

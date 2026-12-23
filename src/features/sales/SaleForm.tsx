@@ -4,6 +4,7 @@ import { FormMessage, TextField } from '@/components/fields'
 import { Loader } from '@/components/page'
 import { Button } from '@/components/ui/button'
 import { DateText } from '@/components/values'
+import { duration } from '@/lib/duration'
 import { money } from '@/lib/format'
 import { formRefusal } from '@/lib/forms'
 import { Refusal } from '@/lib/problem'
@@ -53,9 +54,6 @@ function Choice({ name, value, checked, onChange, children }: { name: string; va
     </label>
   )
 }
-
-const UNIT = { DAY: ['día', 'días'], WEEK: ['semana', 'semanas'], MONTH: ['mes', 'meses'], YEAR: ['año', 'años'] } as const
-const duration = (plan: Plan) => `${plan.durationValue} ${UNIT[plan.durationUnit][plan.durationValue === 1 ? 0 : 1]}`
 
 interface Props {
   kind: Kind
@@ -196,7 +194,7 @@ export function SaleForm({ kind, client, branchId, plans, methods }: Props) {
                   <span className="font-medium">{option.name}</span>
                   <span className="flex gap-3 text-sm text-muted-ink">
                     <span className="figures">{money(option.basePrice, gym.currency)}</span>
-                    <span>{duration(option)}</span>
+                    <span>{duration(option.durationValue, option.durationUnit)}</span>
                   </span>
                 </Choice>
               ))}

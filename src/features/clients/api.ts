@@ -1,3 +1,4 @@
+import type { AnswerType } from '@/components/AnswerField'
 import { api } from '@/lib/api'
 import type { Page } from '@/lib/useMorePages'
 
@@ -42,7 +43,7 @@ export interface Client extends ClientData {
   registrationDate: string
 }
 
-export type FieldType = 'TEXT' | 'NUMBER' | 'DATE' | 'BOOLEAN' | 'SINGLE_CHOICE'
+export type FieldType = AnswerType
 
 export interface PersonField {
   fieldId: string

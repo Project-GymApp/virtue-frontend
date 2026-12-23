@@ -9,7 +9,8 @@ import { activities, type Activity } from '@/features/scheduling/api'
 import { can, useCan } from '@/session/can'
 import { getSession } from '@/session/session'
 import { useShellData } from '@/shell/gymContext'
-import { UNITS, createPlan, getPlan, setPlanArchived, updatePlan, type DurationUnit, type Plan, type PlanFields } from '../api'
+import { UNITS, type DurationUnit } from '@/lib/duration'
+import { createPlan, getPlan, setPlanArchived, updatePlan, type Plan, type PlanFields } from '../api'
 
 export async function loader({ params }: LoaderFunctionArgs) {
   const offered = can({ all: ['plans.write'] }, getSession().claims?.perms ?? []) ? includable().catch(() => null) : null

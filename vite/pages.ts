@@ -4,6 +4,7 @@ import { SITE_PAGES, isSitePath } from '../src/site/pages.ts'
 
 export function pageFor(path: string, services: string[], built: boolean): string | undefined {
   if (isSitePath(path)) return `/${built ? SITE_PAGES[path] : 'index.html'}`
+  if (path.startsWith('/gimnasio/')) return '/gym.html'
   if (path.startsWith('/@') || /\.[^/]+$/.test(path) || services.some((service) => path.startsWith(`/${service}/`))) return undefined
   return '/app.html'
 }

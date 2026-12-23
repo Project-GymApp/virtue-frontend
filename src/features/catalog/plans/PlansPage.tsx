@@ -7,7 +7,8 @@ import { Money } from '@/components/values'
 import { useMorePages } from '@/lib/useMorePages'
 import { useShellData } from '@/shell/gymContext'
 import { CatalogTabs } from '../CatalogTabs'
-import { duration, plans, type Plan } from '../api'
+import { duration } from '@/lib/duration'
+import { plans, type Plan } from '../api'
 
 function filtersOf(url: URL) {
   return { status: url.searchParams.get('estado') === 'archivados' ? 'ARCHIVED' : 'ACTIVE', branchId: url.searchParams.get('sede') ?? undefined }
