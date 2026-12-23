@@ -21,7 +21,8 @@ function Payments({ first }: { first: Page<Payment> }) {
             <span className="flex flex-col">
               <DateText value={p.paidAt} />
               <span className="text-sm text-muted-ink">
-                {p.paymentMethodName} · Recibo <span className="figures">{p.receiptNumber}</span>
+                {p.online && p.means ? `${p.paymentMethodName} con ${p.means}` : p.paymentMethodName}
+                {p.online && p.reference && ` · Referencia ${p.reference}`} · Recibo <span className="figures">{p.receiptNumber}</span>
               </span>
             </span>
             <Money amount={p.amount} currency={p.currency} />

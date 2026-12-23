@@ -22,6 +22,7 @@ export const clientRoutes: RouteObject = {
     { path: 'horario', lazy: () => import('./TimetablePage'), ErrorBoundary: RouteError },
     { path: 'reservas', lazy: () => import('./BookingsPage'), ErrorBoundary: RouteError },
     { path: 'historial', lazy: () => import('./HistoryPage'), ErrorBoundary: RouteError },
+    { path: 'inscribirme', lazy: () => import('./EnrollPage'), ErrorBoundary: RouteError },
     { path: 'perfil', lazy: () => import('./ProfilePage'), ErrorBoundary: RouteError },
   ],
 }

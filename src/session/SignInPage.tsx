@@ -1,8 +1,10 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { Form, Link, redirect, useActionData, useNavigation, useParams, type ActionFunctionArgs } from 'react-router'
 import { FormMessage, PasswordField, TextField } from '@/components/fields'
 import { Loader } from '@/components/page'
 import { Button } from '@/components/ui/button'
+import { gymPage } from '@/gym/api'
+import { useRead } from '@/gym/useRead'
 import { refusedOr, type FormRefusal } from '@/lib/forms'
 import { Refusal } from '@/lib/problem'
 import { AuthHeading, AuthLayout } from '@/components/AuthLayout'
@@ -29,6 +31,19 @@ export async function action({ request, params }: ActionFunctionArgs): Promise<R
   }
   const volver = new URL(request.url).searchParams.get('volver')
   throw redirect(homeOf() === '/mi' ? (volver?.startsWith('/mi') ? volver : '/mi') : safeReturn(volver))
+}
+
+function GymPageLink({ slug }: { slug: string }) {
+  const { read } = useRead(useCallback((signal?: AbortSignal) => gymPage(slug, signal), [slug]))
+  if (read.status !== 'ready') return null
+  return (
+    <p className="text-sm text-muted-ink">
+      ¿Aún no eres cliente?{' '}
+      <a href={`/gimnasio/${read.data.slug}`} className="inline-flex min-h-6 items-center">
+        Conoce el gimnasio
+      </a>
+    </p>
+  )
 }
 
 export function Component() {
@@ -82,6 +97,7 @@ export function Component() {
         )}
       </Form>
       <p className="text-sm text-muted-ink">¿Primera vez? Crea tu contraseña con el enlace del correo que te envió tu gimnasio.</p>
+      <GymPageLink slug={slug} />
     </AuthLayout>
   )
 }

@@ -75,12 +75,14 @@ describe('addresses people already have (015 SC-009)', () => {
     '/g/energia/recuperar',
     '/g/energia/set-password?c=abc',
     '/g/energia/confirm-email?c=abc',
+    '/g/energia/confirm-registration',
     ...screens.map((screen) => screen.path.replace(/:\w+/g, '0199a1b2-0000-7000-8000-000000000000')),
     '/mi',
     '/mi/horario',
     '/mi/reservas',
     '/mi/historial',
     '/mi/perfil',
+    '/mi/inscribirme',
   ]
 
   it.each(before)('%s still opens its page', (address) => {

@@ -1,12 +1,23 @@
-import { useLoaderData } from 'react-router'
+import { Suspense } from 'react'
+import { Await, Link, useLoaderData } from 'react-router'
 import { PageHeader, StatusBadge } from '@/components/page'
+import { Button } from '@/components/ui/button'
 import { todayIn } from '@/lib/format'
-import { myCharges, myMembership, type Charge, type MyMembership } from './api'
+import { readOffer } from '@/lib/gymPage'
+import { myCharges, myMembership, myOrder, type Charge, type MyMembership, type Order } from './api'
 import { useClientGym } from './gym'
+import { Offer } from './Offer'
 import { DateText, Money, Part } from './parts'
 
 export function loader() {
-  return { membership: myMembership(), charges: myCharges() }
+  const membership = myMembership()
+  const waiting = membership.then(({ active }) => !active).catch(() => false)
+  return {
+    membership,
+    charges: myCharges(),
+    order: waiting.then((yes) => (yes ? myOrder() : null)).catch(() => null),
+    offer: waiting.then((yes) => (yes ? readOffer() : null)),
+  }
 }
 
 function Membership({ data }: { data: MyMembership }) {
@@ -22,7 +33,7 @@ function Membership({ data }: { data: MyMembership }) {
             La última, {data.lastEnded.planName}, terminó el <DateText value={data.lastEnded.endedAt} />.
           </>
         )}{' '}
-        Renuévala en la recepción del gimnasio.
+        Elige un plan para entrenar y reservar clases.
       </p>
     )
   }
@@ -87,17 +98,50 @@ function Owed({ charges }: { charges: Charge[] }) {
   )
 }
 
+const ORDER: Partial<Record<Order['status'], string>> = {
+  OPEN: 'Tienes un pedido por pagar',
+  PAYING: 'Estamos confirmando tu pago',
+  COMPLETING: 'Estamos terminando tu inscripción',
+  NOT_SOLD: 'Recibimos un pago que el gimnasio debe revisar',
+}
+
+function OrderNotice({ order }: { order: Order | null }) {
+  const title = order && ORDER[order.status]
+  if (!title) return null
+  return (
+    <section aria-labelledby="pedido" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-tint p-5 text-tint-ink">
+      <div className="flex min-w-0 flex-col">
+        <h2 id="pedido" className="text-lg">
+          {title}
+        </h2>
+        <p className="wrap-anywhere">
+          {order.planName}, <Money amount={order.total} currency={order.currency} />
+        </p>
+      </div>
+      <Button asChild>
+        <Link to="/mi/inscribirme" className="text-white no-underline hover:text-white">
+          Ver el pedido
+        </Link>
+      </Button>
+    </section>
+  )
+}
+
 export function Component() {
-  const { membership, charges } = useLoaderData<typeof loader>()
+  const { membership, charges, order, offer } = useLoaderData<typeof loader>()
   return (
     <>
       <PageHeader title="Tu cuenta" />
+      <Suspense fallback={null}>
+        <Await resolve={order}>{(data) => <OrderNotice order={data} />}</Await>
+      </Suspense>
       <Part title="Tu membresía" what="Tu membresía" data={membership}>
         {(data) => <Membership data={data} />}
       </Part>
       <Part title="Cobros pendientes" what="Tus cobros" data={charges}>
         {(data) => <Owed charges={data} />}
       </Part>
+      <Offer data={offer} />
     </>
   )
 }

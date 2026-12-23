@@ -9,6 +9,8 @@ export interface ClientGym {
   name: string
   currency: string
   timezone: string
+  whatsapp: string | null
+  phone: string | null
 }
 
 export async function loader(): Promise<ClientGym> {

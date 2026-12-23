@@ -1,4 +1,5 @@
 import { api } from '@/lib/api'
+import type { DurationUnit } from '@/lib/duration'
 import type { Page } from '@/lib/useMorePages'
 
 export interface Membership {
@@ -33,7 +34,39 @@ export interface Payment {
   currency: string
   paidAt: string
   receiptNumber: string
+  online: boolean
+  means: string | null
+  reference: string | null
 }
+
+export interface Figures {
+  kind: 'ENROLLMENT' | 'RENEWAL'
+  planName: string
+  durationValue: number
+  durationUnit: DurationUnit
+  startsAt: string
+  endsAt: string
+  basePrice: number
+  enrollmentFee: number
+  total: number
+  currency: string
+}
+
+export interface Order extends Omit<Figures, 'startsAt' | 'endsAt'> {
+  orderId: string
+  planId: string
+  branchId: string
+  holdsUntil: string
+  status: 'OPEN' | 'PAYING' | 'COMPLETING' | 'SOLD' | 'NOT_SOLD' | 'CLOSED'
+  closeReason: 'NOT_SOLD_NOW' | 'SOLD_AT_DESK' | null
+  lastAttemptEnded: boolean
+  payUrl: string | null
+}
+
+export const myOrder = async () => (await api<{ order: Order | null }>('billing', '/me/order')).data.order
+export const orderFigures = async (planId: string, branchId: string) => (await api<Figures>('billing', `/me/order/figures?${new URLSearchParams({ planId, branchId })}`)).data
+export const placeOrder = (body: { planId: string; branchId: string; total: number }) => api('billing', '/me/order', { body })
+export const dropOrder = () => api('billing', '/me/order', { method: 'DELETE' })
 
 export interface Profile {
   firstName: string

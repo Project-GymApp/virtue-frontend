@@ -7,11 +7,14 @@ import { Button } from '@/components/ui/button'
 import { Refusal } from '@/lib/problem'
 import { book, myTimetable, type ClassSession, type Notice, type Reason } from './api'
 import { dayLabel } from '@/lib/format'
+import { readOffer } from '@/lib/gymPage'
 import { RenewalNotice } from './ClassParts'
+import { Offer } from './Offer'
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const branchId = new URL(request.url).searchParams.get('sede') ?? undefined
-  return { branchId, timetable: await myTimetable(branchId) }
+  const timetable = await myTimetable(branchId)
+  return { branchId, timetable, offer: timetable.reason === 'no-active-membership' ? readOffer() : Promise.resolve(null) }
 }
 
 const REASONS: Record<Reason, string> = {
@@ -72,7 +75,7 @@ function ClassRow({ s, onBook }: { s: ClassSession; onBook: (s: ClassSession) =>
 }
 
 export function Component() {
-  const { branchId, timetable } = useLoaderData<typeof loader>()
+  const { branchId, timetable, offer } = useLoaderData<typeof loader>()
   const outcome = useActionData<Outcome>()
   const busy = useNavigation().state !== 'idle'
   const submit = useSubmit()
@@ -101,7 +104,10 @@ export function Component() {
         </Form>
       )}
       {timetable.reason === 'no-active-membership' ? (
-        <EmptyState title="No tienes una membresía vigente" text="Renuévala en la recepción para reservar clases." />
+        <>
+          <EmptyState title="No tienes una membresía vigente" text="Elige un plan para reservar clases. Mientras tanto, estas son las de la semana." />
+          <Offer data={offer} />
+        </>
       ) : timetable.items.length === 0 ? (
         <EmptyState title="No hay clases para reservar" text="Vuelve pronto: el gimnasio publica sus clases con anticipación." />
       ) : (
