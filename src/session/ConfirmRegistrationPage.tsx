@@ -25,9 +25,11 @@ const isDead = (error: unknown) => error instanceof Refusal && error.status === 
 export async function loader({ request, params }: LoaderFunctionArgs): Promise<{ person: Person | null; expired: boolean }> {
   const fromLink = new URLSearchParams(location.hash.slice(1)).get('c')
   if (fromLink) {
+    const { pathname } = new URL(request.url)
     capability = fromLink
+    history.replaceState(history.state, '', pathname)
     if (hasStoredSession()) await signOut({ stay: true })
-    throw replace(new URL(request.url).pathname)
+    throw replace(pathname)
   }
   if (!capability) return { person: null, expired: false }
   try {

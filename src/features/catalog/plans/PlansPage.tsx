@@ -24,8 +24,8 @@ function columnsFor(branchName: (id: string) => string): Column<Plan>[] {
     { header: 'Plan', cell: (p) => p.name },
     { header: 'Duración', cell: (p) => duration(p.durationValue, p.durationUnit) },
     { header: 'Precio', cell: (p) => <Money amount={p.basePrice} />, figures: true },
-    { header: 'Sedes', cell: (p) => (p.branchIds.length === 0 ? 'Ninguna' : p.branchIds.map(branchName).join(', ')) },
     { header: 'En la página', cell: (p) => (p.shownOnPage ? 'Se muestra' : 'No se muestra') },
+    { header: 'Sedes', cell: (p) => (p.branchIds.length === 0 ? 'Ninguna' : p.branchIds.map(branchName).join(', ')) },
     { header: 'Estado', cell: (p) => (p.status === 'ACTIVE' ? <StatusBadge tone="positive">Activo</StatusBadge> : <StatusBadge tone="neutral">Archivado</StatusBadge>) },
   ]
 }

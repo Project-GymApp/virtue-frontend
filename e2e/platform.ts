@@ -12,6 +12,7 @@ interface Mail {
   to: string | string[]
   html?: string
   text?: string
+  subject?: string
 }
 
 export function mails(): Mail[] {
