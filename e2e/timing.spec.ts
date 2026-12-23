@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
-import { GYM, OWNER_EMAIL, PASSWORD, signIn } from './platform.ts'
+import { GYM, OWNER_EMAIL, PASSWORD, ownerApi, signIn } from './platform.ts'
+import { PAGE, setPage } from './registration.ts'
+import { leader } from './scheduling-sessions.ts'
 
 test.skip(!OWNER_EMAIL || !process.env.E2E_TIMING, 'E2E_TIMING=1 and E2E_EMAIL measure')
 test.beforeEach(({ browserName }, info) => test.skip(info.project.name !== 'built' || browserName !== 'chromium', 'the built client, on Chromium'))
@@ -93,5 +95,54 @@ test('015 SC-002: the largest paint of the site on a throttled phone', async ({ 
     console.log(`SC-002 ${path}: largest paint ${(largest / 1000).toFixed(2)} s`)
     expect(largest).toBeLessThan(2_500)
     await context.close()
+  }
+})
+
+test('017 SC-006: the largest paint of a gym with 30 plans and a full week, on a throttled phone', async ({ browser, request, baseURL }) => {
+  test.setTimeout(240_000)
+  await setPage(request)
+  const call = await ownerApi(request)
+  const branchIds = (await call<{ items: { branchId: string }[] }>('GET', '/organization/api/v1/branches?status=ACTIVE&limit=50')).items.map((branch) => branch.branchId)
+  const shown = async () => (await (await request.get(`/catalog/public/v1/gyms/${GYM}/plans`)).json()).items.length as number
+  const tag = randomUUID().slice(0, 6)
+  const { staffId: leaderStaffId } = await leader(request, 'Marta')
+  for (let i = await shown(); i < 30; i++) {
+    const plan = { name: `Medido ${tag} ${i}`, description: 'Acceso a todas las salas y a las clases con cupo', durationValue: 1, durationUnit: 'MONTH', basePrice: 60000 + i * 1000, branchIds }
+    await call('POST', '/catalog/api/v1/plans', plan)
+  }
+  const { activityId } = await call<{ activityId: string }>('POST', '/scheduling/api/v1/activities', { name: `Medida ${tag}`, kind: 'FREE' })
+  const sessions: string[] = []
+  for (let day = 1; day < 7; day++) {
+    for (let hour = 6; hour < 16; hour++) {
+      const at = (h: number) => `${String(h).padStart(2, '0')}:00`
+      const localDate = new Date(Date.now() + day * 86_400_000).toISOString().slice(0, 10)
+      const session = { activityId, branchId: branchIds[0], localDate, startTime: at(hour), endTime: at(hour + 1), leaderStaffId, capacity: 20 }
+      sessions.push((await call<{ sessionId: string }>('POST', '/scheduling/api/v1/sessions', session)).sessionId)
+    }
+  }
+  expect(await shown()).toBeGreaterThanOrEqual(30)
+  try {
+    const paints: number[] = []
+    for (let round = 0; round < 3; round++) {
+      const context = await browser.newContext({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, baseURL })
+      const page = await context.newPage()
+      await throttle(page)
+      await page.goto(PAGE)
+      await page.waitForLoadState('networkidle')
+      paints.push(
+        await page.evaluate<number>(
+          "new Promise((resolve) => new PerformanceObserver((list) => resolve(list.getEntries().at(-1).startTime)).observe({ type: 'largest-contentful-paint', buffered: true }))",
+        ),
+      )
+      await context.close()
+    }
+    console.log(`017 SC-006 largest paint: ${paints.map((paint) => (paint / 1000).toFixed(2)).join(', ')} s with ${await shown()} plans and ${sessions.length} classes`)
+    expect(Math.max(...paints)).toBeLessThan(2_500)
+  } finally {
+    const { items } = await (await request.get(`/catalog/public/v1/gyms/${GYM}/plans`)).json()
+    for (const { planId } of (items as { planId: string; name: string }[]).filter((plan) => plan.name.startsWith('Medido '))) {
+      const { etag } = await call<{ etag: string }>('GET', `/catalog/api/v1/plans/${planId}`)
+      await call('POST', `/catalog/api/v1/plans/${planId}/archive`, undefined, { 'If-Match': etag })
+    }
   }
 })

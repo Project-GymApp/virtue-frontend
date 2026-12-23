@@ -2,7 +2,10 @@ import AxeBuilder from '@axe-core/playwright'
 import { randomUUID } from 'node:crypto'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { accessToken, signedInClient } from './client.ts'
-import { GYM, OWNER_EMAIL, PASSWORD, ownerApi, signIn } from './platform.ts'
+import { connect, enterPortal, pay, placeOrder, someoneOnline } from './online.ts'
+import { billing } from './billing.ts'
+import { GYM, OWNER_EMAIL, PASSWORD, forget, ownerApi, signIn } from './platform.ts'
+import { PAGE, newPerson, registerByApi, registrationLinks, sendRegistration, setPage } from './registration.ts'
 import { CONSOLE, createOperator, fillEntrance, freshCode, setUpAccess, someSource } from './operators.ts'
 import { leader, sessionLedBy } from './scheduling-sessions.ts'
 import { confirmationLinks, fillSignup, newGym, send } from './signup.ts'
@@ -29,7 +32,7 @@ async function checkHere(page: Page, path: string, heading = page.getByRole('hea
 }
 
 test.beforeEach(async ({ page }, info) => {
-  test.skip(!['chromium', 'built'].includes(info.project.name) && !info.title.startsWith('Virtue:'), 'chromium and the built client')
+  test.skip(!['chromium', 'built'].includes(info.project.name) && !/^(Virtue|017):/.test(info.title), 'chromium and the built client')
   await page.addInitScript(() => {
     window.cspViolations = []
     document.addEventListener('securitypolicyviolation', (event) => window.cspViolations.push(`${event.violatedDirective} ${event.blockedURI}`))
@@ -109,6 +112,9 @@ test('every staff route, as the owner', async ({ page, request }) => {
     '/roles/nuevo',
     `/roles/${ids.role}`,
     '/ajustes/gimnasio',
+    '/ajustes/pagina',
+    '/clientes/en-linea',
+    '/pagos/sin-venta',
     '/ajustes/metodos-de-pago',
     '/ajustes/cargos',
     '/ajustes/campos',
@@ -207,6 +213,75 @@ async function checkOwn(page: Page, path: string, open?: (page: Page) => Promise
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   return over > 0 ? [...problems, `${name} is ${over} px too wide`] : problems
 }
+
+test('017: the page of a gym, its form, and the link that confirms', async ({ page, request }) => {
+  test.slow()
+  await setPage(request)
+  const problems: string[] = []
+  for (const path of [PAGE, `${PAGE}/registro`, '/gimnasio/nadie-tiene-este', `/g/${GYM}/confirm-registration#c=sin-valor`]) problems.push(...(await checkOwn(page, path)))
+  await page.goto(`${PAGE}/registro`)
+  await sendRegistration(page)
+  await expect(page.locator('[aria-invalid=true]').first()).toBeVisible()
+  problems.push(...(await checkHere(page, 'the form with errors')))
+
+  const person = newPerson()
+  await registerByApi(request, person)
+  await page.goto('about:blank')
+  problems.push(...(await checkOwn(page, (await registrationLinks(person.email))[0])))
+  expect(problems).toEqual([])
+})
+
+test('017: ordering, paying and what the desk sees of it', async ({ page, request }) => {
+  test.setTimeout(240_000)
+  await setPage(request)
+  await connect(request, true)
+  const { mensual, norte } = await billing(request)
+  const client = await someoneOnline(request)
+  const problems: string[] = []
+  await enterPortal(page, client)
+  for (const path of ['/mi', '/mi/inscribirme', `/mi/inscribirme?plan=${mensual}&sede=${norte}`]) problems.push(...(await checkOwn(page, path)))
+  const { orderId } = await placeOrder(request, client.headers, mensual, norte)
+  problems.push(...(await checkOwn(page, '/mi/inscribirme')))
+  await pay(request, orderId, 'reject')
+  problems.push(...(await checkOwn(page, '/mi/inscribirme')))
+  await forget(page)
+  await signIn(page)
+  await expect(page).not.toHaveURL(/\/g\//)
+  for (const path of ['/ajustes/pagina', '/clientes/en-linea', '/pagos/sin-venta', `/clientes/${client.clientId}`, `/clientes/${client.clientId}/inscribir`, '/inicio']) problems.push(...(await checkOwn(page, path)))
+  await pay(request, orderId, 'approve')
+  await connect(request, false)
+  expect(problems).toEqual([])
+})
+
+test('017: register from the page with the keyboard only', async ({ page, request }, info) => {
+  test.skip(!['chromium', 'mobile'].includes(info.project.name), 'WebKit moves with Tab only where the system says so')
+  await setPage(request)
+  const person = newPerson()
+  await page.goto(PAGE)
+  await tabTo(page, page.getByRole('link', { name: 'Registrarme', exact: true }).first())
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/registro/)
+  for (const [field, value] of [
+    [page.getByLabel('Nombre', { exact: true }), person.firstName],
+    [page.getByLabel('Apellido'), person.lastName],
+    [page.getByLabel('Número de documento'), person.documentNumber],
+    [page.getByLabel('Fecha de nacimiento'), '04121996'],
+    [page.getByLabel('Correo', { exact: true }), person.email],
+    [page.getByLabel('Teléfono'), person.phone],
+  ] as const) {
+    await tabTo(page, field)
+    await page.keyboard.type(value)
+  }
+  const bloodType = page.getByLabel('Tipo de sangre')
+  await tabTo(page, bloodType)
+  for (let i = 0; i < 10 && (await bloodType.inputValue()) === ''; i++) await page.keyboard.press('ArrowDown')
+  await tabTo(page, page.getByRole('checkbox', { name: /^Autorizo a / }))
+  await page.keyboard.press('Space')
+  await tabTo(page, page.getByRole('button', { name: 'Registrarme' }))
+  await page.keyboard.press('Enter')
+  await expect(page.getByText(person.email)).toBeVisible()
+  expect(await registrationLinks(person.email)).toHaveLength(1)
+})
 
 test('Virtue: the site, the sign-up and its confirmation', async ({ page }) => {
   test.slow()
