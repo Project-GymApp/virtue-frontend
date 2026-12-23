@@ -1,14 +1,18 @@
 # virtue-frontend
 
-Virtue's two applications for the browser, built apart from the same code:
+Virtue's applications for the browser, built from the same code:
 
 - **The gyms' client** (`src/`, `pnpm build` into `dist/`): what the staff of a gym use every day, the
   clients' area under `/mi`, and Virtue's public site with the sign-up of a gym (015).
+- **The public page of a gym** (`gym.html`, `src/gym/`): `/gimnasio/{code}` with its plans, branches and week, and
+  `/gimnasio/{code}/registro`, where someone registers as a client (017). A third entry of the same build, so a
+  visitor downloads neither the staff's screens nor the site.
 - **Virtue's console** (`console/`, `pnpm build:console` into `dist-console/`): where Virtue's operators look
   after plans, gyms, sign-ups and each other (015).
 
 They own no business data and decide no business rule; they show what the session may do and say plainly what
-the services refused. Specifications: Virtue SaaS `specs/012-staff-web-client/`, `013`, `014` and `015-virtue-platform/`.
+the services refused. Specifications: Virtue SaaS `specs/012-staff-web-client/`, `013`, `014`, `015-virtue-platform/`
+and `017-client-registration/`.
 
 React 19, React Router (data mode), Vite, Tailwind CSS 4, shadcn/ui components copied into
 `src/components/ui/`, Phosphor icons. Design rules: [DESIGN.md](DESIGN.md).
@@ -46,6 +50,12 @@ other address answers `app.html`. Set `VITE_SITE_ORIGIN` when building to publis
 and `sitemap.xml` carry it. The contact address is in `src/site/contact.ts` and the texts in `src/site/`: they
 are drafts, and say so, until the owner approves them.
 
+**The page of a gym has its title and tags written by the edge**, because search engines and previews read them
+without running anything. `gym.html` holds an SSI directive and nginx fills it from Organization's
+`/public/v1/gyms/{code}/page/head`, waiting one second at most; without an answer the page is served with
+Virtue's own title. In production another edge must do the same, and answer `/gimnasio/` with `gym.html`. Only
+`/api/` and `/public/` of each service are forwarded: `/internal/` never is.
+
 **The console needs an origin of its own** (`pnpm preview:console`, 4174). It forwards three prefixes, only under
 `/operator/v1/`, and must remove `X-Operator-Credential` from what a browser sends:
 
@@ -62,8 +72,11 @@ if anything of the console reaches the gyms' build. Where each is published is o
 
 The code carries no comments (constitution, Principle X). What a change here could break without noticing:
 
-- **Links in emails point to fixed addresses:** `/g/:slug/set-password`, `/g/:slug/confirm-email` and `/signup/confirm`. They must not move.
+- **Links in emails point to fixed addresses:** `/g/:slug/set-password`, `/g/:slug/confirm-email`,
+  `/g/:slug/confirm-registration` and `/signup/confirm`. They must not move.
 - **The token in those links leaves the address at once** with a replace and lives only in memory, so neither the history nor a `Referer` keeps it. Opening `/signup/confirm` creates nothing, because mail scanners open links: the button does.
+- **The browser never says that a payment was approved.** The order's screen asks Billing every few seconds; what the
+  payment part shows on its way back is worth nothing here.
 - **One session renewal runs at a time** and concurrent callers share it. A missing answer from Auth is an error, not a sign-out.
 - **A sale whose answer is lost is sent again with the same key** before the person is asked.
 - **Editing screens send the version they read.** A newer one is shown beside what was written, never overwritten.
@@ -81,6 +94,7 @@ pnpm e2e        # Playwright + axe against the running platform
 ```
 
 The walks of the console make their operators with Auth's command, so they need its repository beside this one.
+The tests of paying online use the launcher's simulated payments (`E2E_PAYMENTS_URL`, `http://localhost:5175` by default).
 `pnpm e2e` needs the platform running and, once, `pnpm exec playwright install chromium webkit`.
 
 The Content Security Policy is written into the built `index.html` only — the dev server's inline
